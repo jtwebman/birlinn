@@ -1,6 +1,9 @@
 //! One optional status icon per provider. Keep the provider alive for as
 //! long as the icon is needed. Dropping it also unregisters the icon.
-use birlinn::{Provider, Service};
+use birlinn::{
+    Provider, Service,
+    plugins::{Contract, Plugin},
+};
 use rune::Tray;
 pub use rune::{TrayError, TrayEvent, TrayIcon, TrayItem, TraySpec};
 use std::sync::Arc;
@@ -8,6 +11,11 @@ use std::sync::Arc;
 /// A tray is independent of the window. Closing a window never implicitly
 /// means "hide to tray". An app must have another way back if a host exits.
 pub struct TrayV1;
+
+impl Contract for TrayV1 {
+    const ID: &'static str = "dev.birlinn.tray";
+    const VERSION: u16 = 1;
+}
 
 impl Service for TrayV1 {
     type Request = Request;
@@ -59,6 +67,12 @@ pub struct NativeTray {
 }
 
 impl NativeTray {
+    /// Register the native implementation in an application-owned registry.
+    /// Starting the provider does not create an icon until the first install.
+    pub fn plugin(events: impl Fn(TrayEvent) + Send + Sync + 'static) -> Plugin {
+        Plugin::new::<TrayV1, _>("native", move |_| Ok(Self::new(events)))
+    }
+
     pub fn new(events: impl Fn(TrayEvent) + Send + Sync + 'static) -> Self {
         Self {
             icon: None,

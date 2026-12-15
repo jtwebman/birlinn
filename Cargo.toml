@@ -9,4 +9,5 @@ publish = false
 
 [features]
 default = []
+plugins = []
 worker = []

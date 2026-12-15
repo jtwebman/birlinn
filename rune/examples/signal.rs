@@ -5,8 +5,8 @@
 
 mod shared;
 
-use birlinn::Provider;
-use birlinn_rune::tray::{NativeTray, Request, TrayEvent, TrayIcon, TrayItem, TraySpec};
+use birlinn::plugins::Registry;
+use birlinn_rune::tray::{NativeTray, Request, TrayEvent, TrayIcon, TrayItem, TraySpec, TrayV1};
 use shared::Signal;
 
 fn menu(live: bool) -> Vec<TrayItem> {
@@ -39,7 +39,8 @@ fn main() {
     }
     let app = shared::app();
     let window = app.handle();
-    let mut tray = NativeTray::new(move |event| match event {
+    let mut registry = Registry::new();
+    registry.register(NativeTray::plugin(move |event| match event {
         TrayEvent::Activate { token: Some(token) } => window.activate(token),
         TrayEvent::Activate { token: None } => window.open(),
         TrayEvent::Menu(id) => match id.as_str() {
@@ -49,17 +50,19 @@ fn main() {
             _ => (),
         },
         _ => (),
-    });
+    }));
+    let services = registry.start().expect("valid tray registration");
+    let tray = move || services.get::<TrayV1>().expect("registered tray");
     let spec = TraySpec::new("dev.birlinn.signal", "Birlinn Signal", icon())
         .tooltip("Birlinn Signal")
         .menu(menu(true))
         .menu_on_primary_click(cfg!(target_os = "macos"));
     // Always keep the window usable, including on desktops without a tray.
-    let state = match tray.handle(Request::Install(spec)) {
+    let state = match tray().call(Request::Install(spec)) {
         Ok(status) => {
             eprintln!("Tray host state {status:?}");
             Signal::new(move |live| {
-                if let Err(error) = tray.handle(Request::SetMenu(menu(live))) {
+                if let Err(error) = tray().call(Request::SetMenu(menu(live))) {
                     eprintln!("{error}");
                 }
             })

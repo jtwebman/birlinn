@@ -55,5 +55,8 @@ pub trait Provider<S: Service> {
 pub mod grid;
 pub mod paging;
 
+#[cfg(feature = "plugins")]
+pub mod plugins;
+
 #[cfg(feature = "worker")]
 pub mod worker;

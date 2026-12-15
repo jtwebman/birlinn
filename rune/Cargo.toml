@@ -15,7 +15,7 @@ default = []
 i18n = ["dep:rune", "dep:rune-i18n"]
 dates = ["i18n", "dep:icu_datetime", "dep:icu_calendar", "dep:icu_locale", "dep:wasm-bindgen"]
 currency = ["i18n", "dep:icu_experimental", "dep:icu_locale", "dep:iso_currency", "dep:wasm-bindgen"]
-tray = ["dep:birlinn", "dep:rune", "rune/dbus"]
+tray = ["dep:birlinn", "birlinn/plugins", "dep:rune", "rune/dbus"]
 web = ["dep:rune", "dep:wasm-bindgen", "dep:web-sys", "rune/webgl", "rune/web-browser"]
 
 [dependencies]
