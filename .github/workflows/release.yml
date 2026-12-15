@@ -113,12 +113,15 @@ jobs:
         with:
           gradle-version: '9.8.1'
           cache-disabled: true
-      - name: Install Android tools
+      - name: Select Android tools
         run: |
+          test -d "$ANDROID_HOME/platforms/android-36"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -d "$ANDROID_HOME/ndk/29.0.14206865"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
           rustup default stable
           rustup target add aarch64-linux-android
       - name: Build and verify both ARM64 APKs
