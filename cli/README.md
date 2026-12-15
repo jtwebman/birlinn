@@ -4,10 +4,10 @@ The v0.1 alpha creates a desktop Rune app with an example service, locked depend
 
 ## Install
 
-Install [stable Rust](https://rustup.rs/) and the [desktop development tools](https://birlinn.dev/docs/platforms/) for your computer. Put the extracted `birlinn` executable on your PATH, or install from GitHub.
+Install [stable Rust](https://rustup.rs/) and the [desktop development tools](https://birlinn.dev/docs/platforms/) for your computer. [Download the CLI](https://birlinn.dev/downloads/) and put the extracted `birlinn` executable on your PATH, or install from GitHub.
 
 ```sh
-cargo install --locked --git https://github.com/jtwebman/birlinn birlinn-cli
+cargo install --locked --git https://github.com/jtwebman/birlinn --tag v0.1.0 birlinn-cli
 birlinn doctor
 ```
 

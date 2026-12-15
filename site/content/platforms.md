@@ -1,22 +1,22 @@
 # Platform support
 
-Birlinn is in **v0.1 alpha**. [Download Lab and the CLI](https://github.com/jtwebman/birlinn/releases). These notes describe specific checks. A report from an app does not guarantee the same coverage for every provider or device.
+Birlinn is in **v0.1 alpha**. [Download Lab and the CLI](/downloads/). The [release checks](https://github.com/jtwebman/birlinn/actions/runs/49659160988) cover the builds listed here. Each app and provider needs its own device tests.
 
 ## Windows
 
-The starter builds and the Lab renders on Windows. Headless tests exercise keyboard focus, provider selection, translation and scrolling. Install the Rust MSVC toolchain with the C++ build tools and a Windows SDK. Run the [starter](/docs/) or [Lab](/docs/lab/).
+The Windows x64 alpha ZIP opened a Lab window. The packaged CLI passed its linker check. Headless tests exercise keyboard focus, provider selection, translation and scrolling. Install the Rust MSVC toolchain with the C++ build tools and a Windows SDK. Run the [starter](/docs/) or [Lab](/docs/lab/).
 
 ## Linux
 
-The Lab opens an X11 window under Ubuntu in WSL with a virtual display. The six Lab tests pass there. Use a C compiler, standard Linux development headers and an X11 or Wayland session. A dedicated Linux desktop and broader compositor coverage remain to be checked.
+The Linux x64 alpha archive opened a Lab window on Ubuntu 24.04 under WSL with a virtual X11 display. All six headless Lab tests and both starter tests passed on the Ubuntu runner. Use a C compiler, standard Linux development headers and an X11 or Wayland session. A dedicated Linux desktop and broader compositor coverage remain to be checked.
 
 ## macOS
 
-The first reading app has run on a Mac. The standalone Lab still needs a macOS run. Install the Xcode command line tools and stable Rust, then follow the [desktop steps](/docs/lab/). Check keyboard traversal, resizing, input methods and accessibility with VoiceOver.
+All six headless Lab tests passed on an Apple silicon macOS 15 runner. The workflow verified the app bundle’s ad hoc signature. Interactive Lab testing on a Mac is still pending. Install the Xcode command line tools and stable Rust, then follow the [desktop steps](/docs/lab/). Check keyboard traversal, resizing, input methods and accessibility with VoiceOver.
 
 ## Android
 
-Lab has run on API 36 emulators. The debug host requires API 32 or later. Optional camera preview and approximate location use separate Cargo features and native sources. The APK builder checks their inclusion and permissions. A physical ARM64 Lab run is pending.
+Both ARM64 alpha APKs opened on an API 36 emulator with ARM translation and passed all five in-app checks. Lab requires API 32 or later. Optional camera preview and approximate location use separate Cargo features and native sources. The standard APK requests no permissions. The APK builder checks the signature, included probes and manifest permissions for both alpha builds. A physical ARM64 Lab run is pending.
 
 [Build the Android variants](/docs/lab/#android)
 

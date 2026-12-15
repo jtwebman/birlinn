@@ -11,7 +11,7 @@ Birlinn is an experimental cross-platform application framework for Rust, built 
 logic across phones, desktops, the web, and TVs while giving each device a UI
 that fits how people use it.
 
-**v0.1 alpha** · [Downloads and release notes](https://github.com/jtwebman/birlinn/releases)
+**v0.1 alpha** · [Downloads](https://birlinn.dev/downloads/) · [Release notes](https://github.com/jtwebman/birlinn/releases)
 
 APIs and packaging can change during the alpha. The Rust crate implements typed services, cursor
 pagination, virtual grids, and an optional worker for native applications.
@@ -47,7 +47,7 @@ cargo doc --open --all-features --no-deps
 
 ## Try Birlinn Lab
 
-[Download a Lab build](https://github.com/jtwebman/birlinn/releases) or run
+[Download a Lab build](https://birlinn.dev/downloads/) or run
 `cargo run --locked --manifest-path lab/Cargo.toml` on a desktop.
 [The Lab](lab/) exercises keyboard navigation, forms, English and Arabic,
 provider selection, the clipboard and virtual scrolling through 10,000 items.
@@ -91,7 +91,7 @@ books. The same code works with a local database or a remote catalog.
 With stable Rust and your desktop build tools installed, try the [CLI](cli/).
 
 ```sh
-cargo install --git https://github.com/jtwebman/birlinn --locked birlinn-cli
+cargo install --git https://github.com/jtwebman/birlinn --tag v0.1.0 --locked birlinn-cli
 birlinn doctor
 birlinn new harbor
 cd harbor

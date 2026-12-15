@@ -7,7 +7,7 @@ with **Local file**. **Copy** writes the draft to the system clipboard.
 
 ## Try the alpha
 
-[Download Birlinn Lab](https://github.com/jtwebman/birlinn/releases) to try the
+[Download Birlinn Lab](https://birlinn.dev/downloads/) to try the
 app without installing Rust. Extract the archive and open `birlinn-lab.exe`
 on Windows, `birlinn-lab` on Linux or `Birlinn Lab.app` on Apple silicon.
 Windows builds are unsigned. The Mac app is ad hoc signed without notarization.
@@ -121,11 +121,13 @@ keys out of Git. The Lab has no iOS camera or location provider yet.
   drive that same view. [Plugin design](../docs/plugins.md) explains how
   to substitute an implementation without modifying Birlinn.
 
-## Local verification
+## Verification
 
 The initial Lab ran on Windows and Ubuntu under WSL with an X11 virtual
 display. Six Lab tests passed on each. Android verification used API 36
 x86_64 emulators with a virtual camera, a missing camera, permission denial
-and a simulated approximate fix. An arm64 APK was built and signature
-checked. Physical Android, macOS and iOS Lab runs remain to be verified.
-Results for other apps do not count as Lab coverage.
+and a simulated approximate fix. Both ARM64 alpha APKs opened on an API 36
+emulator with ARM translation and passed the five in-app checks. The Windows
+alpha ZIP opened a Lab window. All six headless Lab tests passed on a macOS
+15 Apple silicon runner. Interactive macOS, physical Android and iOS Lab runs
+remain to be verified.

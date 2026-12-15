@@ -26,6 +26,7 @@ export const icons = {
     '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
   ),
   play: line('<path d="M6 4v16l14-8z"/>'),
+  download: line('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'),
   stop: line('<path stroke-width="3.4" d="M8 5v14M16 5v14"/>'),
   copy: line(
     '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10q0 1 1 1h1"/>',
@@ -40,6 +41,7 @@ export function layout(path, title, description, main) {
   const nav = [
     ['/docs/', 'Docs'],
     ['/examples/', 'Examples'],
+    ['/downloads/', 'Downloads'],
     ['/docs/platforms/', 'Platforms'],
     ['/roadmap/', 'Roadmap'],
   ]
@@ -165,8 +167,48 @@ ${examples.map(([name, text, path], i) => `<div data-about="${i}" ${i ? 'hidden'
 </section>
 <section class="band"><div class="wrap more"><div><div class="eyebrow">v0.1 alpha · MIT</div>
 <h2>Test it in Birlinn Lab.</h2><p>Try keyboard navigation, right-to-left layouts, optional device access and a 10,000-item grid in one small app.</p></div>
-<a class="button" href="/docs/lab/">Explore the Lab</a></div></section>
+<a class="button" href="/downloads/">${icons.download}Download Lab</a></div></section>
 </main>`
+}
+export function downloads(tag, snippet) {
+  const files = `${repo}/releases/download/${tag}`
+  const desktop = [
+    ['Windows', faWindows, 'x64 · ZIP', 'windows-x64.zip'],
+    ['macOS', faApple, 'Apple silicon · tar.gz', 'macos-arm64.tar.gz'],
+    ['Linux', faLinux, 'x64 · Ubuntu 24.04 · tar.gz', 'linux-x64.tar.gz'],
+  ]
+  function row(icon, system, details, choices) {
+    const links = choices.map(([text, asset], i) =>
+      `<a class="button${i ? ' secondary' : ''}" href="${files}/birlinn-${asset}" aria-label="${text} for ${system}">${icons.download}${text}</a>`
+    ).join('')
+    return `<div class="download-row">${brand(icon)}<div><strong>${system}</strong><p>${details}</p></div>
+      <div class="packages">${links}</div></div>`
+  }
+  return `<main class="wrap downloads" id="content">
+    <div class="eyebrow">${brand(faRust)} ${tag} alpha · MIT</div>
+    <h1>Downloads</h1>
+    <p>Open <a href="/docs/lab/">Birlinn Lab</a> to try the framework without a development environment.
+    Use the <a href="/docs/cli/">CLI</a> with Rust to build your own desktop app.</p>
+    <div class="packages-list">
+      ${desktop.map(([name, icon, detail, file]) => row(icon, name, detail, [['Lab', 'lab-' + file], ['CLI', 'cli-' + file]])).join('')}
+      ${row(faAndroid, 'Android', 'ARM64 · API 32+ · APK', [['Lab', 'lab-android-arm64.apk'], ['Lab + probes', 'lab-android-arm64-probes.apk']])}
+    </div>
+    <div class="release-links">
+      <a href="${repo}/releases/tag/${tag}">Release notes</a>
+      <a href="${files}/SHA256SUMS">SHA-256 checksums</a>
+      <a href="${repo}/tree/${tag}">Source code</a>
+    </div>
+    <article>
+      <h2>Before installing</h2>
+      <p>Extract the desktop archive first. Windows builds are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Your system may block the app.</p>
+      <p>The standard Android app requests no permissions. <strong>Lab + probes</strong> adds camera preview and approximate location tests. Each asks for permission when you start it. The two APKs share an app ID and use a temporary signing key. A new alpha may require uninstalling the old one, which removes the saved note.</p>
+      <p>On iOS, use the <a href="/docs/lab/#apple-targets">Xcode instructions</a>. In the browser, <a href="/examples/">try Signal</a>.</p>
+      <h2>Use the library</h2>
+      <p>For an existing Rust project, add this line under <code>[dependencies]</code> in <code>Cargo.toml</code>.</p>
+      ${snippet(`birlinn = { git = "${repo}", tag = "${tag}" }`, 'toml')}
+      <p>Starting from scratch? <a href="/docs/">Build your first app</a> or <a href="/first-birlinn.zip">download the starter ZIP</a>.</p>
+    </article>
+  </main>`
 }
 export function examples() {
   return `<main id="content" class="wrap example">

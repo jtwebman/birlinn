@@ -15,10 +15,10 @@ cargo +stable --version
 
 ## Create an app from the command line
 
-Install the [Birlinn CLI](/docs/cli/) and give your project a name. These commands create the same starter as the ZIP.
+Install the [Birlinn CLI](/docs/cli/) and give your project a name. These commands create the same starter as the ZIP. If you already installed the CLI from [Downloads](/downloads/), start with `birlinn doctor`.
 
 ```sh
-cargo install --locked --git https://github.com/jtwebman/birlinn birlinn-cli
+cargo install --locked --git https://github.com/jtwebman/birlinn --tag v0.1.0 birlinn-cli
 birlinn doctor
 birlinn new reading-list
 cd reading-list
@@ -28,7 +28,7 @@ birlinn run
 
 ## Run the starter
 
-Extract the ZIP. Open a terminal in the `first-birlinn` directory containing `Cargo.toml`. Run the test and start the app.
+Extract the ZIP. Open a terminal in the `first-birlinn` directory containing `Cargo.toml`. Run the tests and start the app.
 
 ```sh
 cargo +stable test --locked

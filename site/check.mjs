@@ -46,7 +46,7 @@ try {
   const platforms = page.getByRole('navigation', { name: 'Explore platform support' })
   const targets = ['Android', 'iOS', 'macOS', 'Windows', 'Linux', 'Web']
   assert.deepEqual(await platforms.getByRole('link').allTextContents(), targets)
-  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 650], [1440, 760], [1920, 900]]) {
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 600], [1280, 650], [1440, 760], [1920, 900]]) {
     await page.setViewportSize({ width, height })
     for (const name of targets) {
       const link = platforms.getByRole('link', { name, exact: true })
@@ -65,6 +65,16 @@ try {
   await page.locator('#matches a').first().waitFor()
   await page.keyboard.press('Enter')
   await page.waitForURL('**/docs/platforms/')
+  await page.getByRole('navigation', { name: 'Main' }).getByText('Downloads').click()
+  await page.waitForURL('**/downloads/')
+  const release = await page.getByRole('link', { name: 'Release notes' }).getAttribute('href')
+  const assets = release.replace('/releases/tag/', '/releases/download/') + '/'
+  const downloads = await page.locator('.packages a').evaluateAll(links => links.map(a => a.href))
+  const expected = ['windows-x64.zip', 'linux-x64.tar.gz', 'macos-arm64.tar.gz']
+    .flatMap(file => ['lab-', 'cli-'].map(kind => assets + 'birlinn-' + kind + file))
+  expected.push(assets + 'birlinn-lab-android-arm64.apk', assets + 'birlinn-lab-android-arm64-probes.apk')
+  assert.deepEqual(downloads.sort(), expected.sort())
+  assert.equal(await page.getByText('SHA-256 checksums').getAttribute('href'), assets + 'SHA256SUMS')
   await goto('/docs/')
   await page.getByRole('button', { name: 'Copy', exact: true }).first().click()
   await page

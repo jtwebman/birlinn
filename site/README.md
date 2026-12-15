@@ -24,9 +24,13 @@ The [starter](starter/) is a standalone consumer pinned to a public framework re
 
 ## Edit content
 
-- Edit the site-specific guides and policies in [content](content/). The plugin guide, roadmap, Rune integration and Lab pages are rendered from their existing repository Markdown files. See [build.mjs](build.mjs) for source link resolution.
+- Edit the site-specific guides and policies in [content](content/). The CLI guide, plugin guide, roadmap, Rune integration and Lab pages are rendered from their existing repository Markdown files. See [build.mjs](build.mjs) for source link resolution.
 - [pages.mjs](src/pages.mjs) owns page layouts and navigation. [main.js](src/main.js) owns local search, menu and demo behavior. Fonts and the SVG brand marks ship locally with their licenses.
 - For changes to [the ship](src/galley.js), [water](src/scene.js), or homepage composition, run `npm run build`, `npm run poster` and `node build.mjs --reuse-signal`. Check the poster and social preview into `public/` with the source change.
+
+## Updating downloads
+
+After a [manual alpha release](../releases/README.md), set `releaseTag` in [build.mjs](build.mjs) to the published tag and update the install command in [Getting started](content/start.md). Keep the site on the previous version until the new downloads are available. Check the release asset names and checksums before deploying.
 
 ## Hosting
 

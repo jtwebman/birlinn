@@ -20,7 +20,7 @@ import {
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, relative, resolve } from 'node:path'
-import { layout, home, examples, docs, repo, escape, icons } from './src/pages.mjs'
+import { layout, home, examples, downloads, docs, repo, escape, icons } from './src/pages.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 function save(file, data) {
@@ -128,6 +128,19 @@ search.push({
   topic: 'Interactive WebAssembly demo',
   url: '/examples/',
   body: 'Rust HTML web forms shared state Rune WebGL browser',
+})
+const releaseTag = 'v0.1.0'
+page(
+  '/downloads/',
+  'Downloads · Birlinn',
+  'Download Birlinn Lab, the desktop CLI, and the Rust library for the ' + releaseTag + ' alpha.',
+  downloads(releaseTag, snippet),
+)
+search.push({
+  title: 'Downloads',
+  topic: 'Lab, CLI and library',
+  url: '/downloads/',
+  body: 'Download install alpha release Windows macOS Linux Android APK CLI Rust library checksums',
 })
 const nav = docs.map(([slug, title]) => ({ title, path: slug ? '/docs/' + slug + '/' : '/docs/' }))
 const relmap = {
