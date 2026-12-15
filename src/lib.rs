@@ -52,6 +52,7 @@ pub trait Provider<S: Service> {
     fn handle(&mut self, request: S::Request) -> Result<S::Response, S::Error>;
 }
 
+pub mod grid;
 pub mod paging;
 
 #[cfg(feature = "worker")]

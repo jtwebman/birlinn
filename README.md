@@ -8,7 +8,7 @@ logic across phones, desktops, the web, and TVs while giving each device a UI
 that fits how people use it.
 
 **Status — early prototype.** The Rust crate implements typed services, cursor
-pagination, and an optional worker for native applications. The SDK, packaging
+pagination, virtual grids, and an optional worker for native applications. The SDK, packaging
 tools, and plugin registry are still in the [plan](plan.md).
 
 ## Try the core
@@ -24,6 +24,9 @@ cargo doc --open --all-features --no-deps
 - [Service and Provider](src/lib.rs) let an application choose a concrete
   implementation of a versioned contract. Both the contract and implementation
   can live outside Birlinn.
+- [VirtualGrid](src/grid.rs) pairs Rune's CSS-style columns with virtual
+  rows. Use `auto_fill` for stable widths or `auto_fit` to collapse empty
+  columns. It maps visible rows to items for paging, including partial rows.
 - [Pager](src/paging.rs) turns visible row ranges into page requests. It ignores
   stale replies after a new search, suppresses duplicate reads, and provides
   an explicit retry after failure.
