@@ -10,6 +10,103 @@ alone does not download Rune. A consuming workspace needs to use the same
 Rune revision and copy the `[patch.crates-io]` entries in [Cargo.toml](Cargo.toml)
 to its workspace root.
 
+## Localization
+
+Enable `i18n` on `birlinn-rune` to use [Localization](src/i18n.rs), Rune's
+message catalogs, plural rules, list formatting and localized numbers. `dates`
+and `currency` each include `i18n`. The core crate stays dependency-free.
+
+### Messages and direction
+
+Use the same pinned `rune-i18n` as this crate for the generated code. Add it
+to the application's build dependencies with `default-features = false` and
+`features = ["codegen"]`, and to its runtime dependencies with default features.
+For example, create `i18n/locales.json` with the source locale first.
+
+```json
+{
+  "layers": ["app"],
+  "locales": [
+    {"id": "en", "label": "English"},
+    {"id": "ar", "label": "العربية", "rtl": true}
+  ]
+}
+```
+
+Give `i18n/app/en.json` and `i18n/app/ar.json` matching message keys, such
+as `{"library": "Library"}` and `{"library": "المكتبة"}`. Use `{{name}}` for
+a named argument and `pages.one`, `pages.other` and the locale's additional
+plural categories for counts. In `build.rs`, watch the input directory and
+call the compiler.
+
+```rust
+fn main() {
+    println!("cargo::rerun-if-changed=i18n");
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    rune_i18n::codegen::generate(std::path::Path::new("i18n"), &out).unwrap();
+}
+```
+
+Keep one `Localization::new(&messages::CATALOG)` per window. The view can
+read the preferred languages from Rune on every frame.
+
+```rust
+use birlinn_rune::i18n::{Key, Localization};
+
+mod messages {
+    include!(concat!(env!("OUT_DIR"), "/i18n.rs"));
+}
+
+fn library(ui: &Localization, languages: &[String]) -> rune::El {
+    const TITLE: Key = Key::named(messages::KEYS, "library");
+    ui.follow(languages);
+    ui.root(rune::text(ui.messages().text(TITLE)))
+}
+```
+
+Pass `cx.system_languages()` to the view. `select("ar")` pins a supported
+language. `use_system(languages)` resumes automatic selection. If every
+window shares one language, call `apply_app_defaults()` at startup and on
+changes for Rune labels and text. With `web` this also sets HTML `lang` and
+`dir`. Skip those global defaults for a widget embedded in a multilingual page.
+
+Rune mirrors logical positions and progress fills. Use `rune::icon(...).mirror_in_rtl()`
+for arrows, `.dir(rune::Direction::Auto)` for user text, and an explicit LTR
+subtree around artwork. `isolate` surrounds interpolated names with Unicode
+directional isolates. Include the locale in the cache key for virtual rows.
+
+### Dates, numbers and currency
+
+Use `ui.messages().integer(count)` for the catalog locale or
+`LocaleFormats::new("fr-CA")` for a region-specific number formatter.
+With both `dates` and `currency` enabled, one formatter covers all three.
+
+```rust
+use birlinn_rune::i18n::{Formats, FormatError};
+
+fn receipt() -> Result<(), FormatError> {
+    let f = Formats::new("de-DE")?;
+    let quantity = f.numbers.decimal(12345.5, 2);
+    let day = f.date(2024, 2, 29)?;
+    let price = f.currency(123456, "EUR")?;
+    println!("{day} · {quantity} · {price}");
+    Ok(())
+}
+```
+
+`date` validates a Gregorian date in years 1 through 9999 without shifting
+it through a time zone. `currency` takes signed integer minor units. An input
+of 1234 represents USD 12.34, JPY 1234 or KWD 1.234. Changing language keeps
+the amount and currency intact. Unknown currency scales return an error.
+Native builds use ICU4X, including its experimental currency formatter.
+WebAssembly uses the browser's Intl APIs. Exact spacing and symbols can vary
+with the locale data on the platform.
+
+```sh
+cargo test --locked --features dates,currency --lib
+cargo check --locked --target wasm32-unknown-unknown --features web,dates,currency --lib
+```
+
 ## Desktop
 
 ```sh

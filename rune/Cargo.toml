@@ -12,12 +12,23 @@ publish = false
 
 [features]
 default = []
+i18n = ["dep:rune", "dep:rune-i18n"]
+dates = ["i18n", "dep:icu_datetime", "dep:icu_calendar", "dep:icu_locale", "dep:wasm-bindgen"]
+currency = ["i18n", "dep:icu_experimental", "dep:icu_locale", "dep:iso_currency", "dep:wasm-bindgen"]
 tray = ["dep:birlinn", "dep:rune", "rune/dbus"]
 web = ["dep:rune", "dep:wasm-bindgen", "dep:web-sys", "rune/webgl", "rune/web-browser"]
 
 [dependencies]
+rune-i18n = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true }
+iso_currency = { version = "0.7", optional = true }
 birlinn = { path = "..", optional = true }
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true, default-features = false, features = ["accessibility", "embedded-fonts"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+icu_calendar = { version = "2.4", optional = true }
+icu_datetime = { version = "2.4", default-features = false, features = ["compiled_data"], optional = true }
+icu_locale = { version = "2.4", optional = true }
+icu_experimental = { version = "0.7", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true, default-features = false, features = ["x11", "wayland-csd-title"] }

@@ -52,6 +52,20 @@ keep loaded rows visible on a failed page request, and retry explicitly. Row
 virtualization bounds the mounted UI. Applications that need to bound retained
 data must also define how to evict and reload older pages.
 
+## Localization
+
+Keep locale selection, layout direction and formatting in the presentation layer.
+The [Rune adapter](rune/README.md#localization) follows the platform language list
+and supports a per-window override. Store stable service IDs, calendar dates,
+counts and currency amounts with their ISO codes. Translate validation errors
+when rendering so an open form can switch languages without losing a draft.
+
+Test switching between left-to-right and right-to-left languages at runtime.
+Check keyboard focus, navigation, progress indicators, safe areas, mixed-script
+text, menu labels and virtualized rows. Keep logos and physical artwork in
+their original orientation. Exercise longer labels at narrow widths and recheck
+plural forms, regional number grouping and currency precision in each backend.
+
 ## Build selection and runtime capabilities
 
 **At build time**, use [Cargo target dependencies](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#platform-specific-dependencies),
