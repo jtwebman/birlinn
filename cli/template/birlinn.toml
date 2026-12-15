@@ -1,0 +1,18 @@
+[app]
+name = "First Birlinn app"
+id = "dev.birlinn.example"
+icon = "assets/icon.png"
+
+[development]
+id = "dev.birlinn.example.dev"
+api = ""
+
+[production]
+id = "dev.birlinn.example"
+api = ""
+
+[android]
+features = []
+
+[web]
+port = 4188

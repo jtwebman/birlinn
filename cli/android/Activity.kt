@@ -1,0 +1,36 @@
+package dev.birlinn.host
+
+import android.os.Bundle
+import android.system.Os
+import dev.rune.RuneActivity
+
+class BirlinnActivity : RuneActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        Os.setenv("BIRLINN_FILES", filesDir.absolutePath, true)
+        super.onCreate(savedInstanceState)
+    }
+
+    // probes: private val probes by lazy { listOf<Probe>(/* PROBES */) }
+    // binding: private external fun bindHost(active: Boolean)
+    // notifications: private external fun notificationPermission(code: Int, result: Int)
+
+    override fun onResume() {
+        super.onResume()
+        // binding: bindHost(true)
+        // probes: probes.forEach { it.resume() }
+    }
+
+    override fun onPause() {
+        // probes: probes.forEach { it.pause() }
+        // binding: bindHost(false)
+        super.onPause()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        // probes: probes.firstOrNull { it.requestCode == code }?.permissionResult()
+        // notifications: notificationPermission(code, results.firstOrNull() ?: 1)
+    }
+
+    /* SHARE */
+}

@@ -1,17 +1,27 @@
 use std::{fs, io::Write, path::Path};
 
-// Compile in the same pinned source and lockfile as the website's ZIP.
-const STARTER: [(&str, &str); 6] = [
-    ("Cargo.toml", include_str!("../../site/starter/Cargo.toml")),
-    ("Cargo.lock", include_str!("../../site/starter/Cargo.lock")),
-    (
-        "src/main.rs",
-        include_str!("../../site/starter/src/main.rs"),
-    ),
-    ("README.md", include_str!("../../site/starter/README.md")),
-    (".gitignore", include_str!("../../site/starter/.gitignore")),
-    ("LICENSE", include_str!("../../LICENSE")),
-];
+// All starter sources and the icon ship inside the CLI for offline creation.
+macro_rules! template {
+    ($($path:literal),*) => {
+        &[$(($path,include_str!(concat!("../template/",$path)))),*]
+    };
+}
+const STARTER: &[(&str, &str)] = template!(
+    "Cargo.toml",
+    "Cargo.lock",
+    "birlinn.toml",
+    "src/lib.rs",
+    "src/main.rs",
+    "src/app/mod.rs",
+    "src/domain/mod.rs",
+    "src/services/mod.rs",
+    "src/ui/mod.rs",
+    "tests/app.rs",
+    "i18n/add.en.txt",
+    "platforms/web/index.html",
+    "README.md",
+    ".gitignore"
+);
 
 pub fn create(dir: &Path) -> Result<(), String> {
     let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or_default();
@@ -52,20 +62,32 @@ pub fn create(dir: &Path) -> Result<(), String> {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::create_dir(dir).map_err(|e| format!("cannot create {} ({e})", dir.display()))?;
-    fs::create_dir(dir.join("src")).map_err(|e| e.to_string())?;
-    for (path, source) in STARTER {
+    let write = |path: &str, data: &[u8]| -> Result<(), String> {
         let dest = dir.join(path);
-        let contents = match path {
-            "Cargo.toml" | "Cargo.lock" => {
-                source.replace("name = \"first-birlinn\"", &format!("name = \"{name}\""))
-            }
-            "src/main.rs" | "README.md" => source.replace("First Birlinn app", name),
-            _ => source.to_owned(),
-        };
-        fs::File::create_new(&dest)
-            .and_then(|mut f| f.write_all(contents.as_bytes()))
-            .map_err(|e| format!("cannot write {} ({e})", dest.display()))?;
+        fs::create_dir_all(dest.parent().unwrap())
+            .and_then(|_| fs::File::create_new(&dest)?.write_all(data))
+            .map_err(|e| format!("cannot write {} ({e})", dest.display()))
+    };
+    // Encode separators distinctly for platforms with stricter identifiers than Cargo.
+    let id = format!(
+        "dev.birlinn.{}",
+        lower
+            .replace('x', "xx")
+            .replace('-', "xh")
+            .replace('_', "xu")
+    );
+    for &(path, source) in STARTER {
+        let contents = source
+            .replace("birlinn-example", name)
+            .replace("First Birlinn app", name)
+            .replace("dev.birlinn.example", &id);
+        write(path, contents.as_bytes())?;
     }
+    write("LICENSE", include_bytes!("../../LICENSE"))?;
+    write(
+        "assets/icon.png",
+        include_bytes!("../../assets/birlinn.png"),
+    )?;
     println!(
         "Created {}. Open that directory and run:\n  birlinn test\n  birlinn run",
         dir.display()

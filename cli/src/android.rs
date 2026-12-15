@@ -1,0 +1,324 @@
+use crate::{
+    Result, checked, output,
+    project::{Metadata, Project},
+    tools::{self, Android, on},
+};
+use std::{
+    collections::BTreeSet,
+    env, fs,
+    path::{Path, PathBuf},
+};
+
+pub fn triple(abi: &str) -> Result<&'static str> {
+    match abi {
+        "arm64-v8a" => Ok("aarch64-linux-android"),
+        "x86_64" => Ok("x86_64-linux-android"),
+        _ => Err(format!("unsupported ABI {abi}. Use arm64-v8a or x86_64")),
+    }
+}
+
+const PERMISSIONS: [(&str, &str); 5] = [
+    ("camera", "CAMERA"),
+    ("location", "ACCESS_COARSE_LOCATION"),
+    ("biometrics", "USE_BIOMETRIC"),
+    ("network", "ACCESS_NETWORK_STATE"),
+    ("notifications", "POST_NOTIFICATIONS"),
+];
+fn permissions(features: &[String]) -> BTreeSet<String> {
+    PERMISSIONS
+        .iter()
+        .filter(|(f, _)| features.iter().any(|s| s == f))
+        .map(|(_, p)| format!("android.permission.{p}"))
+        .collect()
+}
+pub fn report(features: &[String]) {
+    let list = permissions(features);
+    if list.is_empty() {
+        println!("Android permissions: none")
+    }
+    for perm in list {
+        println!("{perm}")
+    }
+}
+fn io(e: std::io::Error) -> String {
+    e.to_string()
+}
+
+fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Result<()> {
+    let has = |name: &str| features.iter().any(|f| f == name);
+    for (path, text) in [
+        (
+            "settings.gradle",
+            include_str!("../android/settings.gradle"),
+        ),
+        ("build.gradle", include_str!("../android/build.gradle")),
+        (
+            "gradle.properties",
+            include_str!("../android/gradle.properties"),
+        ),
+    ] {
+        fs::write(stage.join(path), text).map_err(io)?;
+    }
+    let res = stage.join("res/drawable-nodpi");
+    fs::create_dir_all(&res).map_err(io)?;
+    fs::copy(&p.icon, res.join("birlinn.png"))
+        .map_err(|e| format!("app.icon {} ({e})", p.icon.display()))?;
+    let assets = stage.join("assets");
+    crate::notices(m, &assets)?;
+    if let Some(file) = env::var_os("BIRLINN_NOTICES") {
+        fs::copy(file, assets.join("THIRD-PARTY.txt")).map_err(io)?;
+    }
+    let mut tags = String::new();
+    for perm in permissions(features) {
+        tags += &format!(r#"<uses-permission android:name="{perm}" />"#);
+    }
+    for hardware in ["camera", "camera.autofocus", "location"] {
+        if has(hardware.split('.').next().unwrap()) {
+            tags += &format!(
+                r#"<uses-feature android:name="android.hardware.{hardware}" android:required="false" />"#
+            );
+        }
+    }
+    let manifest = include_str!("../android/AndroidManifest.xml")
+        .replace("<!-- PERMISSIONS -->", &tags)
+        .replace("{{lib}}", &p.lib)
+        .replace("{{name}}", &crate::escape(&p.name));
+    fs::write(stage.join("AndroidManifest.xml"), manifest).map_err(io)?;
+    let kotlin = stage.join("kotlin");
+    fs::create_dir_all(&kotlin).map_err(io)?;
+    let mut probes = vec![];
+    for (feature, class) in [
+        ("camera", "CameraProbe"),
+        ("location", "LocationProbe"),
+        ("biometrics", "BiometricsProbe"),
+    ] {
+        if has(feature) {
+            probes.push(format!("{class}(this)"));
+            let file = format!("{class}.kt");
+            fs::copy(
+                m.directory("birlinn-native")?.join("android").join(&file),
+                kotlin.join(file),
+            )
+            .map_err(io)?;
+        }
+    }
+    let mut host = include_str!("../android/Activity.kt").to_owned();
+    if !probes.is_empty() {
+        fs::copy(
+            m.directory("birlinn-native")?.join("android/Probe.kt"),
+            kotlin.join("Probe.kt"),
+        )
+        .map_err(io)?;
+        host = host
+            .replace("// probes: ", "")
+            .replace("/* PROBES */", &probes.join(", "));
+    }
+    if has("notifications") || has("sharing") {
+        host = host.replace("// binding: ", "");
+    }
+    if has("notifications") {
+        host = host.replace("// notifications: ", "");
+    }
+    if has("sharing") {
+        host = host.replace("/* SHARE */", include_str!("../android/share.kt"));
+    }
+    fs::write(kotlin.join("Activity.kt"), host).map_err(io)
+}
+
+fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
+    let t = triple(abi)?;
+    let host = if cfg!(target_os = "macos") {
+        "darwin"
+    } else {
+        env::consts::OS
+    };
+    let tools = sdk
+        .ndk
+        .join(format!("toolchains/llvm/prebuilt/{host}-x86_64/bin"));
+    let clang = tools.join(format!(
+        "{t}32-clang{}",
+        if cfg!(windows) { ".cmd" } else { "" }
+    ));
+    let ar = tools.join(format!("llvm-ar{}", env::consts::EXE_SUFFIX));
+    let key = t.replace('-', "_");
+    let upper = key.to_uppercase();
+    checked(
+        p.cargo("build", Some(t))
+            .args([
+                "--lib",
+                "--config",
+                "profile.dev.package.wgpu-types.debug-assertions=false",
+            ])
+            .env(format!("CC_{key}"), &clang)
+            .env(format!("AR_{key}"), ar)
+            .env(format!("CARGO_TARGET_{upper}_LINKER"), &clang)
+            .env(
+                format!("CARGO_TARGET_{upper}_RUSTFLAGS"),
+                "-C link-arg=-Wl,-z,max-page-size=16384",
+            ),
+    )?;
+    let lib = format!("lib{}.so", p.lib);
+    let dest = stage.join("lib").join(abi);
+    fs::create_dir_all(&dest).map_err(io)?;
+    checked(
+        sdk.command(&tools.join(format!("llvm-strip{}", env::consts::EXE_SUFFIX)))
+            .arg("--strip-unneeded")
+            .arg("-o")
+            .arg(dest.join(&lib))
+            .arg(p.target.join(t).join(p.profile()).join(lib)),
+    )
+}
+
+fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
+    let sdk = Android::find()?;
+    let t = triple(abi)?;
+    tools::target(t)?;
+    let m = p.metadata(t)?;
+    let features = m.features("birlinn-native");
+    let mode = if p.opt.production {
+        "release"
+    } else {
+        p.profile()
+    };
+    // Keep each set of generated native sources isolated, including a return to no features.
+    let variant = PERMISSIONS
+        .iter()
+        .map(|(f, _)| *f)
+        .chain(["sharing"])
+        .filter(|s| features.iter().any(|f| f == s))
+        .collect::<Vec<_>>()
+        .join("-");
+    let stage = p
+        .target
+        .join("birlinn/android")
+        .join(&p.id)
+        .join(format!("{abi}-{mode}-{variant}"));
+    compile(p, &sdk, abi, &stage)?;
+    generate(p, &m, &stage, &features)?;
+    let mut gradle = sdk.command(&sdk.gradle);
+    gradle
+        .arg("-p")
+        .arg(&stage)
+        .arg(format!("-PabiName={abi}"))
+        .arg(format!("-PappId={}", p.id))
+        .arg(format!("-PappVersion={}", p.version))
+        .arg(format!(
+            "-PruneSource={}",
+            m.directory("rune")?.join("android/src/main/java").display()
+        ));
+    if p.opt.release && !p.opt.production {
+        gradle.arg("-Ppreview=true");
+    }
+    checked(gradle.arg(if mode == "release" {
+        "assembleRelease"
+    } else {
+        "assembleDebug"
+    }))?;
+    let apk = fs::read_dir(stage.join("build/outputs/apk").join(mode))
+        .map_err(io)?
+        .flatten()
+        .map(|e| e.path())
+        .find(|path| path.extension().is_some_and(|s| s == "apk"))
+        .ok_or("Gradle did not produce an APK")?;
+    let aapt = sdk.build.join(format!("aapt{}", env::consts::EXE_SUFFIX));
+    let report = output(sdk.command(&aapt).args(["dump", "permissions"]).arg(&apk))?;
+    let actual: BTreeSet<String> = report
+        .lines()
+        .filter(|s| s.trim().starts_with("uses-permission"))
+        .filter_map(|s| Some(s.split_once("name='")?.1.split_once('\'')?.0.to_owned()))
+        .collect();
+    if actual != permissions(&features) {
+        return Err(format!(
+            "unexpected merged permissions {actual:?}, expected {:?}",
+            permissions(&features)
+        ));
+    }
+    if !p.opt.production {
+        checked(
+            sdk.command(&sdk.build.join(if cfg!(windows) {
+                "apksigner.bat"
+            } else {
+                "apksigner"
+            }))
+            .arg("verify")
+            .arg(&apk),
+        )?;
+    } else {
+        println!("Unsigned production APK. Sign before installing.");
+    }
+    let dest = stage.join("app.apk");
+    fs::copy(apk, &dest).map_err(io)?;
+    println!("{}", dest.display());
+    Ok(dest)
+}
+pub fn build(p: &Project, launch: bool) -> Result<()> {
+    if launch && p.opt.production {
+        return Err(
+            "production APKs require signing. Use build android --production --release".into(),
+        );
+    }
+    let serial = launch.then(|| tools::android_device(&p.opt)).transpose()?;
+    let abi = match (&p.opt.abi, &serial) {
+        (Some(abi), _) => abi.clone(),
+        (None, Some(id)) => output(on(id)?.args(["shell", "getprop", "ro.product.cpu.abi"]))?
+            .trim()
+            .into(),
+        _ => "arm64-v8a".into(),
+    };
+    let apk = assemble(p, &abi)?;
+    if let Some(id) = serial {
+        checked(on(&id)?.args(["install", "-r"]).arg(apk))?;
+        let start = output(on(&id)?.args([
+            "shell",
+            "am",
+            "start",
+            "-S",
+            "-W",
+            "-n",
+            &format!("{}/dev.birlinn.host.BirlinnActivity", p.id),
+        ]))?;
+        if !start.contains("Status: ok") {
+            return Err(start);
+        }
+        println!("{start}");
+    }
+    Ok(())
+}
+pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
+    let id = tools::android_device(&p.opt)?;
+    match cmd {
+        "logs" => {
+            let pid = output(on(&id)?.args(["shell", "pidof", "-s", &p.id]))?;
+            checked(on(&id)?.args(["logcat", "--pid", pid.trim()]))
+        }
+        "snap" => {
+            let out = on(&id)?
+                .args(["exec-out", "screencap", "-p"])
+                .output()
+                .map_err(io)?;
+            if !out.status.success() || !out.stdout.starts_with(b"\x89PNG\r\n\x1a\n") {
+                return Err("Android screenshot failed".into());
+            }
+            fs::write(path.unwrap(), out.stdout).map_err(io)
+        }
+        _ => Err("use birlinn inspect tree.json for a portable Rune UI tree".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn optional_permissions() {
+        assert!(permissions(&[]).is_empty());
+        let f = ["files", "photos", "camera", "location"].map(str::to_owned);
+        assert_eq!(
+            permissions(&f).into_iter().collect::<Vec<_>>(),
+            [
+                "android.permission.ACCESS_COARSE_LOCATION",
+                "android.permission.CAMERA"
+            ]
+        );
+        assert!(triple("arm32").is_err());
+    }
+}

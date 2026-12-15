@@ -1,5 +1,13 @@
-//! Desktop developer tools. Only the Rust standard library is needed to install.
+//! Build and inspect standalone Birlinn projects.
+mod android;
+mod ios;
 mod new;
+mod project;
+mod target;
+mod tools;
+mod web;
+
+type Result<T, E = String> = std::result::Result<T, E>;
 
 use std::{
     env,
@@ -8,23 +16,24 @@ use std::{
     process::{self, Command},
 };
 
-const HELP: &str = "Birlinn · v0.1 alpha
+const HELP: &str = "Birlinn alpha
+Usage: birlinn <command> [target] [options]
 
-Usage: birlinn <command> [options]
+  new <path>                     Create a standalone Rust app
+  doctor [target]                Check toolchains
+  devices                        List hosts, connected phones and emulators
+  build | run | dev <target>     Compile, launch or watch and rebuild
+  tree | permissions <target>    Resolve dependencies or native capabilities
+  logs android|ios               Follow app logs
+  snap android|ios <png>         Capture the mobile screen
+  inspect <json> | snap <png>    Inspect a headless Rune UI
+  check | test                   Run Cargo with the lockfile
 
-  doctor               Check Cargo, Rust and the host linker
-  new <path>           Create a standalone desktop app in a new directory
-  run [-- <args>]      Launch the app on this computer
-  check                Type-check the project
-  build [--release]    Compile the app
-  test                 Run the project's tests
-  tree                 Show the Cargo dependency tree
-  inspect <json>       Save the Rune UI tree without opening a window
-  snap <png> [options] Render a PNG without opening a window
-
-run, check, build, test and tree take Cargo options and use --locked.
-inspect and snap accept Rune options such as --size 390x844 --scale 1.
-https://birlinn.dev/docs/cli/";
+Targets: windows, linux, macos, desktop (local), web, android, ios
+Options: --device ID | --emulator NAME, --physical (iOS), --abi ABI (Android)
+         --features a,b, --production, --release, --port PORT (web)
+         --hot (desktop dev, requires Rune CLI and dx)
+Omit the target for locked Cargo commands. See https://github.com/jtwebman/birlinn/tree/main/cli";
 
 fn main() {
     match dispatch(env::args_os().skip(1).collect()) {
@@ -48,7 +57,33 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
         "doctor" if rest.is_empty() => doctor()?,
         "new" if rest.len() == 1 && rest[0] != "--help" => new::create(rest[0].as_ref())?,
         "new" => return Err("usage: birlinn new <path>".into()),
-        "doctor" => return Err("usage: birlinn doctor".into()),
+        "doctor" if rest.len() == 1 => tools::doctor(&rest[0].to_string_lossy())?,
+        "devices" if rest.is_empty() => tools::devices()?,
+        "run" | "build" | "dev" | "snap" | "tree" | "permissions" | "logs"
+            if matches!(command, "dev" | "logs" | "permissions")
+                || rest.first().is_some_and(|arg| {
+                    matches!(
+                        arg.to_str(),
+                        Some("android" | "ios" | "web" | "desktop" | "windows" | "linux" | "macos")
+                    )
+                }) =>
+        {
+            let args = rest
+                .iter()
+                .map(|s| {
+                    s.to_str()
+                        .map(str::to_owned)
+                        .ok_or("invalid target argument")
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let (platform, flags) = args
+                .split_first()
+                .ok_or("expected a target. Try birlinn --help")?;
+            target::dispatch(command, platform, flags)?;
+        }
+        "run" | "build" if rest.is_empty() && std::path::Path::new("birlinn.toml").exists() => {
+            target::dispatch(command, "desktop", &[])?
+        }
         "inspect" | "snap" => {
             let mut cargo = Command::new("cargo");
             cargo.args(["run", "--locked", "--features", "tooling", "--", "--settle"]);
@@ -124,4 +159,61 @@ fn doctor() -> Result<(), String> {
         env::consts::ARCH
     );
     Ok(())
+}
+
+fn checked(cmd: &mut Command) -> Result<()> {
+    let status = cmd
+        .status()
+        .map_err(|e| format!("start {} ({e})", cmd.get_program().to_string_lossy()))?;
+    if !status.success() {
+        return Err(format!(
+            "{} failed ({status})",
+            cmd.get_program().to_string_lossy()
+        ));
+    }
+    Ok(())
+}
+fn output(cmd: &mut Command) -> Result<String> {
+    let out = cmd
+        .output()
+        .map_err(|e| format!("start {} ({e})", cmd.get_program().to_string_lossy()))?;
+    if !out.status.success() {
+        return Err(format!(
+            "{} failed. {} {}",
+            cmd.get_program().to_string_lossy(),
+            String::from_utf8_lossy(&out.stderr),
+            String::from_utf8_lossy(&out.stdout)
+        ));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+fn escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+fn notices(m: &project::Metadata, dest: &std::path::Path) -> Result<()> {
+    let rune = m.directory("rune")?;
+    let copy = || -> std::io::Result<()> {
+        fs::create_dir_all(dest)?;
+        fs::write(
+            dest.join("Birlinn-LICENSE.txt"),
+            include_bytes!("../../LICENSE"),
+        )?;
+        for e in fs::read_dir(rune.join("../.."))? {
+            let e = e?;
+            if e.file_type()?.is_file() && e.file_name().to_string_lossy().starts_with("LICENSE") {
+                fs::copy(
+                    e.path(),
+                    dest.join(format!("Rune-{}", e.file_name().to_string_lossy())),
+                )?;
+            }
+        }
+        for license in ["IBMPlexMono-LICENSE.txt", "Inter-LICENSE.txt"] {
+            fs::copy(rune.join("assets").join(license), dest.join(license))?;
+        }
+        Ok(())
+    };
+    copy().map_err(|e| format!("copy licenses ({e})"))
 }

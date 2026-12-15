@@ -1,0 +1,310 @@
+use crate::{Result, output};
+use serde_json::Value;
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+pub const WASM: &str = "wasm32-unknown-unknown";
+
+#[derive(Debug, Default, Clone)]
+pub struct Options {
+    pub device: Option<String>,
+    pub emulator: Option<String>,
+    pub abi: Option<String>,
+    pub features: Vec<String>,
+    pub port: Option<u16>,
+    pub production: bool,
+    pub alpha: bool,
+    pub release: bool,
+    pub physical: bool,
+    pub hot: bool,
+    pub args: Vec<String>,
+}
+impl Options {
+    pub fn parse(args: &[String]) -> Result<Self> {
+        let mut opt = Self::default();
+        let mut args = args.iter();
+        while let Some(arg) = args.next() {
+            let mut value = || {
+                args.next()
+                    .cloned()
+                    .ok_or_else(|| format!("{arg} requires a value"))
+            };
+            match arg.as_str() {
+                "--device" | "-d" => opt.device = Some(value()?),
+                "--emulator" => opt.emulator = Some(value()?),
+                "--abi" => opt.abi = Some(value()?),
+                "--features" | "-F" => opt.features.extend(value()?.split(',').map(str::to_owned)),
+                "--port" => opt.port = Some(value()?.parse().map_err(|_| "invalid port")?),
+                "--alpha" => {
+                    opt.alpha = true;
+                    opt.release = true
+                }
+                "--production" => opt.production = true,
+                "--release" => opt.release = true,
+                "--physical" => opt.physical = true,
+                "--hot" => opt.hot = true,
+                "--locked" => {}
+                "--" => {
+                    opt.args = args.cloned().collect();
+                    break;
+                }
+                _ => return Err(format!("unknown target option '{arg}'. Try birlinn --help")),
+            }
+        }
+        if opt.emulator.is_some() && (opt.device.is_some() || opt.physical) {
+            return Err("choose either --emulator or --device".into());
+        }
+        Ok(opt)
+    }
+}
+
+pub fn valid_id(id: &str) -> bool {
+    id.contains('.')
+        && id.split('.').all(|part| {
+            part.starts_with(|c: char| c.is_ascii_alphabetic())
+                && part.chars().all(|c| c.is_ascii_alphanumeric())
+        })
+}
+
+pub struct Project {
+    pub opt: Options,
+    pub name: String,
+    pub id: String,
+    pub env: String,
+    pub api: String,
+    pub icon: PathBuf,
+    pub package: String,
+    pub version: String,
+    pub lib: String,
+    pub target: PathBuf,
+    pub port: u16,
+}
+
+fn document(file: &str) -> Result<toml_edit::Document<String>> {
+    let raw =
+        fs::read_to_string(file).map_err(|e| format!("open {file} in the app directory ({e})"))?;
+    toml_edit::Document::parse(raw).map_err(|e| format!("{file}: {e}"))
+}
+
+impl Project {
+    pub fn load(platform: &str, mut opt: Options) -> Result<Self> {
+        let cfg = document("birlinn.toml")?;
+        let cargo = document("Cargo.toml")?;
+        let field = |group: &str, key: &str| cfg.as_table().get(group)?.get(key);
+        let string = |group: &str, key: &str| -> Result<Option<String>> {
+            field(group, key)
+                .map(|v| {
+                    v.as_str()
+                        .map(str::to_owned)
+                        .ok_or_else(|| format!("expected string {group}.{key}"))
+                })
+                .transpose()
+        };
+        let app = |key: &str| {
+            string("app", key)?.ok_or_else(|| format!("missing app.{key} in birlinn.toml"))
+        };
+        let pkg = |key: &str| {
+            cargo
+                .as_table()
+                .get("package")
+                .and_then(|p| p.get(key))
+                .and_then(|v| v.as_str())
+                .map(str::to_owned)
+                .ok_or_else(|| format!("missing package.{key} in Cargo.toml"))
+        };
+        let package = pkg("name")?;
+        let lib = cargo
+            .as_table()
+            .get("lib")
+            .and_then(|l| l.get("name"))
+            .and_then(|v| v.as_str())
+            .map(str::to_owned)
+            .unwrap_or_else(|| package.replace('-', "_"));
+        if [&package, &lib].iter().any(|s| {
+            s.is_empty()
+                || !s
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        }) {
+            return Err("expected portable Cargo package and library names".into());
+        }
+        let profile = if opt.production {
+            "production"
+        } else {
+            "development"
+        };
+        let base = app("id")?;
+        let production = string("production", "id")?.unwrap_or_else(|| base.clone());
+        let development = string("development", "id")?.unwrap_or_else(|| format!("{base}.dev"));
+        if !valid_id(&production) || !valid_id(&development) || development == production {
+            return Err(
+                "choose distinct dotted app IDs with alphanumeric segments starting with letters"
+                    .into(),
+            );
+        }
+        if opt.alpha && (opt.production || platform != "android") {
+            return Err("--alpha is only for Android test builds".into());
+        }
+        let id = if opt.production {
+            production
+        } else if opt.alpha {
+            format!("{base}.alpha")
+        } else {
+            development
+        };
+        if !valid_id(&id) || (!opt.production && string("production", "id")?.as_ref() == Some(&id))
+        {
+            return Err("invalid or conflicting preview app ID".into());
+        }
+        for section in ["app", profile, platform] {
+            if let Some(features) = field(section, "features") {
+                for entry in features.as_array().ok_or("features must be a list")? {
+                    opt.features
+                        .push(entry.as_str().ok_or("expected a feature name")?.into());
+                }
+            }
+        }
+        opt.features.sort();
+        opt.features.dedup();
+        if opt.features.iter().any(|s| {
+            s.is_empty()
+                || s.starts_with('-')
+                || !s
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "-_/".contains(c))
+        }) {
+            return Err("invalid Cargo feature".into());
+        }
+        let port = opt.port.unwrap_or(match field("web", "port") {
+            Some(p) => p
+                .as_integer()
+                .and_then(|v| u16::try_from(v).ok())
+                .ok_or("invalid web.port")?,
+            None => 4188,
+        });
+        let target = env::var_os("CARGO_TARGET_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("target"));
+        let target = env::current_dir().map_err(|e| e.to_string())?.join(target);
+        let name = app("name")?;
+        if name.trim().is_empty() || name.contains(['\n', '\r', '\0']) {
+            return Err("invalid app.name".into());
+        }
+        Ok(Self {
+            opt,
+            name,
+            id,
+            api: string(profile, "api")?.unwrap_or_default(),
+            env: profile.into(),
+            package,
+            version: pkg("version")?,
+            lib,
+            target,
+            port,
+            icon: app("icon")?.into(),
+        })
+    }
+    pub fn configure(&self, command: &mut Command) {
+        command
+            .env("BIRLINN_ENV", &self.env)
+            .env("BIRLINN_APP_ID", &self.id)
+            .env("BIRLINN_API", &self.api)
+            .env("BIRLINN_APP_NAME", &self.name);
+    }
+    pub fn cargo(&self, verb: &str, target: Option<&str>) -> Command {
+        let mut c = Command::new("cargo");
+        c.arg(verb).arg("--locked");
+        self.configure(&mut c);
+        let meta = verb == "metadata";
+        if meta {
+            c.args(["--format-version", "1"]);
+        }
+        if let Some(t) = target {
+            c.arg(if meta {
+                "--filter-platform"
+            } else {
+                "--target"
+            })
+            .arg(t);
+        }
+        if !self.opt.features.is_empty() {
+            c.arg("--features").arg(self.opt.features.join(","));
+        }
+        if !meta && verb != "tree" && self.opt.release {
+            c.arg("--release");
+        }
+        if verb != "tree" && !meta {
+            c.arg("--target-dir").arg(&self.target);
+        }
+        c
+    }
+    pub fn profile(&self) -> &str {
+        if self.opt.release { "release" } else { "debug" }
+    }
+    pub fn metadata(&self, target: &str) -> Result<Metadata> {
+        let m = output(&mut self.cargo("metadata", Some(target)))?;
+        serde_json::from_str(&m)
+            .map(Metadata)
+            .map_err(|e| e.to_string())
+    }
+}
+
+pub struct Metadata(pub Value);
+impl Metadata {
+    fn package(&self, name: &str) -> Option<&Value> {
+        self.0["packages"]
+            .as_array()?
+            .iter()
+            .find(|p| p["name"] == name)
+    }
+    pub fn directory(&self, name: &str) -> Result<PathBuf> {
+        self.package(name)
+            .and_then(|p| p["manifest_path"].as_str())
+            .and_then(|p| Path::new(p).parent())
+            .map(Path::to_owned)
+            .ok_or_else(|| format!("no resolved {name} package"))
+    }
+    pub fn features(&self, name: &str) -> Vec<String> {
+        let Some(package) = self.package(name) else {
+            return Vec::new();
+        };
+        self.0["resolve"]["nodes"]
+            .as_array()
+            .and_then(|nodes| nodes.iter().find(|n| n["id"] == package["id"]))
+            .and_then(|p| p["features"].as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(|f| f.as_str().map(str::to_owned))
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn arguments() {
+        let opts = Options::parse(
+            &[
+                "--production",
+                "--features",
+                "camera,files",
+                "--",
+                "--hello",
+            ]
+            .map(str::to_owned),
+        )
+        .unwrap();
+        assert!(opts.production && !opts.release);
+        assert_eq!(opts.features, ["camera", "files"]);
+        assert_eq!(opts.args, ["--hello"]);
+        assert!(Options::parse(&["--device".into()]).is_err());
+        assert!(Options::parse(&["--device", "a", "--emulator", "b"].map(str::to_owned)).is_err());
+        for bad in ["app", "bad../a", "com.3test", "dev.a;echo", "org."] {
+            assert!(!valid_id(bad));
+        }
+    }
+}

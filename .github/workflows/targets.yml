@@ -1,0 +1,68 @@
+name: Generated app smoke tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_NET_RETRY: "5"
+
+jobs:
+  starter:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: macos-15
+            target: macos
+          - os: windows-2025
+            target: windows
+          - os: macos-15
+            target: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libxkbcommon-dev libx11-dev libwayland-dev
+      - name: Create a standalone project
+        run: |
+          rustup default stable
+          cargo test --locked --manifest-path cli/Cargo.toml
+          cli/target/debug/birlinn new target/harbor
+      - name: Build and exercise the app
+        if: matrix.target != 'ios'
+        working-directory: target/harbor
+        run: |
+          cli=../../cli/target/debug/birlinn
+          "$cli" doctor ${{ matrix.target }}
+          "$cli" build ${{ matrix.target }}
+          "$cli" test
+          "$cli" inspect ui.json
+          grep -q '"add"' ui.json
+      - name: Build and launch on iOS Simulator
+        if: matrix.target == 'ios'
+        working-directory: target/harbor
+        run: |
+          cli=../../cli/target/debug/birlinn
+          rustup target add aarch64-apple-ios-sim
+          "$cli" doctor ios
+          id=$(xcrun simctl list devices available -j | python3 -c 'import sys,json
+          print(next(d["udid"] for runtime,devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          "$cli" run ios --device "$id"
+          sleep 6
+          xcrun simctl spawn "$id" launchctl list | grep -E '^[0-9]+.*dev\.birlinn\.harbor\.dev'
+          "$cli" snap ios sim.png --device "$id"
+          test -s sim.png

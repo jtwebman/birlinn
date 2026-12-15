@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "birlinn-example"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "birlinn_app"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+camera = ["birlinn-native/camera"]
+location = ["birlinn-native/location"]
+biometrics = ["birlinn-native/biometrics"]
+network = ["birlinn-native/network"]
+files = ["birlinn-native/files"]
+photos = ["birlinn-native/photos"]
+notifications = ["birlinn-native/notifications"]
+secure-storage = ["birlinn-native/secure-storage"]
+sharing = ["birlinn-native/sharing"]
+hot = ["rune/hot"]
+tooling = ["rune/tooling", "rune/png"]
+
+[dependencies]
+birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "e38865b9bfb362c4d6f08d139897a4b7906e74dc", features = ["plugins"] }
+birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "e38865b9bfb362c4d6f08d139897a4b7906e74dc" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["wgpu-metal-fallback"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["x11", "wayland-csd-title"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["webgl", "web-browser"] }
+
+[patch.crates-io]
+winit = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu-hal = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+parley_engine = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"
+
+
+[profile.rune-hot]
+inherits = "dev"
+incremental = true

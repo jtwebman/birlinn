@@ -1,0 +1,225 @@
+use crate::{
+    Result, checked, output,
+    project::{Options, Project},
+    tools,
+};
+use std::{env, process::Command};
+
+pub fn sim_target() -> &'static str {
+    if cfg!(target_arch = "x86_64") {
+        "x86_64-apple-ios"
+    } else {
+        "aarch64-apple-ios-sim"
+    }
+}
+pub fn triple(opt: &Options) -> &'static str {
+    if opt.physical {
+        "aarch64-apple-ios"
+    } else {
+        sim_target()
+    }
+}
+fn sim() -> Command {
+    let mut c = Command::new("xcrun");
+    c.arg("simctl");
+    c
+}
+fn device() -> Command {
+    let mut c = Command::new("xcrun");
+    c.args(["devicectl", "device"]);
+    c
+}
+
+struct Simulator {
+    id: String,
+    name: String,
+    booted: bool,
+    runtime: String,
+}
+fn parse(list: &str) -> Result<Vec<Simulator>> {
+    let json: serde_json::Value = serde_json::from_str(list).map_err(|e| e.to_string())?;
+    let mut sims = vec![];
+    for (key, list) in json["devices"]
+        .as_object()
+        .ok_or("unexpected simctl response")?
+    {
+        if !key.contains(".iOS-") {
+            continue;
+        }
+        for s in list.as_array().ok_or("unexpected simctl device list")? {
+            if s["isAvailable"] == false {
+                continue;
+            }
+            sims.push(Simulator {
+                id: s["udid"].as_str().ok_or("missing simulator ID")?.into(),
+                name: s["name"].as_str().ok_or("missing simulator name")?.into(),
+                booted: s["state"] == "Booted",
+                runtime: key.split('.').next_back().unwrap().into(),
+            });
+        }
+    }
+    Ok(sims)
+}
+fn list() -> Result<Vec<Simulator>> {
+    parse(&output(sim().args(["list", "devices", "available", "-j"]))?)
+}
+pub fn devices() -> Result<()> {
+    for s in list()? {
+        println!(
+            "ios      {}  {}  {}  {}",
+            s.id,
+            s.name,
+            s.runtime,
+            if s.booted { "booted" } else { "available" }
+        );
+    }
+    if let Ok(physical) = output(Command::new("xcrun").args(["devicectl", "list", "devices"])) {
+        println!("{physical}")
+    }
+    Ok(())
+}
+fn select(sims: Vec<Simulator>, id: Option<&str>) -> Result<String> {
+    let mut options: Vec<_> = sims
+        .into_iter()
+        .filter(|s| id.is_none_or(|id| s.id == id || s.name == id))
+        .collect();
+    if options.len() > 1 && id.is_none() {
+        options.retain(|s| s.booted)
+    }
+    if options.len() != 1 {
+        return Err("choose one iOS simulator with --device UDID. See birlinn devices".into());
+    }
+    Ok(options.remove(0).id)
+}
+fn destination(o: &Options) -> Result<String> {
+    if o.physical {
+        return o
+            .device
+            .clone()
+            .ok_or_else(|| "pass --physical --device UDID for a paired iPhone".into());
+    }
+    select(list()?, o.device.as_deref().or(o.emulator.as_deref()))
+}
+pub fn build(p: &Project, launch: bool) -> Result<()> {
+    tools::apple()?;
+    let t = triple(&p.opt);
+    tools::target(t)?;
+    let id = launch.then(|| destination(&p.opt)).transpose()?;
+    let mode = if p.opt.physical {
+        "device"
+    } else if t.starts_with("x86_64") {
+        "sim-x86_64"
+    } else {
+        "sim"
+    };
+    let folder = p
+        .target
+        .join("birlinn/ios")
+        .join(&p.id)
+        .join(mode)
+        .join(p.profile());
+    let root = p.metadata(t)?.directory("rune")?;
+    let cwd = env::current_dir().map_err(|e| e.to_string())?;
+    let mut bundle = Command::new("bash");
+    bundle
+        .arg(root.join("../../scripts/ios-app"))
+        .arg("--manifest-path")
+        .arg(cwd.join("Cargo.toml"))
+        .args([
+            "--package",
+            &p.package,
+            "--bin",
+            &p.package,
+            "--name",
+            &p.package,
+            "--display-name",
+            &p.name,
+            "--bundle-id",
+            &p.id,
+            "--version",
+            &p.version,
+            "--target",
+            mode,
+        ])
+        .arg("--icon")
+        .arg(cwd.join(&p.icon))
+        .arg("--binary")
+        .arg(p.target.join(t).join(p.profile()).join(&p.package))
+        .arg("--out")
+        .arg(&folder)
+        .arg(if p.opt.release {
+            "--release"
+        } else {
+            "--debug"
+        });
+    if p.opt.physical {
+        for (key, flag) in [
+            ("BIRLINN_IOS_SIGN", "--sign"),
+            ("BIRLINN_IOS_PROFILE", "--provisioning-profile"),
+            ("BIRLINN_IOS_ENTITLEMENTS", "--entitlements"),
+        ] {
+            if let Some(v) = env::var_os(key) {
+                bundle.arg(flag).arg(v);
+            } else if launch && flag != "--entitlements" {
+                return Err(format!("set {key} for a signed iPhone install"));
+            }
+        }
+    }
+    checked(
+        p.cargo("build", Some(t))
+            .arg("--bin")
+            .arg(&p.package)
+            .env("IPHONEOS_DEPLOYMENT_TARGET", "15.0"),
+    )?;
+    checked(&mut bundle)?;
+    let app = folder.join(format!("{}.app", p.package));
+    println!("{}", app.display());
+    if let Some(id) = id {
+        if p.opt.physical {
+            checked(device().args(["install", "app", "--device", &id]).arg(app))?;
+            checked(device().args([
+                "process",
+                "launch",
+                "--terminate-existing",
+                "--device",
+                &id,
+                &p.id,
+            ]))?;
+        } else {
+            checked(sim().args(["bootstatus", &id, "-b"]))?;
+            checked(sim().args(["install", &id]).arg(app))?;
+            checked(sim().args(["launch", "--terminate-running-process", &id, &p.id]))?;
+        }
+    }
+    Ok(())
+}
+pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
+    tools::apple()?;
+    if p.opt.physical {
+        return Err("use Xcode for physical iPhone logs and screenshots".into());
+    }
+    let id = destination(&p.opt)?;
+    match cmd {
+        "snap" => checked(sim().args(["io", &id, "screenshot", path.unwrap()])),
+        "logs" => checked(sim().args([
+            "spawn",
+            &id,
+            "log",
+            "stream",
+            "--predicate",
+            &format!("process == '{}'", p.package),
+        ])),
+        _ => Err("use birlinn inspect tree.json for a portable Rune UI tree".into()),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn simulator_selection() {
+        let list = r#"{"devices":{"a.iOS-18":[{"name":"Phone","udid":"i","state":"Booted"},{"name":"Pad","udid":"p"}],"a.tvOS-18":[{"name":"TV","udid":"t"}]}}"#;
+        assert_eq!(select(parse(list).unwrap(), None).unwrap(), "i");
+        assert_eq!(select(parse(list).unwrap(), Some("Pad")).unwrap(), "p");
+        assert!(select(parse(list).unwrap(), Some("TV")).is_err());
+    }
+}
