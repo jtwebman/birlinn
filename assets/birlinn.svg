@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="#081535">
+  <title>Birlinn</title>
+  <defs>
+    <!-- A dark green ground, navy bands and fine overchecks in both directions. -->
+    <pattern id="mackay" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#035344" d="M0 0h24v24H0z"/>
+      <path fill="#081535" opacity=".76" d="M10 0h10v24H10z"/>
+      <path fill="#081535" opacity=".72" d="M0 10h24v10H0z"/>
+      <path fill="#020404" opacity=".72" d="M8 0h3v24H8zM19 0h3v24h-3z"/>
+      <path fill="#020404" opacity=".72" d="M0 8h24v3H0zM0 19h24v3H0z"/>
+      <path stroke="#023129" stroke-width="1" d="M3 0v24M0 3h24"/>
+      <path stroke="#035344" stroke-width=".8" d="M15 0v24M0 15h24"/>
+    </pattern>
+    <mask id="oars">
+      <rect width="96" height="96" fill="white"/>
+      <path d="M32 70 12 89M50 70 30 89M68 70 48 89" stroke="black" stroke-linecap="round" stroke-width="10"/>
+    </mask>
+  </defs>
+  <style>
+    .sail, .pennant { fill: #035344 }
+    @media (min-width: 40px) { .sail { fill: url(#mackay) } }
+    @media (prefers-color-scheme: dark) {
+      .hull { fill: #f4f3eb }
+      .oars { stroke: #f4f3eb }
+      .sail, .pennant { fill: #95e1cd }
+    }
+  </style>
+  <g class="hull">
+    <path class="pennant" d="M45 3h5v18h-5v-8C35 9 28 22 15 5 28 11 34 0 45 4Z"/>
+    <path class="sail" d="M17 19h41c6 7 9 15 9 24 2-7 1-17-3-24h5c8 10 10 23 5 35-15-5-33-5-50 0 5-13 3-25-7-35Z"/>
+    <path d="M45 46h5v18h-5z"/>
+    <path mask="url(#oars)" d="M2 42h8l3 12c17 9 54 9 67-1 2-12 6-16 15-16l-2 7-5 5C82 73 67 79 53 80H31C13 80 6 66 2 43Z"/>
+    <path class="oars" d="M32 70 12 89M50 70 30 89M68 70 48 89" fill="none" stroke="#081535" stroke-linecap="round" stroke-width="5"/>
+  </g>
+</svg>

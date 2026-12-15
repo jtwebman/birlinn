@@ -158,6 +158,20 @@ Each milestone ends with a demonstration that another developer can reproduce.
 | 5. Web and TV | Test the web backend and Android TV first. Evaluate tvOS, Samsung Tizen, and LG webOS separately. | Browser tests pass on documented engines. A remote can reach and leave every TV screen with visible focus. Document unsupported capabilities per target. |
 | 6. Optional updates | Validate remote configuration first. Evaluate sandboxed patches per distribution channel. | Demonstrate a compatible change, rejection of an invalid bundle, offline startup, and rollback. Builds without updates exclude the updater and interpreter. |
 
+## Browser and desktop integration
+
+The [Signal example](rune/README.md) exercises a shared view through two
+optional features. Keep the native tray independent of window lifetime.
+Expose missing host states, preserve a route back to the window, and test
+host loss and restoration. Support standard menus alongside visible actions.
+
+For the web, start with HTML for shared links and public pages. Mount Rune
+where an interactive view benefits from it. Allow native forms to validate
+and send typed values to Rust. Treat static HTML export as a separate target.
+Measure compressed transfer size, time to the first usable control, keyboard
+and screen reader behavior, and memory on real phones before recommending a
+full browser client.
+
 ## Verification and release decisions
 
 Run domain tests without a UI. Use [Rune's headless tools](https://github.com/jtwebman/rune#use-it-with-your-agent)

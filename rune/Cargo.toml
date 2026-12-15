@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "birlinn-rune"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/jtwebman/birlinn"
+description = "Optional Rune desktop and browser integrations for Birlinn"
+publish = false
+
+[features]
+default = []
+tray = ["dep:birlinn", "dep:rune", "rune/dbus"]
+web = ["dep:rune", "dep:wasm-bindgen", "dep:web-sys", "rune/webgl", "rune/web-browser"]
+
+[dependencies]
+birlinn = { path = "..", optional = true }
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true, default-features = false, features = ["accessibility", "embedded-fonts"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true, default-features = false, features = ["x11", "wayland-csd-title"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true, default-features = false, features = ["wgpu-metal-fallback", "macos-standard-menus"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { version = "=0.2.130", optional = true }
+web-sys = { version = "0.3", optional = true, features = ["Window", "Document", "Element", "HtmlCanvasElement", "FormData", "HtmlFormElement", "Event", "EventTarget"] }
+
+# PNG decoding is only needed by the native example's app and tray icons.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["png"] }
+
+[[example]]
+name = "signal"
+required-features = ["tray"]
+
+[[example]]
+name = "browser"
+crate-type = ["cdylib"]
+required-features = ["web"]
+
+[patch.crates-io]
+winit = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu-hal = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+parley_engine = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"
+
+# Keep desktop optimizations separate from browser download size.
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+lto = true
+panic = "abort"

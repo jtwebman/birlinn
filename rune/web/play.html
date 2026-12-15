@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal · Birlinn</title>
+<link rel="icon" type="image/svg+xml" href="./birlinn.svg">
+<link rel="stylesheet" href="./signal.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="./birlinn.svg" width="52" height="52" alt="">
+    <a href="./">Birlinn</a> <small>Rust + WebAssembly</small>
+  </header>
+  <h1>Signal</h1>
+  <p>Pause the waveform in the Rune canvas or use the HTML button below. Both controls share one Rust state.</p>
+  <div class="card">
+    <div><canvas id="signal" tabindex="0" aria-label="Signal controls"></canvas></div>
+    <div class="controls">
+      <div>
+        <div class="source">HTML control</div>
+        <output id="status" aria-live="polite">Loading…</output>
+      </div>
+      <button id="control" type="button" disabled>Pause</button>
+    </div>
+    <form id="speed">
+      <label for="rate">Speed</label>
+      <input id="rate" name="rate" type="number" value="1" min="1" max="5" required aria-describedby="range">
+      <span class="range" id="range">1–5×</span>
+      <button id="apply" type="submit" disabled>Apply</button>
+    </form>
+  </div>
+  <noscript>Enable JavaScript to load the WebAssembly module.</noscript>
+</main>
+<script type="module">
+  try {
+    const { default: start } = await import("./browser.js")
+    await start()
+  } catch (error) {
+    document.querySelector("#status").textContent = "Couldn’t load Signal"
+    console.error(error)
+  }
+</script>
+</body>
+</html>

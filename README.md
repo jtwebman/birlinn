@@ -1,3 +1,5 @@
+<img src="assets/birlinn.svg" width="104" alt="Birlinn galley with a tartan sail">
+
 # Birlinn
 
 *One codebase. Every shore.*
@@ -8,8 +10,9 @@ logic across phones, desktops, the web, and TVs while giving each device a UI
 that fits how people use it.
 
 **Status — early prototype.** The Rust crate implements typed services, cursor
-pagination, virtual grids, and an optional worker for native applications. The SDK, packaging
-tools, and plugin registry are still in the [plan](plan.md).
+pagination, virtual grids, and an optional worker for native applications.
+The [Rune integration](rune/) adds optional desktop tray and browser examples.
+The SDK, packaging tools, and plugin registry are still in the [plan](plan.md).
 
 ## Try the core
 
@@ -32,6 +35,14 @@ cargo doc --open --all-features --no-deps
   an explicit retry after failure.
 - [Worker](src/worker.rs) runs a blocking provider on a native thread. Enable the
   `worker` feature to use it. The default crate has no dependencies.
+
+## Try the platform integrations
+
+[Signal](rune/README.md) shares one Rust view between a desktop app and a
+browser. The desktop example has a native tray menu. The web example combines
+an embedded Rune canvas with an HTML button and a validated form. Both call
+Rust directly. Each integration has its own feature in a separate crate so
+the core keeps its dependency-free default.
 
 ## What building an app should feel like
 
