@@ -16,6 +16,22 @@ fn new_renames_the_whole_app_and_preserves_existing_files() {
         assert!(source.contains("sea-glass"));
         assert!(!source.contains("first-birlinn"));
     }
+    for path in [
+        "build.rs",
+        "assets/icon.png",
+        "i18n/add.en.txt",
+        "platforms/web/index.html",
+        "src/lib.rs",
+        "src/app/mod.rs",
+        "src/ui/mod.rs",
+        "src/services/mod.rs",
+        "src/domain/mod.rs",
+        "tests/app.rs",
+    ] {
+        assert!(app.join(path).is_file(), "missing {path}");
+    }
+    let cfg = fs::read_to_string(app.join("birlinn.toml")).unwrap();
+    assert!(cfg.contains("dev.birlinn.seaxhglass.dev"));
     assert!(app.join(".gitignore").is_file() && app.join("LICENSE").is_file());
     fs::write(app.join("Cargo.toml"), "my edits").unwrap();
     assert!(

@@ -12,6 +12,7 @@ id = "dev.birlinn.example"
 api = ""
 
 [android]
+internet = false
 features = []
 
 [web]

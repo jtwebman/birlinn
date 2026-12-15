@@ -24,15 +24,16 @@ const PERMISSIONS: [(&str, &str); 5] = [
     ("network", "ACCESS_NETWORK_STATE"),
     ("notifications", "POST_NOTIFICATIONS"),
 ];
-fn permissions(features: &[String]) -> BTreeSet<String> {
+fn permissions(features: &[String], internet: bool) -> BTreeSet<String> {
     PERMISSIONS
         .iter()
         .filter(|(f, _)| features.iter().any(|s| s == f))
         .map(|(_, p)| format!("android.permission.{p}"))
+        .chain(internet.then(|| "android.permission.INTERNET".to_owned()))
         .collect()
 }
-pub fn report(features: &[String]) {
-    let list = permissions(features);
+pub fn report(features: &[String], internet: bool) {
+    let list = permissions(features, internet);
     if list.is_empty() {
         println!("Android permissions: none")
     }
@@ -69,7 +70,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         fs::copy(file, assets.join("THIRD-PARTY.txt")).map_err(io)?;
     }
     let mut tags = String::new();
-    for perm in permissions(features) {
+    for perm in permissions(features, p.internet) {
         tags += &format!(r#"<uses-permission android:name="{perm}" />"#);
     }
     for hardware in ["camera", "camera.autofocus", "location"] {
@@ -188,6 +189,7 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
         .join("-");
+    let variant = if variant.is_empty() { "base" } else { &variant };
     let stage = p
         .target
         .join("birlinn/android")
@@ -227,10 +229,10 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .filter(|s| s.trim().starts_with("uses-permission"))
         .filter_map(|s| Some(s.split_once("name='")?.1.split_once('\'')?.0.to_owned()))
         .collect();
-    if actual != permissions(&features) {
+    if actual != permissions(&features, p.internet) {
         return Err(format!(
             "unexpected merged permissions {actual:?}, expected {:?}",
-            permissions(&features)
+            permissions(&features, p.internet)
         ));
     }
     if !p.opt.production {
@@ -260,15 +262,20 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
     let serial = launch.then(|| tools::android_device(&p.opt)).transpose()?;
     let abi = match (&p.opt.abi, &serial) {
         (Some(abi), _) => abi.clone(),
-        (None, Some(id)) => output(on(id)?.args(["shell", "getprop", "ro.product.cpu.abi"]))?
-            .trim()
-            .into(),
+        (None, Some(id)) => {
+            tools::adb_text(on(id)?.args(["shell", "getprop", "ro.product.cpu.abi"]))?
+                .trim()
+                .into()
+        }
         _ => "arm64-v8a".into(),
     };
     let apk = assemble(p, &abi)?;
     if let Some(id) = serial {
-        checked(on(&id)?.args(["install", "-r"]).arg(apk))?;
-        let start = output(on(&id)?.args([
+        let installed = tools::adb_text(on(&id)?.args(["install", "-r"]).arg(apk))?;
+        if !installed.contains("Success") {
+            return Err(installed);
+        }
+        let start = tools::adb_text(on(&id)?.args([
             "shell",
             "am",
             "start",
@@ -288,18 +295,26 @@ pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
     let id = tools::android_device(&p.opt)?;
     match cmd {
         "logs" => {
-            let pid = output(on(&id)?.args(["shell", "pidof", "-s", &p.id]))?;
+            let pid = tools::adb_text(on(&id)?.args(["shell", "pidof", "-s", &p.id]))?;
             checked(on(&id)?.args(["logcat", "--pid", pid.trim()]))
         }
+        "inspect" => {
+            let dump =
+                tools::adb_text(on(&id)?.args(["exec-out", "uiautomator", "dump", "/dev/stdout"]))?;
+            let (_, body) = dump
+                .split_once("<hierarchy")
+                .ok_or("Android did not return a UI hierarchy")?;
+            let (body, _) = body
+                .split_once("</hierarchy>")
+                .ok_or("incomplete UI hierarchy")?;
+            fs::write(path.unwrap(), format!("<hierarchy{body}</hierarchy>")).map_err(io)
+        }
         "snap" => {
-            let out = on(&id)?
-                .args(["exec-out", "screencap", "-p"])
-                .output()
-                .map_err(io)?;
-            if !out.status.success() || !out.stdout.starts_with(b"\x89PNG\r\n\x1a\n") {
+            let out = tools::adb_bytes(on(&id)?.args(["exec-out", "screencap", "-p"]))?;
+            if !out.starts_with(b"\x89PNG\r\n\x1a\n") {
                 return Err("Android screenshot failed".into());
             }
-            fs::write(path.unwrap(), out.stdout).map_err(io)
+            fs::write(path.unwrap(), out).map_err(io)
         }
         _ => Err("use birlinn inspect tree.json for a portable Rune UI tree".into()),
     }
@@ -310,15 +325,19 @@ mod tests {
     use super::*;
     #[test]
     fn optional_permissions() {
-        assert!(permissions(&[]).is_empty());
+        assert!(permissions(&[], false).is_empty());
         let f = ["files", "photos", "camera", "location"].map(str::to_owned);
         assert_eq!(
-            permissions(&f).into_iter().collect::<Vec<_>>(),
+            permissions(&f, false).into_iter().collect::<Vec<_>>(),
             [
                 "android.permission.ACCESS_COARSE_LOCATION",
                 "android.permission.CAMERA"
             ]
         );
         assert!(triple("arm32").is_err());
+        assert_eq!(
+            permissions(&[], true).into_iter().next().unwrap(),
+            "android.permission.INTERNET"
+        );
     }
 }

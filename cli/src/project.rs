@@ -81,6 +81,7 @@ pub struct Project {
     pub lib: String,
     pub target: PathBuf,
     pub port: u16,
+    pub internet: bool,
 }
 
 fn document(file: &str) -> Result<toml_edit::Document<String>> {
@@ -205,6 +206,10 @@ impl Project {
             target,
             port,
             icon: app("icon")?.into(),
+            internet: field("android", "internet")
+                .map(|v| v.as_bool().ok_or("android.internet must be true or false"))
+                .transpose()?
+                .unwrap_or(false),
         })
     }
     pub fn configure(&self, command: &mut Command) {

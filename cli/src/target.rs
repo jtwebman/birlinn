@@ -18,11 +18,12 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     } else {
         platform
     };
-    let (file, args) = if cmd == "snap" {
+    let (file, args) = if matches!(cmd, "snap" | "inspect") {
+        let ext = if cmd == "snap" { ".png" } else { ".xml" };
         let (file, args) = args
             .split_first()
-            .filter(|(p, _)| p.ends_with(".png"))
-            .ok_or("expected an output .png file")?;
+            .filter(|(p, _)| p.ends_with(ext))
+            .ok_or_else(|| format!("expected an output {ext} file"))?;
         (Some(file.as_str()), args)
     } else {
         (None, args)
@@ -45,7 +46,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
         return Err(format!("incompatible options for {platform}"));
     }
     let p = Project::load(platform, opt.clone())?;
-    if matches!(cmd, "logs" | "snap") {
+    if matches!(cmd, "logs" | "snap" | "inspect") {
         return match platform {
             "android" => android::diagnostics(cmd, &p, file),
             "ios" => ios::diagnostics(cmd, &p, file),
@@ -68,15 +69,20 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
         if cmd == "tree" {
             return checked(&mut p.cargo("tree", Some(t)));
         }
-        let features = p.metadata(t)?.features("birlinn-native");
+        let mut features = p.metadata(t)?.features("birlinn-native");
+        features.retain(|name| name != "default");
         println!(
             "{} ({}, {t})\nNative features: {}",
             p.id,
             p.env,
-            features.join(", ")
+            if features.is_empty() {
+                "none".to_owned()
+            } else {
+                features.join(", ")
+            }
         );
         if platform == "android" {
-            android::report(&features)
+            android::report(&features, p.internet)
         } else {
             println!(
                 "Provider availability depends on the host. No Android manifest on this target."

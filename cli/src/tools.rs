@@ -223,8 +223,39 @@ pub fn parse_devices(text: &str) -> Vec<Device> {
         })
         .collect()
 }
+// Retry only a failure to reach the local ADB server. Once it has accepted a
+// command (including a failed installation), preserve its result verbatim.
+pub fn adb_bytes(cmd: &mut Command) -> Result<Vec<u8>> {
+    for attempt in 0..3 {
+        let out = cmd.output().map_err(|e| format!("start adb ({e})"))?;
+        if out.status.success() {
+            return Ok(out.stdout);
+        }
+        let error = String::from_utf8_lossy(&out.stderr);
+        if attempt < 2
+            && [
+                "cannot connect to daemon",
+                "failed to start daemon",
+                "could not read ok from ADB Server",
+            ]
+            .iter()
+            .any(|s| error.contains(s))
+        {
+            thread::sleep(Duration::from_millis(600));
+            continue;
+        }
+        return Err(format!(
+            "adb failed. {error}{}",
+            String::from_utf8_lossy(&out.stdout)
+        ));
+    }
+    unreachable!()
+}
+pub fn adb_text(cmd: &mut Command) -> Result<String> {
+    Ok(String::from_utf8_lossy(&adb_bytes(cmd)?).into_owned())
+}
 fn phones() -> Result<Vec<Device>> {
-    Ok(parse_devices(&output(adb()?.args(["devices", "-l"]))?))
+    Ok(parse_devices(&adb_text(adb()?.args(["devices", "-l"]))?))
 }
 pub fn devices() -> Result<()> {
     println!("desktop  {} ({})", env::consts::OS, env::consts::ARCH);
@@ -295,7 +326,7 @@ pub fn android_device(options: &Options) -> Result<String> {
             .iter()
             .filter(|p| p.id.starts_with("emulator-") && p.state == "device")
         {
-            if output(on(&d.id)?.args(["emu", "avd", "name"]))
+            if adb_text(on(&d.id)?.args(["emu", "avd", "name"]))
                 .unwrap_or_default()
                 .lines()
                 .next()
@@ -303,7 +334,7 @@ pub fn android_device(options: &Options) -> Result<String> {
                 == Some(name)
             {
                 found = true;
-                if output(on(&d.id)?.args(["shell", "getprop", "sys.boot_completed"]))?.trim()
+                if adb_text(on(&d.id)?.args(["shell", "getprop", "sys.boot_completed"]))?.trim()
                     == "1"
                 {
                     return Ok(d.id.clone());

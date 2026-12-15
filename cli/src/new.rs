@@ -10,6 +10,7 @@ const STARTER: &[(&str, &str)] = template!(
     "Cargo.toml",
     "Cargo.lock",
     "birlinn.toml",
+    "build.rs",
     "src/lib.rs",
     "src/main.rs",
     "src/app/mod.rs",

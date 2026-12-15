@@ -26,6 +26,7 @@ Usage: birlinn <command> [target] [options]
   tree | permissions <target>    Resolve dependencies or native capabilities
   logs android|ios               Follow app logs
   snap android|ios <png>         Capture the mobile screen
+  inspect android <xml>          Read the active Android accessibility tree
   inspect <json> | snap <png>    Inspect a headless Rune UI
   check | test                   Run Cargo with the lockfile
 
@@ -59,7 +60,7 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
         "new" => return Err("usage: birlinn new <path>".into()),
         "doctor" if rest.len() == 1 => tools::doctor(&rest[0].to_string_lossy())?,
         "devices" if rest.is_empty() => tools::devices()?,
-        "run" | "build" | "dev" | "snap" | "tree" | "permissions" | "logs"
+        "run" | "build" | "dev" | "inspect" | "snap" | "tree" | "permissions" | "logs"
             if matches!(command, "dev" | "logs" | "permissions")
                 || rest.first().is_some_and(|arg| {
                     matches!(
@@ -85,8 +86,8 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
             target::dispatch(command, "desktop", &[])?
         }
         "inspect" | "snap" => {
-            let mut cargo = Command::new("cargo");
-            cargo.args(["run", "--locked", "--features", "tooling", "--", "--settle"]);
+            let mut settings = project::Options::default();
+            settings.features.push("tooling".into());
             let (flag, suffix) = if command == "snap" {
                 ("--snap", ".png")
             } else {
@@ -98,7 +99,40 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
             else {
                 return Err(format!("usage: birlinn {command} <file{suffix}> [options]"));
             };
-            return run(cargo.arg(flag).arg(output).args(options));
+            let mut forwards = Vec::new();
+            let mut iter = options.iter();
+            while let Some(value) = iter.next() {
+                if value == "--features" || value == "-F" {
+                    let names = iter
+                        .next()
+                        .and_then(|s| s.to_str())
+                        .ok_or("--features needs a list")?;
+                    settings
+                        .features
+                        .extend(names.split(',').map(str::to_owned));
+                } else if value == "--production" {
+                    settings.production = true;
+                } else {
+                    forwards.push(value);
+                }
+            }
+            let mut cargo = if std::path::Path::new("birlinn.toml").exists() {
+                project::Project::load(env::consts::OS, settings)?.cargo("run", None)
+            } else {
+                let mut c = Command::new("cargo");
+                c.args([
+                    "run",
+                    "--locked",
+                    "--features",
+                    &settings.features.join(","),
+                ]);
+                c
+            };
+            return run(cargo
+                .args(["--", "--settle"])
+                .arg(flag)
+                .arg(output)
+                .args(forwards));
         }
         "run" | "build" | "check" | "test" | "tree" => {
             let mut cargo = Command::new("cargo");
