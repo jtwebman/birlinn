@@ -145,6 +145,9 @@ search.push({
 const nav = docs.map(([slug, title]) => ({ title, path: slug ? '/docs/' + slug + '/' : '/docs/' }))
 const relmap = {
   cli: '/docs/cli/',
+  'cli/README.md': '/docs/cli/',
+  native: '/docs/native/',
+  'native/README.md': '/docs/native/',
   'docs/plugins.md': '/docs/plugins/',
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',

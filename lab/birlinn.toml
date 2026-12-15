@@ -1,0 +1,13 @@
+[app]
+name = "Birlinn Lab"
+id = "dev.birlinn.lab"
+icon = "../assets/birlinn.png"
+
+[development]
+id = "dev.birlinn.lab.dev"
+
+[production]
+id = "dev.birlinn.lab"
+
+[web]
+port = 4188

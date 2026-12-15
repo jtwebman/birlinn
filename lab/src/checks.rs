@@ -38,7 +38,7 @@ impl Memory {
 
 pub fn directory() -> Option<PathBuf> {
     let (key, path) = match std::env::consts::OS {
-        "android" => ("BIRLINN_LAB_FILES", ""),
+        "android" => ("BIRLINN_FILES", ""),
         "windows" => ("LOCALAPPDATA", "BirlinnLab"),
         "macos" | "ios" => ("HOME", "Library/Application Support/BirlinnLab"),
         _ => ("HOME", ".local/share/birlinn-lab"),

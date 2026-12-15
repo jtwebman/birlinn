@@ -91,7 +91,7 @@ fn select(sims: Vec<Simulator>, id: Option<&str>) -> Result<String> {
     }
     Ok(options.remove(0).id)
 }
-fn destination(o: &Options) -> Result<String> {
+pub fn destination(o: &Options) -> Result<String> {
     if o.physical {
         return o
             .device

@@ -3,7 +3,7 @@ use birlinn::{
     grid::VirtualGrid,
     plugins::{Availability, Contract},
 };
-use lab_contracts::{CameraV1, LocationV1};
+use birlinn_native::{CameraV1, LocationV1};
 use rune::{Align, EnterKeyHint, InputMode, secret_input, text_input};
 
 fn field(
@@ -115,7 +115,7 @@ pub(super) fn forms(s: &State, wide: bool) -> El {
             .w_full()
             .gap(10.)
             .child(action("clear", s.label("clear"), false, |s, tx| {
-                s.form = Form::default();
+                s.form = Default::default();
                 tx.blur();
             }))
             .child(
@@ -132,7 +132,7 @@ pub(super) fn forms(s: &State, wide: bool) -> El {
     )
 }
 
-fn probe<C: Contract<Request = ()>>(
+fn probe<C: Contract<Request: Default>>(
     s: &State,
     key: &'static str,
     help: &'static str,
@@ -142,6 +142,12 @@ fn probe<C: Contract<Request = ()>>(
     use Availability::*;
     let status = s.devices.availability::<C>();
     let message = match status {
+        #[cfg(feature = "camera")]
+        None if key == "camera" => "unsupported",
+        #[cfg(feature = "location")]
+        None if key == "location" => "unsupported",
+        #[cfg(feature = "biometrics")]
+        None if key == "biometrics" => "unsupported",
         None => "missing",
         Some(Ready) if key == "location" && s.received_fix => "granted",
         Some(Ready) => "ready",
@@ -169,7 +175,11 @@ fn probe<C: Contract<Request = ()>>(
         panel = panel.child(
             action(button, s.label(button), true, move |s, tx| {
                 tx.blur();
-                if let Some(result) = s.devices.get::<C>().and_then(|h| h.call(()).ok()) {
+                if let Some(result) = s
+                    .devices
+                    .get::<C>()
+                    .and_then(|h| h.call(C::Request::default()).ok())
+                {
                     accept(s, result);
                     s.failed = None;
                 } else {
@@ -253,6 +263,31 @@ pub(super) fn device(s: &State, wide: bool) -> El {
                 s.fix = Some(rx);
             },
         ));
+    #[cfg(feature = "biometrics")]
+    let sensors = sensors.child(probe::<birlinn_native::BiometricsV1>(
+        s,
+        "biometrics",
+        "auth_help",
+        "authenticate",
+        |s, rx| {
+            s.requests.auth = Some(rx);
+            s.requests.result = Some("waiting");
+        },
+    ));
+    #[cfg(any(
+        feature = "network",
+        feature = "files",
+        feature = "photos",
+        feature = "sharing",
+        feature = "notifications",
+        feature = "secure-storage",
+        feature = "biometrics"
+    ))]
+    let store = col()
+        .gap(14.)
+        .w_full()
+        .child(store)
+        .child(integrations::panel(s));
     split(wide, sensors, store)
 }
 

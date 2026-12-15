@@ -5,7 +5,7 @@ fn ui(w: f32, h: f32) -> Runtime<State> {
     let mut state = State::default();
     state.lang.select("en");
     state.rerun();
-    let mut ui = Runtime::new(state, view::root, (w, h), Env::new(false, 1.));
+    let mut ui = Runtime::new(state, ui::root, (w, h), Env::new(false, 1.));
     ui.frame(0.);
     ui
 }
@@ -143,4 +143,37 @@ fn local_and_external_providers_are_independent() {
     assert_eq!(call(true, Note::Read).as_deref(), Some("مرحبًا"));
     std::fs::remove_file(temp.join("note.txt")).unwrap();
     std::fs::remove_dir(temp).unwrap();
+}
+
+#[cfg(feature = "device-tests")]
+#[test]
+fn device_controls_use_only_public_registrations() {
+    let mut app = ui(1180., 1400.);
+    app.state.setup(Arc::new(|| {}));
+    tap(&mut app, "devices");
+    for name in ["pick_file", "pick_photo", "notify", "vault"] {
+        assert!(app.find(name).is_some(), "missing {name}");
+    }
+    assert!(app.state.requests.result.is_none());
+    assert!(app.state.requests.auth.is_none());
+    assert!(app.state.requests.notification.is_none());
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    assert!(app.find("share_sample").is_none());
+}
+
+#[test]
+fn biometric_cancellation_cannot_confirm_identity() {
+    let mut state = State::default();
+    let (tx, rx) = std::sync::mpsc::channel();
+    state.requests.auth = Some(rx);
+    assert!(!state.poll_requests());
+    drop(tx);
+    assert!(state.poll_requests());
+    assert_eq!(state.requests.result, Some("incomplete"));
+    let (tx, rx) = std::sync::mpsc::channel();
+    state.requests.auth = Some(rx);
+    tx.send(()).unwrap();
+    assert!(state.poll_requests());
+    assert_eq!(state.requests.result, Some("matched"));
+    assert!(state.requests.auth.is_none());
 }

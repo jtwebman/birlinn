@@ -18,6 +18,22 @@ Both use `dev.birlinn.lab.alpha`, separate from the local debug app.
 The test key changes between releases. Reinstalling can erase the local note.
 See [what to try](#what-to-try) and [report issues](https://github.com/jtwebman/birlinn/issues).
 
+## Run the development version
+
+The Lab uses the same project configuration, public APIs and build commands as a generated app. From a checkout, install the [development CLI](../cli/README.md) and choose your target.
+
+```sh
+cargo install --locked --path cli
+cd lab
+birlinn devices
+birlinn run desktop
+birlinn dev web
+birlinn run android --features device-tests
+birlinn run ios --features files,photos,sharing
+```
+
+Use `--features device-tests` to enable all nine integrations, or use individual [provider flags](../native/README.md). The default build requests no Android permissions. On the Device page, Lab discards file and photo selections, uses sample text for sharing and local notifications, and checks a temporary credential by writing, reading and deleting it. An interrupted test may leave a sample behind. Only an explicit button press requests a permission. Network status reflects the current path.
+
 ## Desktop and headless tests
 
 From the repository root, with stable Rust and the native build tools for
@@ -56,44 +72,23 @@ email check is deliberately small. This app does not authenticate users.
 
 ## Android
 
-The debug application ID is `dev.birlinn.lab`. Install Android SDK platform
-36, build tools and NDK 29.0.14206865. Set `ANDROID_HOME` and optionally
-`ANDROID_NDK_HOME`. Add JDK 21, Gradle 9.8.1, Python 3 and Rustup to your
-path. Run from `lab/`.
+The development ID is `dev.birlinn.lab.dev`. Follow [Android setup](../cli/README.md#android) and run from `lab/`. Specify a serial if multiple devices are connected.
 
 ```sh
-rustup target add --toolchain stable x86_64-linux-android aarch64-linux-android
-python android/build.py --abi x86_64
-python android/build.py --abi x86_64 --camera
-python android/build.py --abi x86_64 --location
-python android/build.py --abi x86_64 --camera --location
-python android/build.py --abi arm64-v8a --camera --location
+birlinn doctor android
+birlinn permissions android --features device-tests
+birlinn run android --device SERIAL --features camera,location
+birlinn snap android device.png --device SERIAL
+birlinn inspect android tree.xml --device SERIAL
+birlinn logs android --device SERIAL
 ```
 
-Choose the matching APK and explicitly target the desired emulator or phone.
-Replacing another Lab build with the same signature keeps its saved note.
-Use a test device running Android API 32 or later.
-
-```sh
-adb devices
-adb -s SERIAL install -r target/android/x86_64-camera-location/lab.apk
-adb -s SERIAL shell am start -S -n dev.birlinn.lab/.LabActivity
-```
-
-Each build checks the packaged manifest permissions and the presence or
-absence of the selected Kotlin classes in the APK. Cargo features control
-the matching Rust adapters. The default build omits the Android provider
-dependency and requests no permissions.
-
-| Flag | Permission | Behavior |
-| --- | --- | --- |
-| `--camera` | `CAMERA` | Opens a Camera2 preview. Check the privacy indicator while open. Close the dialog or leave the activity to release it. No photos are captured. |
-| `--location` | `ACCESS_COARSE_LOCATION` | Requests a single foreground network fix. Only success crosses the native boundary. No coordinates are displayed, logged or stored by the Lab. The request stops after 15 seconds or on pause. |
+Each build verifies the merged APK permissions. The distribution wrapper `android/build.py` also checks the selected probe classes and includes dependency notices in the alpha APK. Android camera access opens a preview without capturing a photo. Lab requests a foreground location check without receiving coordinates.
 
 A successful permission grant can still leave location unavailable. Check
 whether the device has a network location provider and location services
 are enabled. A GPS-only emulator may need a simulated network provider.
-No background location, precise location or internet permission is requested.
+Lab requests no background location, precise location or internet access.
 
 ## Apple targets
 
@@ -102,26 +97,25 @@ and a booted iOS simulator, use the bundler from the pinned Rune checkout.
 
 ```sh
 rustup target add aarch64-apple-ios-sim
-bash ios.sh --target sim --install
+birlinn run ios
 ```
 
-For a physical iPhone install `aarch64-apple-ios` and use `bash ios.sh --help`
-for signing, entitlements and provisioning options. Supply the development
-team's bundle identifier and signing material locally. Keep profiles and
-keys out of Git. The Lab has no iOS camera or location provider yet.
+For a physical iPhone see the [CLI signing instructions](../cli/README.md#apple-targets). The low-level `ios.sh` wrapper is still available for custom bundle options. Camera preview, approximate location and biometrics currently have Android providers only.
 
 ## Where to extend it
 
 - [Contracts](contracts/src/lib.rs) defines the shared versioned types.
 - [Checks](src/checks.rs) includes the app-owned memory provider. The
   [file provider](storage/src/lib.rs) is a separate crate.
-- [Android providers](android/src/lib.rs) bridge to opt-in Kotlin probes.
+- [Android providers](../native/src/probes.rs) bridge to opt-in Kotlin probes.
   The host holds a single Lab activity. Rust uses weak JNI references.
-- [View code](src/view.rs) uses the public Rune API. [Interaction tests](src/tests.rs)
+- [View code](src/ui/mod.rs) uses the public Rune API. [Interaction tests](src/tests.rs)
   drive that same view. [Plugin design](../docs/plugins.md) explains how
   to substitute an implementation without modifying Birlinn.
 
 ## Verification
+
+Development checks include the generated app, the Lab with default features and the Lab with `device-tests`. The Android emulator exercised file and image pickers, the share chooser, notification denial and approval, and a credential round trip. Chrome ran all five built-in checks.
 
 The initial Lab ran on Windows and Ubuntu under WSL with an X11 virtual
 display. Six Lab tests passed on each. Android verification used API 36

@@ -87,3 +87,86 @@ fn cargo_failures_reach_the_caller() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("does-not-exist"));
 }
+
+#[test]
+fn permission_reports_follow_the_resolved_target_and_profile_without_an_sdk() {
+    let folder = std::env::temp_dir().join(format!("birlinn-profiles-{}", std::process::id()));
+    fs::create_dir(&folder).unwrap();
+    fs::create_dir(folder.join("src")).unwrap();
+    fs::write(folder.join("src/lib.rs"), "").unwrap();
+    // Use a local fixture to exercise real Cargo feature resolution, including aliases.
+    fs::write(
+        folder.join("Cargo.toml"),
+        r#"
+        [workspace]
+        [package]
+        name="birlinn-native"
+        version="0.1.0"
+        edition="2024"
+        [features]
+        camera=[]
+        location=[]
+        sensors=["location"]
+        photos=[]
+    "#,
+    )
+    .unwrap();
+    let cfg = r#"
+        [app]
+        name="Reports"
+        id="dev.example.reports"
+        icon="icon.png"
+        [development]
+        features=["camera"]
+        [production]
+        features=["sensors"]
+        [android]
+        features=["photos"]
+        internet=true
+    "#;
+    let config = folder.join("birlinn.toml");
+    fs::write(&config, cfg).unwrap();
+    assert!(
+        Command::new("cargo")
+            .current_dir(&folder)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let report = |args: &[&str]| {
+        let output = cli()
+            .current_dir(&folder)
+            .env("CARGO_NET_OFFLINE", "true")
+            .arg("permissions")
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let dev = report(&["android"]);
+    assert!(dev.contains("dev.example.reports.dev") && dev.contains("android.permission.CAMERA"));
+    assert!(!dev.contains("ACCESS_COARSE_LOCATION"));
+    let prod = report(&["android", "--production"]);
+    assert!(
+        prod.contains("ACCESS_COARSE_LOCATION") && prod.contains("android.permission.INTERNET")
+    );
+    assert!(!prod.contains("android.permission.CAMERA") && !prod.contains("reports.dev"));
+    assert!(!report(&["web"]).contains("photos"));
+    fs::write(
+        config,
+        cfg.replace("[production]", "[production]\nid='dev.example.reports.dev'"),
+    )
+    .unwrap();
+    assert!(
+        !cli()
+            .current_dir(&folder)
+            .args(["permissions", "android"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    fs::remove_dir_all(folder).unwrap();
+}

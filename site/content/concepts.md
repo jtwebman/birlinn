@@ -41,7 +41,7 @@ A wider window might show a list and editor side by side. A phone can present th
 
 Direct `Provider::handle` and plugin `Handle::call` calls execute on the caller's thread. For a blocking provider on a native platform, enable the `worker` feature and construct a [Worker](https://github.com/jtwebman/birlinn/blob/main/src/worker.rs) with the provider and a wake callback.
 
-The worker accepts a single outstanding request. Handle a busy submission by keeping the request or disabling the relevant action until the reply arrives. A failed worker may have finished a write. Reload before retrying. For operations delivered through callbacks, a provider can return a channel, as the Lab's [Android location adapter](https://github.com/jtwebman/birlinn/blob/main/lab/android/src/lib.rs) does.
+The worker accepts a single outstanding request. Handle a busy submission by keeping the request or disabling the relevant action until the reply arrives. A failed worker may have finished a write. Reload before retrying. For operations delivered through callbacks, a provider can return a channel, as the Lab's [Android location adapter](https://github.com/jtwebman/birlinn/blob/main/native/src/probes.rs) does.
 
 ## Test at each boundary
 

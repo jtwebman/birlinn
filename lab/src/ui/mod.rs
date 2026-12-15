@@ -1,5 +1,15 @@
 use super::*;
 use rune::{Color, Cx, El, Icon, ScrollSpec, TextStyle, col, el, icon, row, text};
+#[cfg(any(
+    feature = "network",
+    feature = "files",
+    feature = "photos",
+    feature = "sharing",
+    feature = "notifications",
+    feature = "secure-storage",
+    feature = "biometrics"
+))]
+mod integrations;
 mod panels;
 
 const INK: &str = "#0C1E38";
@@ -144,6 +154,10 @@ fn navigation(s: &State, rail: bool) -> El {
 }
 
 pub(super) fn root(s: &State, cx: &mut Cx<State>) -> El {
+    #[cfg(feature = "network")]
+    if let Some(h) = s.devices.get::<birlinn_native::NetworkV1>() {
+        let _ = h.call(birlinn_native::Network::Update(cx.network_status()));
+    }
     let (width, height) = cx.window_size();
     let [top, right, bottom, left] = cx.safe_area();
     let keyboard = cx.keyboard_inset();

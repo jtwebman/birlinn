@@ -313,12 +313,6 @@ pub fn android_device(options: &Options) -> Result<String> {
     let Some(name) = options.emulator.as_deref() else {
         return select(&phones()?, options.device.as_deref());
     };
-    if !output(emulator()?.arg("-list-avds"))?
-        .lines()
-        .any(|s| s.trim() == name)
-    {
-        return Err("unknown AVD. See birlinn devices".into());
-    }
     let mut started = false;
     for _ in 0..90 {
         let mut found = false;
@@ -326,13 +320,12 @@ pub fn android_device(options: &Options) -> Result<String> {
             .iter()
             .filter(|p| p.id.starts_with("emulator-") && p.state == "device")
         {
-            if adb_text(on(&d.id)?.args(["emu", "avd", "name"]))
-                .unwrap_or_default()
-                .lines()
-                .next()
-                .map(str::trim)
-                == Some(name)
-            {
+            let mut running =
+                adb_text(on(&d.id)?.args(["shell", "getprop", "ro.boot.qemu.avd_name"]))?;
+            if running.trim().is_empty() {
+                running = adb_text(on(&d.id)?.args(["emu", "avd", "name"]))?;
+            }
+            if running.lines().next().map(str::trim) == Some(name) {
                 found = true;
                 if adb_text(on(&d.id)?.args(["shell", "getprop", "sys.boot_completed"]))?.trim()
                     == "1"
@@ -342,6 +335,12 @@ pub fn android_device(options: &Options) -> Result<String> {
             }
         }
         if !started && !found {
+            if !output(emulator()?.arg("-list-avds"))?
+                .lines()
+                .any(|s| s.trim() == name)
+            {
+                return Err("unknown AVD. See birlinn devices".into());
+            }
             emulator()?
                 .args(["-avd", name])
                 .spawn()

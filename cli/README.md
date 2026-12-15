@@ -1,17 +1,17 @@
 # Birlinn CLI
 
-The v0.1 alpha creates a desktop Rune app with an example service, locked dependencies and two tests. The template is built into the CLI. You can create a project offline. The first build uses Cargo to download dependencies.
+The development CLI on `main` generates one Rust app for Windows, macOS, Linux, Android, iOS and the browser. The [v0.1 alpha downloads](https://birlinn.dev/downloads/) still use the original desktop CLI. Install from source to try the new commands.
 
 ## Install
 
-Install [stable Rust](https://rustup.rs/) and the [desktop development tools](https://birlinn.dev/docs/platforms/) for your computer. [Download the CLI](https://birlinn.dev/downloads/) and put the extracted `birlinn` executable on your PATH, or install from GitHub.
+Install [stable Rust](https://rustup.rs/) and the [desktop build tools](https://birlinn.dev/docs/platforms/) for your computer.
 
 ```sh
-cargo install --locked --git https://github.com/jtwebman/birlinn --tag v0.1.0 birlinn-cli
+cargo install --locked --git https://github.com/jtwebman/birlinn --branch main birlinn-cli
 birlinn doctor
 ```
 
-From a checkout you can use `cargo install --locked --path cli`. The doctor checks Cargo, Rust and the host linker by compiling a tiny program in a temporary directory. It does not test a graphics driver or mobile SDK.
+From a checkout use `cargo install --locked --path cli`. If you already have the v0.1 executable, check which `birlinn` your shell runs. The new `birlinn --help` lists `devices` and `dev`. Creation works offline. The first build downloads locked dependencies.
 
 ## Create a project
 
@@ -19,10 +19,110 @@ From a checkout you can use `cargo install --locked --path cli`. The doctor chec
 birlinn new reading-list
 cd reading-list
 birlinn test
-birlinn run
+birlinn devices
+birlinn run desktop
 ```
 
-Choose a new directory. Its name becomes the package name and window title. Use ASCII letters, digits, hyphens or underscores, starting with a letter. Close the window before continuing.
+Use a new directory named with ASCII letters, digits, hyphens or underscores, starting with a letter. The name becomes the Cargo package and initial window title. Change the default app ID to a namespace you own before distributing an app.
+
+| Path | What to edit |
+| --- | --- |
+| `birlinn.toml` | Display name, icon, app IDs, API addresses, native features and web port |
+| `Cargo.toml` and `Cargo.lock` | Rust dependencies and reproducible versions |
+| `src/main.rs` and `src/lib.rs` | Desktop and iOS entry point, shared startup, Android and WebAssembly entry points |
+| `src/app/` | State and actions |
+| `src/domain/` | Business rules independent of Rune |
+| `src/services/` | Typed providers and registration |
+| `src/ui/` | View, input and safe area layout |
+| `platforms/web/` | Browser host page |
+| `assets/`, `i18n/` and `tests/` | Icon, label text and headless interaction tests |
+
+The CLI builds mobile hosts under `target/birlinn/` from your Cargo dependencies. You can discard that build output and regenerate it. Keep customizations in the source project.
+
+## Desktop and development builds
+
+```sh
+birlinn run windows
+birlinn run macos
+birlinn run linux
+birlinn dev desktop
+```
+
+Run each desktop target on its own OS. `desktop` selects the current host. `dev` watches app sources, assets, translations, platform files, build script and manifests. It restarts desktop apps, redeploys mobile apps or refreshes a browser after a successful build. Restart the command when changing the server port, app ID or destination. Desktop logs appear in the terminal.
+
+For function-body hot patching on macOS or Linux, install the [matching Rune CLI](https://github.com/jtwebman/rune/tree/3b71da00885acd84768d15678e0b613edb5ddf0a/crates/rune-cli) and its supported Dioxus CLI, then run `birlinn dev desktop --hot`. Structural edits may still restart the app. Use ordinary `dev` for Windows with stock tools.
+
+```sh
+cargo install --git https://github.com/jtwebman/rune --rev 3b71da00885acd84768d15678e0b613edb5ddf0a --locked rune-cli
+cargo install --locked --version 0.7.10 dioxus-cli
+```
+
+## Android
+
+Use Android SDK platform 36, platform-tools, build-tools, NDK 29.0.14206865, JDK 21 and Gradle 9.8.1. The CLI checks common SDK locations, PATH and the Gradle wrapper cache. Override with `ANDROID_HOME`, `ANDROID_NDK_HOME`, `JAVA_HOME` or `GRADLE_HOME`. Use a device running API 32 or later.
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+birlinn doctor android
+birlinn devices
+birlinn run android
+birlinn run android --device SERIAL --features camera,location
+birlinn dev android --emulator AVD_NAME
+birlinn build android --abi arm64-v8a
+```
+
+An unqualified run selects a single online device. Specify the serial if several are connected. `--emulator` starts an installed Android Virtual Device or waits for it to boot. `run` detects the device ABI. Standalone builds default to ARM64.
+
+The CLI verifies merged APK permissions against the selected features before installation. Development APKs use local test signing. `birlinn build android --production --release` produces an unsigned APK for your own signing process. `run android` refuses production installs. A signature mismatch leaves the existing app and data intact.
+
+## Apple targets
+
+Run on a Mac with Xcode and an installed iOS simulator runtime. For Apple silicon use the following commands. On Intel install `x86_64-apple-ios` instead.
+
+```sh
+rustup target add aarch64-apple-ios-sim
+birlinn doctor ios
+birlinn devices
+birlinn run ios --device UDID
+birlinn dev ios --emulator "SIMULATOR_NAME"
+```
+
+A single booted simulator is selected automatically. A name must be unique across runtime versions. The CLI uses the bundler from the exact Rune checkout resolved by Cargo.
+
+For a paired phone, install `aarch64-apple-ios`, set the development bundle ID to match your profile and set `BIRLINN_IOS_SIGN` to your signing identity and `BIRLINN_IOS_PROFILE` to the local provisioning profile path. Set `BIRLINN_IOS_ENTITLEMENTS` if required. Run `birlinn run ios --physical --device UDID`. Keep credentials, entitlements containing private information and profiles outside source control. Use Xcode for physical device diagnostics.
+
+## Web
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked --version 0.2.130 wasm-bindgen-cli
+birlinn doctor web
+birlinn dev web --port 4188
+```
+
+Open the printed loopback URL. The browser host loads WebAssembly and renders Rune into a canvas. `birlinn run web` serves without watching. `birlinn build web --production --release` writes a static directory with the HTML, JavaScript bindings, WebAssembly and fonts. Serve that directory over HTTP with the `application/wasm` MIME type. The refresh script is injected only by the development server.
+
+## Environments and permissions
+
+`--production` selects the production ID and public API address. `--release` selects compiler optimizations independently. The default development ID ends in `.dev`. App code can read `option_env!("BIRLINN_APP_ID")`, `option_env!("BIRLINN_ENV")`, `option_env!("BIRLINN_API")` and `option_env!("BIRLINN_APP_NAME")`. These values are compiled into the app. Never place secrets in them.
+
+Set a `features` array in `[app]`, `[development]`, `[production]` or a platform section. Explicit target commands combine those lists with `--features`. For example, edit the existing section to enable only Android photo and network status support.
+
+```toml
+[android]
+features = ["photos", "network"]
+internet = false
+```
+
+Network status and internet access are independent. Set `internet = true` to request Android internet access for your own client. Check the resolved graph and the Android permission set before building.
+
+```sh
+birlinn tree android
+birlinn permissions android
+birlinn permissions android --production --features camera,location
+```
+
+See [provider availability and examples](../native/README.md). A flag enables registration. Your UI chooses when to call a service.
 
 ## Inspect the UI
 
@@ -30,19 +130,17 @@ Choose a new directory. Its name becomes the package name and window title. Use 
 birlinn inspect tree.json
 birlinn snap phone.png --size 390x844 --scale 1
 birlinn snap desktop.png --size 1200x800 --scale 1
+birlinn inspect android live.xml --device SERIAL
+birlinn snap android screen.png --device SERIAL
+birlinn logs android --device SERIAL
+birlinn snap ios sim.png --device UDID
+birlinn logs ios --device UDID
 ```
 
-These commands enable the app's optional `tooling` feature and ask Rune to settle the view. The image size simulates a viewport on your desktop. Run on a device to test the platform itself. The same commands work inside Lab, where you can add `--scene forms` or `--scene arabic`.
+Headless inspection and snapshots run the desktop app with Rune tooling and can take `--features` and `--production`. Lab adds scenes like `--scene forms` or `--scene arabic`. Android XML and device screenshots reflect the foreground screen, which can include private data. Logs follow the app process. iOS captures and logs use the simulator.
 
 ## Use Cargo options
 
-```sh
-birlinn check
-birlinn tree --depth 1
-birlinn build --release
-birlinn test --workspace
-```
+Without a target, `check`, `tree`, `test` and commands with Cargo flags pass through to Cargo with `--locked`. For example, `birlinn tree --depth 1`, `birlinn test --workspace` and `birlinn run -- --help`. Use explicit targets for project configuration. Use Cargo directly to change dependencies and update the lockfile.
 
-The `check`, `tree`, `build`, `test` and `run` commands pass options to Cargo with `--locked`. Use `birlinn run -- <arguments>` for arguments to the app. Use Cargo directly to change dependencies and update the lockfile. Projects work independently of this CLI.
-
-The starter targets desktop. Browser hosting, mobile packaging and signing still use the individual examples' instructions.
+[Generated app smoke tests](https://github.com/jtwebman/birlinn/actions/workflows/targets.yml) are manually triggered and do not publish releases.

@@ -36,4 +36,4 @@ Append data only after `finish` accepts the ticket. A next cursor of `None` mark
 
 Place the virtual grid inside a scrolling parent. Set the same gap in both the layout and the calculation. Use the calculated width and column count for the cells. Only enable append-only optimization if existing keys retain their order when new rows arrive.
 
-The [Lab implementation](https://github.com/jtwebman/birlinn/blob/main/lab/src/view/panels.rs) loads 100 items per page up to 10,000. Its [interaction tests](https://github.com/jtwebman/birlinn/blob/main/lab/src/tests.rs) select a tile, scroll until another page loads, and reset. Virtualization bounds mounted views. Choose a separate eviction policy if the data itself is large.
+The [Lab implementation](https://github.com/jtwebman/birlinn/blob/main/lab/src/ui/panels.rs) loads 100 items per page up to 10,000. Its [interaction tests](https://github.com/jtwebman/birlinn/blob/main/lab/src/tests.rs) select a tile, scroll until another page loads, and reset. Virtualization bounds mounted views. Choose a separate eviction policy if the data itself is large.

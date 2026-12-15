@@ -9,6 +9,11 @@ platform API without waiting for a Birlinn release.
 runs its tests and uses Rune to inspect a view or render a snapshot.
 [Releases](https://github.com/jtwebman/birlinn/releases) are [started manually](releases/README.md).
 
+**Development on main.** The [project CLI](cli/) now generates one Rust
+project with desktop, browser, Android and iOS entry points. Lab uses the
+same target commands and [optional providers](native/). Device support and
+signing requirements vary by target. Release publishing remains manual.
+
 The core implements typed services, a versioned plugin registry, an optional
 worker, pagination and virtual grids. [Birlinn Lab](lab/) and the
 [starter project](site/starter/) exercise the public API. The roadmap below
@@ -103,8 +108,8 @@ Measure binary size with and without each optional plugin.
 Official plugins, community packages, and private app modules use the
 [same public registration API](docs/plugins.md) for services. The first
 examples are the Rune tray and [Birlinn Lab](lab/). The Lab includes a
-separate storage package, an app-local replacement and two optional Android
-providers. Use it to reproduce framework issues independently of any product.
+separate storage package, an app-local replacement and nine optional
+native integrations. Use it to reproduce framework issues independently of any product.
 
 - Let a plugin define a capability using its own Rust type and a namespaced
   identifier. Adding one must never require editing a central enum.

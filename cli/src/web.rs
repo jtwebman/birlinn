@@ -44,6 +44,7 @@ pub fn build(p: &Project) -> Result<()> {
     )?;
     let m = p.metadata(WASM)?;
     crate::notices(&m, &out)?;
+    fs::copy(&p.icon, out.join("icon.png")).map_err(|e| format!("copy app icon ({e})"))?;
     for file in [
         "Inter-Regular.ttf",
         "Inter-Medium.ttf",

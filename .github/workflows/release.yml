@@ -39,10 +39,9 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re, tomllib
           versions = {tomllib.loads((pathlib.Path(p) / "Cargo.toml").read_text())["package"]["version"]
-                      for p in (".", "rune", "lab", "cli")}
+                      for p in (".", "rune", "lab", "cli", "native")}
           version, = versions
           assert re.fullmatch(r"0\.\d+\.\d+", version), "Expected an alpha version"
-          assert f"versionName '{version}'" in pathlib.Path("lab/android/build.gradle").read_text()
           assert pathlib.Path(f"releases/v{version}.md").is_file()
           if os.environ["PUBLISH"] == "true" and os.environ["GITHUB_REF"] != "refs/heads/main":
               raise SystemExit("Only main can publish")

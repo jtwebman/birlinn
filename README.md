@@ -17,8 +17,10 @@ APIs and packaging can change during the alpha. The Rust crate implements typed 
 pagination, virtual grids, and an optional worker for native applications.
 The [Rune integration](rune/) adds localization, a desktop tray and a browser example.
 The optional [plugin registry](docs/plugins.md) and [Birlinn Lab](lab/) are
-ready to try. The [CLI](cli/) creates, tests and inspects desktop apps. General
-mobile packaging is still in the [plan](plan.md).
+ready to try. The [CLI on main](cli/) generates a shared project for Windows,
+macOS, Linux, Android, iOS and the browser. It also runs Lab. See the
+[optional native providers](native/) and [implementation plan](plan.md).
+The v0.1 downloads still ship the original desktop CLI.
 
 ## Try the core
 
@@ -91,7 +93,7 @@ books. The same code works with a local database or a remote catalog.
 With stable Rust and your desktop build tools installed, try the [CLI](cli/).
 
 ```sh
-cargo install --git https://github.com/jtwebman/birlinn --tag v0.1.0 --locked birlinn-cli
+cargo install --git https://github.com/jtwebman/birlinn --branch main --locked birlinn-cli
 birlinn doctor
 birlinn new harbor
 cd harbor

@@ -1,5 +1,5 @@
 [workspace]
-members = ["contracts", "storage", "android"]
+members = ["contracts", "storage"]
 default-members = ["."]
 resolver = "3"
 
@@ -20,8 +20,17 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-camera = ["dep:lab-android", "lab-android/camera"]
-location = ["dep:lab-android", "lab-android/location"]
+device-tests = ["camera", "location", "biometrics", "files", "photos", "sharing", "secure-storage", "network", "notifications"]
+hot = ["rune/hot"]
+camera = ["birlinn-native/camera"]
+location = ["birlinn-native/location"]
+biometrics = ["birlinn-native/biometrics"]
+network = ["birlinn-native/network"]
+files = ["birlinn-native/files"]
+photos = ["birlinn-native/photos"]
+notifications = ["birlinn-native/notifications"]
+secure-storage = ["birlinn-native/secure-storage"]
+sharing = ["birlinn-native/sharing"]
 tooling = ["rune/tooling"]
 
 [dependencies]
@@ -30,14 +39,16 @@ birlinn.workspace = true
 birlinn-rune = { path = "../rune", features = ["dates", "currency"] }
 lab-contracts.workspace = true
 lab-storage = { path = "storage" }
+birlinn-native = { path = "../native" }
 png = "0.18"
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts", "png"] }
 
 [build-dependencies]
 rune-i18n = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["codegen"] }
 
-[target.'cfg(target_os = "android")'.dependencies]
-lab-android = { path = "android", optional = true }
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["webgl", "web-browser"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["wgpu-metal-fallback"] }
@@ -57,3 +68,8 @@ debug = 0
 
 [profile.release]
 strip = "debuginfo"
+
+
+[profile.rune-hot]
+inherits = "dev"
+incremental = true

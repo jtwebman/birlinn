@@ -2,6 +2,10 @@
 
 Birlinn is in **v0.1 alpha**. [Download Lab and the CLI](/downloads/). The [release checks](https://github.com/jtwebman/birlinn/actions/runs/49659160988) cover the builds listed here. Each app and provider needs its own device tests.
 
+## Development builds
+
+The [CLI on main](/docs/cli/) can build a shared project for the six targets below. The [native provider guide](/docs/native/) lists the feature flags, permission requirements and limitations per platform. The published v0.1 CLI generates a desktop starter.
+
 ## Windows
 
 The Windows x64 alpha ZIP opened a Lab window. The packaged CLI passed its linker check. Headless tests exercise keyboard focus, provider selection, translation and scrolling. Install the Rust MSVC toolchain with the C++ build tools and a Windows SDK. Run the [starter](/docs/) or [Lab](/docs/lab/).
@@ -22,7 +26,7 @@ Both ARM64 alpha APKs opened on an API 36 emulator with ARM translation and pass
 
 ## iOS
 
-The first reading app has run on an iPhone and in the simulator. Lab includes a [simulator launch script](/docs/lab/#apple-targets) for a Mac with Xcode. The Lab still needs iOS verification. Its camera and location probes are Android-only.
+The first reading app has run on an iPhone and in the simulator. Lab uses the [shared simulator commands](/docs/lab/#apple-targets) for a Mac with Xcode. Lab still needs iOS verification. Its camera and location probes are Android-only.
 
 ## Web
 

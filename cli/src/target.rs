@@ -28,7 +28,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     } else {
         (None, args)
     };
-    let opt = Options::parse(args)?;
+    let mut opt = Options::parse(args)?;
     let desktop = platform == env::consts::OS;
     if !desktop && !matches!(platform, "ios" | "android" | "web") {
         return Err(format!("run {platform} builds on a {platform} host"));
@@ -45,7 +45,20 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     {
         return Err(format!("incompatible options for {platform}"));
     }
-    let p = Project::load(platform, opt.clone())?;
+    let mut p = Project::load(platform, opt.clone())?;
+    // During a watch session never redirect a rebuild to a newly attached phone.
+    if cmd == "dev"
+        && matches!(platform, "android" | "ios")
+        && opt.emulator.is_none()
+        && opt.device.is_none()
+    {
+        opt.device = Some(if platform == "android" {
+            crate::tools::android_device(&opt)?
+        } else {
+            crate::ios::destination(&opt)?
+        });
+        p.opt.device.clone_from(&opt.device);
+    }
     if matches!(cmd, "logs" | "snap" | "inspect") {
         return match platform {
             "android" => android::diagnostics(cmd, &p, file),

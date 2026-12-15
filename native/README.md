@@ -1,0 +1,54 @@
+# Birlinn native providers
+
+Each provider uses the public [versioned plugin registry](../docs/plugins.md). The generated app calls `birlinn_native::register` during setup. It starts with no native features. Add only the features you use in `birlinn.toml` or pass `--features` to a target command.
+
+```sh
+birlinn permissions android --features photos,location
+birlinn tree android --features photos,location
+birlinn run android --features photos,location
+```
+
+| Feature | V1 contract | Availability and behavior |
+| --- | --- | --- |
+| `camera` | `CameraV1` | Android Camera2 live preview. No file is captured. Requires `CAMERA`. |
+| `location` | `LocationV1` | Android foreground network fix, up to 15 seconds. Requires `ACCESS_COARSE_LOCATION`. Choose `Location::Check` for a signal or `Location::Approximate` for coordinates. |
+| `biometrics` | `BiometricsV1` | Android system prompt for a strong biometric. Requires `USE_BIOMETRIC`. Only a successful match sends a value. |
+| `photos` | `PhotosV1` | Native photo picker on iOS and an image-filtered file picker elsewhere. No blanket Android media permission. |
+| `files` | `FilesV1` | Open and save sheets for user-selected file handles. Desktop builds enable Rune dialogs. |
+| `sharing` | `SharingV1` | Text chooser on Android, Rune sharing on iOS, macOS and capable browsers. Unsupported on Windows and Linux. |
+| `secure-storage` | `SecureStorageV1` | Worker for Keychain, Credential Manager, Android Keystore or Linux Secret Service. Unregistered on web. |
+| `notifications` | `NotificationsV1` | Requests permission and posts a local message through Rune where available. Requires Android `POST_NOTIFICATIONS`. Remote push is outside this provider. |
+| `network` | `NetworkV1` | The current network path as reported by Rune. Requires Android `ACCESS_NETWORK_STATE`. An online path does not guarantee server reachability. |
+
+The table describes what the providers call. Platform services, runtime permissions and hardware determine what is available on a given device. A provider can be missing, unsupported, waiting for permission or unavailable at runtime. Check `services.availability::<C>()` and handle errors and cancellation.
+
+## Request a file
+
+With the `files` feature enabled, call the service from an explicit user action. Present the returned picker with the current Rune transaction. A cancelled selection returns `Ok(None)`.
+
+```rust
+use birlinn_native::{FileRequest, FilesV1};
+
+fn choose(services: &birlinn::plugins::Services, tx: &mut rune::Tx) {
+    let Some(files) = services.get::<FilesV1>() else { return };
+    let request = FileRequest::Open(rune::FileDialogOptions::new());
+    if let Ok(picker) = files.call(request) {
+        picker.show(tx, |state: &mut crate::app::State, result, _| {
+            if let Ok(Some(handle)) = result {
+                // Use the selected handle in your app.
+                let _ = (state, handle);
+            }
+        });
+    }
+}
+```
+
+## Keep the UI responsive
+
+Keep receivers for asynchronous operations in app state and check them in `AppSpec::poll`. Treat a disconnected biometric receiver as an unsuccessful request. A successful prompt is a local confirmation, with no server identity assertion or cryptographic proof. Android sharing reports that a chooser was requested. It does not confirm delivery.
+
+Feed `Network::Update(cx.network_status())` to the monitor from the view when using `network`. Other app code can call `Network::Read`. For the full setup, see [Lab state](../lab/src/app/mod.rs), [requests and polling](../lab/src/services/mod.rs) and [device controls](../lab/src/ui/integrations.rs).
+
+## Replace a provider
+
+Define a local `Provider<C>` for the contract, register it using your own provider name and select it in `Registry` before `start`. New contracts can live in app or third-party crates. Keep the contract type and version shared. A custom platform integration that needs new native source or entitlements still needs corresponding host support. The current CLI knows how to assemble the Android hooks in this package.
