@@ -12,7 +12,8 @@ that fits how people use it.
 **Status — early prototype.** The Rust crate implements typed services, cursor
 pagination, virtual grids, and an optional worker for native applications.
 The [Rune integration](rune/) adds localization, a desktop tray and a browser example.
-The SDK, packaging tools, and plugin registry are still in the [plan](plan.md).
+The optional [plugin registry](docs/plugins.md) and [Birlinn Lab](lab/) are
+ready to try. The SDK and general packaging tools are still in the [plan](plan.md).
 
 ## Try the core
 
@@ -27,6 +28,9 @@ cargo doc --open --all-features --no-deps
 - [Service and Provider](src/lib.rs) let an application choose a concrete
   implementation of a versioned contract. Both the contract and implementation
   can live outside Birlinn.
+- [Plugins](docs/plugins.md) let an app register, select and check providers
+  across crates. Enable `plugins` to validate versions, dependencies and
+  startup order. Both the native tray and the Lab use this public interface.
 - [VirtualGrid](src/grid.rs) pairs Rune's CSS-style columns with virtual
   rows. Use `auto_fill` for stable widths or `auto_fit` to collapse empty
   columns. It maps visible rows to items for paging, including partial rows.
@@ -35,6 +39,14 @@ cargo doc --open --all-features --no-deps
   an explicit retry after failure.
 - [Worker](src/worker.rs) runs a blocking provider on a native thread. Enable the
   `worker` feature to use it. The default crate has no dependencies.
+
+## Try Birlinn Lab
+
+Run `cargo run --locked --manifest-path lab/Cargo.toml` on a desktop.
+[The Lab](lab/) exercises keyboard navigation, forms, English and Arabic,
+provider selection, the clipboard and virtual scrolling through 10,000 items.
+On Android you can include a camera preview and an approximate location check
+independently. The default APK requests no permissions.
 
 ## Try the platform integrations
 

@@ -1,0 +1,7 @@
+{
+  "layers": ["lab"],
+  "locales": [
+    {"id":"en","label":"English"},
+    {"id":"ar","label":"العربية","rtl":true}
+  ]
+}

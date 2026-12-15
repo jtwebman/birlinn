@@ -1,0 +1,59 @@
+[workspace]
+members = ["contracts", "storage", "android"]
+default-members = ["."]
+resolver = "3"
+
+[workspace.dependencies]
+birlinn = { path = "..", features = ["plugins"] }
+lab-contracts = { path = "contracts" }
+
+[package]
+name = "birlinn-lab"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "birlinn_lab_app"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+camera = ["dep:lab-android", "lab-android/camera"]
+location = ["dep:lab-android", "lab-android/location"]
+tooling = ["rune/tooling"]
+
+[dependencies]
+rune-i18n = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false }
+birlinn.workspace = true
+birlinn-rune = { path = "../rune", features = ["dates", "currency"] }
+lab-contracts.workspace = true
+lab-storage = { path = "storage" }
+png = "0.18"
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts", "png"] }
+
+[build-dependencies]
+rune-i18n = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["codegen"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+lab-android = { path = "android", optional = true }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["wgpu-metal-fallback"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["x11", "wayland-csd-title"] }
+
+[patch.crates-io]
+winit = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu-hal = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+parley_engine = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"

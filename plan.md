@@ -93,8 +93,11 @@ Measure binary size with and without each optional plugin.
 
 ## Extension API
 
-Official plugins, community packages, and private app modules will use the
-same public registration API. Test official plugins as external consumers.
+Official plugins, community packages, and private app modules use the
+[same public registration API](docs/plugins.md) for services. The first
+examples are the Rune tray and [Birlinn Lab](lab/). The Lab includes a
+separate storage package, an app-local replacement and two optional Android
+providers. Use it to reproduce framework issues independently of any product.
 
 - Let a plugin define a capability using its own Rust type and a namespaced
   identifier. Adding one must never require editing a central enum.
@@ -192,6 +195,42 @@ Run domain tests without a UI. Use [Rune's headless tools](https://github.com/jt
 for deterministic input scripts, element trees, and screenshots. Make failure
 reports usable by developers and coding agents. Verify platform behavior on
 real hardware before declaring a target supported.
+
+Use the [Lab checklist](lab/README.md) for keyboards, input methods,
+hardware availability and permission changes. Extend it with file pickers,
+sharing, notifications, secure storage, biometrics, audio, Bluetooth,
+sensors, accessibility settings and desktop window management as providers
+become available. Keep tests that use personal data opt-in.
+
+### Private device testing near release
+
+Keep local tests independent of a cloud provider. When release testing
+starts, evaluate [standard GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+for builds and headless tests on Windows, macOS and Ubuntu. Recheck mobile
+device coverage and eligibility for the [TestingBot](https://testingbot.com/open-source)
+and [BrowserStack](https://www.browserstack.com/open-source) open-source programs.
+
+For a private lab, one approved job would identify a reviewed commit, test
+suite and targets. An authenticated agent on each participating computer
+would pull jobs, verify the revision and artifact digest, then run a fixed
+test command under a dedicated account. Keep credentials and results private.
+Never accept arbitrary shell commands or route public pull requests to
+[personal runners](https://docs.github.com/en/actions/reference/security/secure-use).
+
+- Run desktop tests locally on each host. Report a missing graphical session
+  separately from a failed assertion.
+- Let a paired Mac install a development-signed build and drive iOS tests
+  through [Xcode over Wi-Fi](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub).
+  Use [wireless ADB](https://developer.android.com/tools/adb) for Android.
+- Only use devices explicitly marked available. Defer if a device is locked,
+  offline or in use. A notification can ask the owner to unlock it or report
+  completion. The host controls installation and launch.
+- Collect test results and app-scoped diagnostics. Request permission for
+  screenshots. Delete temporary builds and expire reports on a schedule.
+
+This is a proposal. No remote runner or push service is required to use the Lab.
+
+### Performance and support
 
 Track cold startup, input latency, frame times, idle CPU, memory, energy use,
 and package size. Compare release builds on the same hardware and workloads.

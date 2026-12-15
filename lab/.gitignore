@@ -1,0 +1,10 @@
+/target/
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/local.properties
+/*.png
+/*.mobileprovision
+/*.p12
+/android/*.keystore
+/android/*.jks
