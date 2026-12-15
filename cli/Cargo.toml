@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "birlinn-cli"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/jtwebman/birlinn"
+description = "Create, test and inspect Birlinn apps"
+publish = false
+
+[[bin]]
+name = "birlinn"
+path = "src/main.rs"

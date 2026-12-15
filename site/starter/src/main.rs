@@ -74,3 +74,19 @@ fn counts_without_a_window() {
     assert_eq!(service.handle(1), Ok(1));
     assert_eq!(service.handle(2), Ok(3));
 }
+
+#[test]
+fn pressing_add_updates_the_counter() {
+    let mut ui = rune::Runtime::new(
+        AppState::default(),
+        view,
+        (480., 360.),
+        rune::Env::new(false, 1.),
+    );
+    ui.frame(0.);
+    let (x, y) = ui.find("add").expect("Add one button");
+    ui.pointer_down(x, y);
+    ui.pointer_up(x, y);
+    ui.frame(1. / 60.);
+    assert_eq!(ui.state.value, 1);
+}
