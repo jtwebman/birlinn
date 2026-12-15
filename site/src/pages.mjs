@@ -3,6 +3,7 @@ import { faGithub, faApple, faAndroid, faLinux, faWindows, faRust } from '@forta
 export const repo = 'https://github.com/jtwebman/birlinn'
 export const docs = [
   ['', 'Getting started', 'content/start.md'],
+  ['cli', 'Command line', '../cli/README.md'],
   ['concepts', 'How apps work', 'content/concepts.md'],
   ['platforms', 'Platform support', 'content/platforms.md'],
   ['plugins', 'Public plugins', '../docs/plugins.md'],
@@ -143,17 +144,17 @@ assert_eq!(grid.row(1), 4..8);`,
 <div class="art" role="img" aria-label="A Scottish galley with an ivory sail and a MacKay tartan flag crosses a loch at sunrise."><canvas id="sea" aria-hidden="true"></canvas></div>
 <div class="wrap lead">
 <div class="intro">
-<div class="eyebrow">${brand(faRust)} Rust application framework</div>
+<div class="eyebrow">${brand(faRust)} Rust framework · v0.1 alpha</div>
 <h1>One codebase.<br><em>Every shore.</em></h1>
-<p>Build cross-platform apps in Rust with Rune UI. Share your business logic, adapt to each screen, and ship only the native features you need.</p>
+<p>Write one app in Rust. Deploy to every platform. Tailor each screen with Rune UI and use the native features you need.</p>
 <div class="actions"><a class="button" href="/docs/">${icons.book}Get started</a><a class="button secondary" href="/examples/">${icons.play}Try in browser</a></div>
 </div>
 </div>
 <button hidden id="motion" aria-label="Pause animation">${icons.stop}${icons.play}</button>
-</section>
-<section class="platforms" aria-label="Explore platform support"><div class="wrap">
+<nav class="platforms" aria-label="Explore platform support"><div class="wrap">
 ${platforms.map(([name, icon]) => `<a href="/docs/platforms/#${name.toLowerCase()}">${icon}${name}</a>`).join('')}
-</div></section>
+</div></nav>
+</section>
 <section class="wrap under">
 <div class="explain"><div class="eyebrow">Inside Birlinn</div>
 <h2>Shared Rust. <br>Native capabilities.</h2>
@@ -162,7 +163,7 @@ ${examples.map(([name, text, path], i) => `<div data-about="${i}" ${i ? 'hidden'
 </div>
 <div class="showcase">${examples.map(([, , , code], i) => `<div data-code="${i}" ${i ? 'hidden' : ''}>${snippet(code)}</div>`).join('')}</div>
 </section>
-<section class="band"><div class="wrap more"><div><div class="eyebrow">Developer preview · MIT</div>
+<section class="band"><div class="wrap more"><div><div class="eyebrow">v0.1 alpha · MIT</div>
 <h2>Test it in Birlinn Lab.</h2><p>Try keyboard navigation, right-to-left layouts, optional device access and a 10,000-item grid in one small app.</p></div>
 <a class="button" href="/docs/lab/">Explore the Lab</a></div></section>
 </main>`

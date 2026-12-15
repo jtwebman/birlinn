@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 750">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 750" preserveAspectRatio="none">
   <defs>
     <linearGradient id="sky" x1=".1" y1=".5" x2="1" y2=".2">
       <stop stop-color="#f8faf5"/><stop offset=".35" stop-color="#f8faf5"/><stop offset="1" stop-color="#d9efea"/>

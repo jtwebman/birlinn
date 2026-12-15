@@ -1,6 +1,6 @@
 # Build your first Birlinn app
 
-Run a small desktop app that calls a Rust service from a Rune button. The starter includes the complete source, a test, and a lockfile with the same Rune revision as Birlinn Lab.
+Run a small desktop app that calls a Rust service from a Rune button. The starter includes the complete source, two tests, and a lockfile with the same Rune revision as Birlinn Lab.
 
 [Download the starter ZIP](/first-birlinn.zip)
 
@@ -11,6 +11,19 @@ Install [Rust using rustup](https://rustup.rs/) and the development tools for yo
 ```sh
 rustup update stable
 cargo +stable --version
+```
+
+## Create an app from the command line
+
+Install the [Birlinn CLI](/docs/cli/) and give your project a name. These commands create the same starter as the ZIP.
+
+```sh
+cargo install --locked --git https://github.com/jtwebman/birlinn birlinn-cli
+birlinn doctor
+birlinn new reading-list
+cd reading-list
+birlinn test
+birlinn run
 ```
 
 ## Run the starter

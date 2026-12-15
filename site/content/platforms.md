@@ -1,6 +1,6 @@
 # Platform support
 
-Birlinn is a developer preview. These notes describe specific checks. A report from an app does not guarantee the same coverage for every provider or device.
+Birlinn is in **v0.1 alpha**. [Download Lab and the CLI](https://github.com/jtwebman/birlinn/releases). These notes describe specific checks. A report from an app does not guarantee the same coverage for every provider or device.
 
 ## Windows
 

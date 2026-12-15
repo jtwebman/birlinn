@@ -43,6 +43,21 @@ try {
   await page.evaluate(() => document.fonts.ready)
   assert(!requests.includes('/assets/scene.js'), 'honor reduced motion')
   assert(!requests.some((path) => path.endsWith('.wasm')), 'keep the demo off the landing page')
+  const platforms = page.getByRole('navigation', { name: 'Explore platform support' })
+  const targets = ['Android', 'iOS', 'macOS', 'Windows', 'Linux', 'Web']
+  assert.deepEqual(await platforms.getByRole('link').allTextContents(), targets)
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 650], [1440, 760], [1920, 900]]) {
+    await page.setViewportSize({ width, height })
+    for (const name of targets) {
+      const link = platforms.getByRole('link', { name, exact: true })
+      assert.equal(await link.getAttribute('href'), '/docs/platforms/#' + name.toLowerCase())
+      assert(await link.evaluate((a) => {
+        const box = a.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return box.bottom <= innerHeight && box.height >= 44 && hit && a.contains(hit)
+      }), name + ' must be visible and clickable at ' + width + 'x' + height)
+    }
+  }
   await page.getByRole('button', { name: 'Plugins', exact: true }).click()
   assert.match(await page.locator('.showcase .sample:visible').innerText(), /registry\.start/)
   await page.keyboard.press('/')

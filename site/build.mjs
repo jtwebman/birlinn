@@ -114,7 +114,7 @@ function page(path, title, desc, body) {
 page(
   '/',
   'Birlinn · One codebase. Every shore.',
-  'An open-source Rust framework for cross-platform apps. Build adaptive Rune views and choose the native services your app uses.',
+  'Write one app in Rust. Deploy to every platform. Explore the Birlinn v0.1 alpha for mobile, desktop, and the web with Rune UI.',
   home(snippet),
 )
 page(
@@ -131,6 +131,7 @@ search.push({
 })
 const nav = docs.map(([slug, title]) => ({ title, path: slug ? '/docs/' + slug + '/' : '/docs/' }))
 const relmap = {
+  cli: '/docs/cli/',
   'docs/plugins.md': '/docs/plugins/',
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',
