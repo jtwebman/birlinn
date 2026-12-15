@@ -4,6 +4,8 @@
 
 *One codebase. Every shore.*
 
+[Website](https://birlinn.dev/) · [Getting started](https://birlinn.dev/docs/) · [Live demo](https://birlinn.dev/examples/) · [Platform support](https://birlinn.dev/docs/platforms/)
+
 Birlinn is an experimental cross-platform application framework for Rust, built on
 [Rune UI](https://github.com/jtwebman/rune). The goal is to share application
 logic across phones, desktops, the web, and TVs while giving each device a UI
@@ -80,13 +82,13 @@ books. The same code works with a local database or a remote catalog.
 - **Make behavior easy to verify.** Deterministic input, UI trees, screenshots,
   and device tests should let people and coding agents check the same results.
 
-## First milestone
+## Build your first app
 
-Use a reading library to exercise the same Rust workflow on Android and
-Windows. Add a book, record a page, and reopen the library. Verify that a
-large shelf scrolls without building every row, a failed save preserves the
-draft, and swapping storage providers leaves the screens alone. Investigate
-iOS text input and accessibility alongside that work.
+Download the [desktop starter](https://birlinn.dev/first-birlinn.zip), extract
+it, and run `cargo test --locked` and `cargo run --locked` in the
+`first-birlinn` folder. The [starter source](site/starter/) includes the
+workspace patches and a provider test. See [site development](site/) to
+build the documentation and the interactive example locally.
 
 See the [roadmap and acceptance criteria](plan.md#roadmap) for the other targets
 and the proposed approach to updates.

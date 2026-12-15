@@ -1,5 +1,6 @@
 """Build an inline Rune app and its static HTML host. Run from any directory."""
 import json
+import os
 from pathlib import Path
 from shutil import copyfile
 from subprocess import run
@@ -9,10 +10,20 @@ target = root / "target"
 site = target / "site"
 wasm = target / "wasm32-unknown-unknown/wasm/examples/browser.wasm"
 
+# Keep absolute workspace and dependency paths out of public panic strings.
+env = os.environ.copy()
+flags = env.get("CARGO_ENCODED_RUSTFLAGS")
+if flags is None:
+    flags = "\x1f".join(env.get("RUSTFLAGS", env.get(
+        "CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS", "")).split())
+paths = [Path.home(), Path(env.get("CARGO_HOME", Path.home() / ".cargo")), root.parent]
+env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(
+    ([flags] if flags else []) + [f"--remap-path-prefix={path}=." for path in paths]
+)
 run([
     "cargo", "build", "--locked", "--profile", "wasm", "--target-dir", str(target),
     "--target", "wasm32-unknown-unknown", "--features", "web", "--example", "browser",
-], cwd=root, check=True)
+], cwd=root, env=env, check=True)
 run([
     "wasm-bindgen", "--target", "web", "--no-typescript", "--out-dir", str(site), str(wasm),
 ], cwd=root, check=True)

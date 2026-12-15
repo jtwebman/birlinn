@@ -5,8 +5,11 @@ with [Rune UI](https://github.com/jtwebman/rune), and call native services
 through typed interfaces. A developer should be able to integrate a new
 platform API without waiting for a Birlinn release.
 
-The crate currently implements typed service contracts, an optional worker,
-and pagination. The broader design below remains a proposal.
+The core implements typed services, a versioned plugin registry, an optional
+worker, pagination and virtual grids. [Birlinn Lab](lab/) and the
+[starter project](site/starter/) exercise the public API. The roadmap below
+also includes proposed features. See [platform support](https://birlinn.dev/docs/platforms/)
+for the tests completed on each target.
 The first release focuses on applications running on existing operating systems.
 A standalone OS is outside the current scope.
 
