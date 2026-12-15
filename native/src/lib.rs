@@ -1,0 +1,89 @@
+//! Opt-in providers, registered with the same API as an app-owned implementation.
+use birlinn::{Service, plugins::Contract};
+
+macro_rules! contract {
+    ($name:ident, $id:literal, $request:ty, $response:ty) => {
+        pub struct $name;
+        impl Service for $name {
+            type Request = $request;
+            type Response = $response;
+            type Error = &'static str;
+        }
+        impl Contract for $name {
+            const ID: &'static str = concat!("dev.birlinn.", $id);
+            const VERSION: u16 = 1;
+        }
+    };
+}
+
+contract!(CameraV1, "camera", (), ());
+/// A check reports success without passing coordinates to the caller.
+#[derive(Default, Copy, Clone)]
+pub enum Location {
+    #[default]
+    Check,
+    Approximate,
+}
+pub struct Coordinates {
+    pub latitude: f64,
+    pub longitude: f64,
+}
+contract!(
+    LocationV1,
+    "location",
+    Location,
+    std::sync::mpsc::Receiver<Option<Coordinates>>
+);
+contract!(
+    BiometricsV1,
+    "biometrics",
+    (),
+    std::sync::mpsc::Receiver<()>
+);
+#[cfg(all(
+    target_os = "android",
+    any(feature = "camera", feature = "location", feature = "biometrics")
+))]
+mod probes;
+
+#[cfg(any(feature = "files", feature = "photos", feature = "sharing"))]
+mod sheets;
+#[cfg(any(feature = "files", feature = "photos", feature = "sharing"))]
+pub use sheets::*;
+
+#[cfg(any(
+    feature = "secure-storage",
+    feature = "notifications",
+    feature = "network"
+))]
+mod system;
+#[cfg(any(
+    feature = "secure-storage",
+    feature = "notifications",
+    feature = "network"
+))]
+pub use system::*;
+
+#[cfg(all(
+    target_os = "android",
+    any(feature = "sharing", feature = "notifications")
+))]
+mod host;
+
+/// Register only providers compiled for the current target. No prompts are opened here.
+pub fn register(registry: &mut birlinn::plugins::Registry, wake: rune::Waker) {
+    let _ = (&registry, &wake);
+    #[cfg(all(
+        target_os = "android",
+        any(feature = "camera", feature = "location", feature = "biometrics")
+    ))]
+    probes::register(registry);
+    #[cfg(any(feature = "files", feature = "photos", feature = "sharing"))]
+    sheets::register(registry);
+    #[cfg(any(
+        feature = "secure-storage",
+        feature = "notifications",
+        feature = "network"
+    ))]
+    system::register(registry, wake);
+}

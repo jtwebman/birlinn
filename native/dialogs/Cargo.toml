@@ -1,0 +1,10 @@
+[package]
+name = "birlinn-dialogs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "Desktop-only Rune file dialog support"
+
+[dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["native-file-dialog"] }

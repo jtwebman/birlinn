@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = ["dialogs"]
+
+[package]
+name = "birlinn-native"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/jtwebman/birlinn"
+description = "Opt-in system providers for Birlinn apps"
+publish = false
+
+[features]
+default = []
+camera = ["dep:jni"]
+location = ["dep:jni"]
+biometrics = ["dep:jni"]
+notifications = ["dep:rune-notify", "dep:jni"]
+secure-storage = ["rune/dbus"]
+network = []
+files = ["dep:birlinn-dialogs"]
+photos = ["dep:birlinn-dialogs"]
+sharing = ["dep:jni"]
+
+[dependencies]
+birlinn = { path = "..", features = ["plugins"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false }
+rune-notify = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21.1", optional = true }
+
+[target.'cfg(any(target_os = "windows",target_os = "macos",target_os = "linux"))'.dependencies]
+birlinn-dialogs = { path = "dialogs", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# Rune's Windows jump list uses PROPVARIANT even without accessibility.
+windows = { version = "0.62", features = ["Win32_System_Variant"] }
+
+[patch.crates-io]
+winit = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+wgpu-hal = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+parley_engine = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"
