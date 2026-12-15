@@ -1,0 +1,167 @@
+# Birlinn design and implementation plan
+
+Birlinn will let teams write application logic in Rust, build adaptive views
+with [Rune UI](https://github.com/jtwebman/rune), and call native services
+through typed interfaces. A developer should be able to integrate a new
+platform API without waiting for a Birlinn release.
+
+This document describes a proposed design. The milestones below are unshipped.
+The first release focuses on applications running on existing operating systems.
+A standalone OS is outside the current scope.
+
+## Architecture
+
+The application owns the business rules. The platform supplies implementations
+of the services those rules need. A small startup module selects the providers
+and connects them to the application.
+
+| Layer | Owns | Dependency boundary |
+| --- | --- | --- |
+| Domain | Models, invariants, validation | Ordinary Rust, independent of Rune and platform SDKs |
+| Application | Use cases, state transitions, actions, orchestration | Domain types and service contracts |
+| Presentation | Rune views, navigation, focus, accessibility | View state and actions exposed by the application |
+| Contracts | Service traits, typed events, errors, capability status | Small crates that providers and consumers can share |
+| Platform adapters | OS calls, permission requests, native resources | Contracts and target-specific SDKs |
+| App startup | Provider selection, configuration, lifecycle | Assembles only the parts selected for the target |
+
+Use crate boundaries to enforce these dependencies. Pass narrow, typed
+interfaces to each use case. Keep platform selection at startup and native
+interop inside the adapter. An app can still opt into a platform-specific
+screen or service when its experience genuinely differs.
+
+### A photo journal as the first test
+
+1. The user chooses **Add photo**. The view sends an action.
+2. The application offers the available sources, such as a file picker or camera.
+3. The selected provider requests any necessary permission and returns a photo,
+   cancellation, or a typed error.
+4. The domain validates the entry. The application stores it through a repository
+   interface and publishes the resulting view state.
+5. The phone displays the new entry. The desktop supports keyboard editing.
+   A future TV view can browse entries with a directional remote.
+
+The same application tests should pass with an in-memory repository and a
+simulated photo source. A denied permission or cancelled picker must preserve
+the user's draft.
+
+## Build selection and runtime capabilities
+
+**At build time**, use [Cargo target dependencies](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#platform-specific-dependencies),
+optional dependencies, and Rust conditional compilation. Keep native providers
+opt-in. Generate a registration list for the selected target. A missing required
+provider should fail the build with an actionable error. An optional provider
+may be absent.
+
+**At runtime**, distinguish an omitted provider from missing hardware, a service
+that is still starting, and a permission that can be requested or has been
+denied. Report changes while the app is running. Every operation still returns
+a result because availability can change after the check.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| TV build omits capture | No capture action, camera plugin, camera SDK bindings, or camera permission contributed by Birlinn |
+| Phone user declines camera access | Keep the draft and offer an available import action |
+| Windows laptop has a touchscreen | Accept touch and pointer input, including switching between them |
+| An achievement provider is absent | Keep gameplay functional when achievements are optional |
+| An on-device model is downloading | Report a temporary state and keep manual editing available |
+
+Inspect the resolved dependency graph, native link inputs, and packaged
+permissions in CI. Show which dependency introduced an unexpected feature.
+Measure binary size with and without each optional plugin.
+
+## Extension API
+
+Official plugins, community packages, and private app modules will use the
+same public registration API. Test official plugins as external consumers.
+
+- Let a plugin define a capability using its own Rust type and a namespaced
+  identifier. Adding one must never require editing a central enum.
+- Allow typed service providers, events, UI components, routes, input handlers,
+  and lifecycle subscriptions. Let applications define their own extension points.
+- Declare required and optional dependencies. Reject cycles and ambiguous
+  providers at startup or earlier. Let the app explicitly choose a provider.
+- Start services in dependency order. Cancel outstanding work and release
+  subscriptions and native handles when the owning scope ends.
+- Support native source files, target dependencies, and explicit platform
+  configuration. Report permission and entitlement changes before packaging.
+
+For example, an independent developer could wrap Apple's
+[on-device language model](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel)
+in Swift and expose a Rust text-generation contract. A private app could
+implement the same contract with a different local model. Any fallback that
+sends user data off the device requires an explicit application decision.
+
+## Versioning and package ownership
+
+Version the plugin API, individual service contracts, implementations, and
+serialized formats independently. Use semantic versioning for public Rust
+interfaces. A new required trait method is a breaking change. Prefer separate
+optional contracts when adding capabilities such as zoom or video recording.
+
+Compile native plugins from source with the application. For independently
+delivered modules, define a versioned message format and an explicit list of
+host operations. Validate the required contracts before loading a module.
+Include adapters for older contracts only when the app needs them.
+
+The proposed public package catalog will accept permissively licensed packages
+with modifiable source. Start with MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause,
+and ISC. Check transitive licenses and preserve required notices. Report native
+SDK and asset terms separately. Applications and private plugins can remain
+private. Birlinn itself uses the [MIT license](LICENSE).
+
+Support app-owned fixes to abandoned packages. Record the upstream revision,
+local changes, license, and tests. Use a direct path dependency for an isolated
+provider or a [Cargo override](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html)
+when the whole workspace should share the fix. Verify the resolved source and
+make returning to the upstream package straightforward.
+
+## Updates
+
+Keep the updater and WebAssembly interpreter optional. Separate local
+development reload from updates distributed to users.
+
+| Change | Proposed delivery |
+| --- | --- |
+| Copy, theme tokens, layout parameters | Validated data within a schema shipped in the app |
+| Selected Rust behavior | Sandboxed WebAssembly only on distribution channels that permit it |
+| Native providers, permissions, host APIs | A new application build through the relevant distribution channel |
+
+Keep rendering, scrolling, and animations native. Test a small event handler
+before considering larger modules. Limit memory, execution time, and access to
+host services. Sign bundles, verify compatibility, stage activation, and retain
+a known-good offline version. Reject unsigned or incompatible changes and
+test recovery after interrupted updates.
+
+Treat [Google Play policy](https://support.google.com/googleplay/android-developer/answer/16559646)
+and [Apple's review guidelines](https://developer.apple.com/app-store/review/guidelines/)
+as separate release constraints. Disable remote executable updates by default.
+The WebAssembly format alone does not establish store approval.
+
+## Roadmap
+
+Each milestone ends with a demonstration that another developer can reproduce.
+
+| Milestone | Work | Acceptance criteria |
+| --- | --- | --- |
+| 1. Shared journal | Pin Rune, create the Rust workspace, implement one workflow on Windows and Android | Both builds create and reopen entries using shared domain code. Headless tests cover cancellation, failure, and success. |
+| 2. Plugin contracts | Extract the photo source and storage providers. Exercise optional native dependencies. | An external plugin and a private test provider work through the same API. An incompatible provider fails clearly. A camera-free build passes the artifact checks. |
+| 3. Mobile and desktop coverage | Validate iPhone, iPad, macOS, and Linux. Test text input on iOS starting in milestone 1. | Record device results for text editing, accessibility, lifecycle, resizing, packaging, and supported input methods on each target. |
+| 4. Developer tools | Add project creation, target selection, dependency reports, and repeatable UI tests. | A clean checkout can reproduce a scripted workflow, inspect its UI tree, and compare screenshots without interactive setup. |
+| 5. Web and TV | Test the web backend and Android TV first. Evaluate tvOS, Samsung Tizen, and LG webOS separately. | Browser tests pass on documented engines. A remote can reach and leave every TV screen with visible focus. Document unsupported capabilities per target. |
+| 6. Optional updates | Validate remote configuration first. Evaluate sandboxed patches per distribution channel. | Demonstrate a compatible change, rejection of an invalid bundle, offline startup, and rollback. Builds without updates exclude the updater and interpreter. |
+
+## Verification and release decisions
+
+Run domain tests without a UI. Use [Rune's headless tools](https://github.com/jtwebman/rune#use-it-with-your-agent)
+for deterministic input scripts, element trees, and screenshots. Make failure
+reports usable by developers and coding agents. Verify platform behavior on
+real hardware before declaring a target supported.
+
+Track cold startup, input latency, frame times, idle CPU, memory, energy use,
+and package size. Compare release builds on the same hardware and workloads.
+Publish the method and results alongside any performance claim.
+
+Before the first release, decide which targets meet the support criteria,
+which contracts are stable, and how long deprecated interfaces will be
+maintained. Record the answers here and revisit the
+[contribution policy](contributors.md).
