@@ -15,7 +15,7 @@ const browser = await chromium.launch({
 })
 const failures = []
 const requests = []
-const policy = readFileSync('public/_headers', 'utf8').split('Content-Security-Policy: ')[1].trim()
+const policy = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)[1].trim()
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   page.setDefaultTimeout(15000)

@@ -7,7 +7,17 @@ import hljs from 'highlight.js/lib/core'
 import rust from 'highlight.js/lib/languages/rust'
 import bash from 'highlight.js/lib/languages/bash'
 import json from 'highlight.js/lib/languages/json'
-import { readFileSync, writeFileSync, copyFileSync, cpSync, mkdirSync, statSync, existsSync } from 'node:fs'
+import {
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  statSync,
+  existsSync,
+  realpathSync,
+  rmSync,
+} from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, relative, resolve } from 'node:path'
 import { layout, home, examples, docs, repo, escape, icons } from './src/pages.mjs'
@@ -28,6 +38,13 @@ if (!process.argv.includes('--reuse-signal')) {
     { stdio: 'inherit' },
   )
 }
+// rustdoc and wasm-bindgen emit content-addressed files. Rebuild only the site's
+// generated output so obsolete indexes cannot accumulate across deployments.
+const output = resolve(import.meta.dirname, 'dist')
+if (resolve('dist') !== output || (existsSync(output) && realpathSync(output) !== output)) {
+  throw new Error('Expected a local site/dist build directory')
+}
+rmSync(output, { recursive: true, force: true })
 for (const name of [
   'browser.js',
   'browser_bg.wasm',
@@ -194,6 +211,15 @@ for (const [id, title, file] of [
   ['credits', 'Credits and licenses', 'content/credits.md'],
 ])
   guide(file, '/' + id + '/', title)
+// Block analytics injection on HTML responses. Leave binary assets eligible for compression.
+const pages = [...routes.keys(), '/api/birlinn/*', '/api/src/*', '/api/help', '/api/settings', '/404']
+save(
+  '_headers',
+  read('public/_headers') +
+    pages
+      .map((path) => path + '\n  Cache-Control: public, no-transform, max-age=0, must-revalidate\n')
+      .join(''),
+)
 save('search.json', JSON.stringify(search))
 save(
   'sitemap.xml',
