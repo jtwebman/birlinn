@@ -20,6 +20,16 @@ android {
         versionName '0.1.0'
         ndk { abiFilters abi }
     }
+    buildTypes {
+        release {
+            // Opt-in test distribution only. CI generates a fresh debug key on each runner.
+            if (providers.gradleProperty('labAlpha').isPresent()) {
+                applicationIdSuffix '.alpha'
+                versionNameSuffix '-alpha'
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
     sourceSets {
         main {
             manifest.srcFile new File(stage,'AndroidManifest.xml')

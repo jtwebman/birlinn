@@ -8,3 +8,5 @@
 /*.p12
 /android/*.keystore
 /android/*.jks
+
+/__pycache__/

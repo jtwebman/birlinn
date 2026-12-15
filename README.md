@@ -11,11 +11,14 @@ Birlinn is an experimental cross-platform application framework for Rust, built 
 logic across phones, desktops, the web, and TVs while giving each device a UI
 that fits how people use it.
 
-**Status — early prototype.** The Rust crate implements typed services, cursor
+**v0.1 alpha** · [Downloads and release notes](https://github.com/jtwebman/birlinn/releases)
+
+APIs and packaging can change during the alpha. The Rust crate implements typed services, cursor
 pagination, virtual grids, and an optional worker for native applications.
 The [Rune integration](rune/) adds localization, a desktop tray and a browser example.
 The optional [plugin registry](docs/plugins.md) and [Birlinn Lab](lab/) are
-ready to try. The SDK and general packaging tools are still in the [plan](plan.md).
+ready to try. The [CLI](cli/) creates, tests and inspects desktop apps. General
+mobile packaging is still in the [plan](plan.md).
 
 ## Try the core
 
@@ -44,7 +47,8 @@ cargo doc --open --all-features --no-deps
 
 ## Try Birlinn Lab
 
-Run `cargo run --locked --manifest-path lab/Cargo.toml` on a desktop.
+[Download a Lab build](https://github.com/jtwebman/birlinn/releases) or run
+`cargo run --locked --manifest-path lab/Cargo.toml` on a desktop.
 [The Lab](lab/) exercises keyboard navigation, forms, English and Arabic,
 provider selection, the clipboard and virtual scrolling through 10,000 items.
 On Android you can include a camera preview and an approximate location check
@@ -84,7 +88,18 @@ books. The same code works with a local database or a remote catalog.
 
 ## Build your first app
 
-Download the [desktop starter](https://birlinn.dev/first-birlinn.zip), extract
+With stable Rust and your desktop build tools installed, try the [CLI](cli/).
+
+```sh
+cargo install --git https://github.com/jtwebman/birlinn --locked birlinn-cli
+birlinn doctor
+birlinn new harbor
+cd harbor
+birlinn test
+birlinn run
+```
+
+You can also download the [desktop starter](https://birlinn.dev/first-birlinn.zip), extract
 it, and run `cargo test --locked` and `cargo run --locked` in the
 `first-birlinn` folder. The [starter source](site/starter/) includes the
 workspace patches and a provider test. See [site development](site/) to

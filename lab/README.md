@@ -5,6 +5,19 @@ There is no backend, account, product database or device service to set up.
 Use sample data. The only persistent note is the one you explicitly save
 with **Local file**. **Copy** writes the draft to the system clipboard.
 
+## Try the alpha
+
+[Download Birlinn Lab](https://github.com/jtwebman/birlinn/releases) to try the
+app without installing Rust. Extract the archive and open `birlinn-lab.exe`
+on Windows, `birlinn-lab` on Linux or `Birlinn Lab.app` on Apple silicon.
+Windows builds are unsigned. The Mac app is ad hoc signed without notarization.
+
+On an ARM64 Android device running API 32 or later, choose the standard APK
+for no permissions or the `-probes.apk` to test camera and approximate location.
+Both use `dev.birlinn.lab.alpha`, separate from the local debug app.
+The test key changes between releases. Reinstalling can erase the local note.
+See [what to try](#what-to-try) and [report issues](https://github.com/jtwebman/birlinn/issues).
+
 ## Desktop and headless tests
 
 From the repository root, with stable Rust and the native build tools for

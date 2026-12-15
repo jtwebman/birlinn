@@ -5,6 +5,10 @@ with [Rune UI](https://github.com/jtwebman/rune), and call native services
 through typed interfaces. A developer should be able to integrate a new
 platform API without waiting for a Birlinn release.
 
+**v0.1 alpha.** The [desktop CLI](cli/) checks the toolchain, creates an app,
+runs its tests and uses Rune to inspect a view or render a snapshot.
+[Releases](https://github.com/jtwebman/birlinn/releases) are [started manually](releases/README.md).
+
 The core implements typed services, a versioned plugin registry, an optional
 worker, pagination and virtual grids. [Birlinn Lab](lab/) and the
 [starter project](site/starter/) exercise the public API. The roadmap below
