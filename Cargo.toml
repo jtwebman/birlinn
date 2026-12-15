@@ -1,0 +1,12 @@
+[package]
+name = "birlinn"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/jtwebman/birlinn"
+description = "Typed service contracts for cross-platform Rust applications"
+publish = false
+
+[features]
+default = []
+worker = []

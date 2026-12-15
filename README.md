@@ -2,24 +2,40 @@
 
 *One codebase. Every shore.*
 
-Birlinn is a proposed cross-platform application framework for Rust, built on
+Birlinn is an experimental cross-platform application framework for Rust, built on
 [Rune UI](https://github.com/jtwebman/rune). The goal is to share application
 logic across phones, desktops, the web, and TVs while giving each device a UI
 that fits how people use it.
 
-**Status — planning.** This repository contains the [design and implementation
-plan](plan.md). There is no installable SDK or CLI yet.
+**Status — early prototype.** The Rust crate implements typed services, cursor
+pagination, and an optional worker for native applications. The SDK, packaging
+tools, and plugin registry are still in the [plan](plan.md).
+
+## Try the core
+
+With stable Rust installed, run these commands from the checkout.
+
+```sh
+cargo test
+cargo test --all-features
+cargo doc --open --all-features --no-deps
+```
+
+- [Service and Provider](src/lib.rs) let an application choose a concrete
+  implementation of a versioned contract. Both the contract and implementation
+  can live outside Birlinn.
+- [Pager](src/paging.rs) turns visible row ranges into page requests. It ignores
+  stale replies after a new search, suppresses duplicate reads, and provides
+  an explicit retry after failure.
+- [Worker](src/worker.rs) runs a blocking provider on a native thread. Enable the
+  `worker` feature to use it. The default crate has no dependencies.
 
 ## What building an app should feel like
 
-Imagine a photo journal. On a phone, you can take a photo and write a caption.
-On a laptop, you can import a file and edit the caption with the keyboard.
-On a TV, you can browse the journal with a remote. All three share the same
-journal entries, validation rules, and storage contract.
-
-The TV build can leave out the camera plugin, its native bindings, and its
-permission declarations. A phone with a camera can still have permission
-denied. Birlinn will make that distinction explicit.
+A reading app owns the look of each book, the layout of its library, and where
+a tap takes the reader. Rune builds only the rows near the viewport. The view
+passes its visible range to `Pager`, which tells the app when to fetch more
+books. The same code works with a local database or a remote catalog.
 
 ## Design principles
 
@@ -36,10 +52,11 @@ denied. Birlinn will make that distinction explicit.
 
 ## First milestone
 
-Build one journal workflow on Android and Windows. Show that both targets run
-the same business logic, that a camera-free build excludes the camera integration,
-and that an app can replace a provider without changing the framework.
-Investigate iOS text input and accessibility alongside that work.
+Use a reading library to exercise the same Rust workflow on Android and
+Windows. Add a book, record a page, and reopen the library. Verify that a
+large shelf scrolls without building every row, a failed save preserves the
+draft, and swapping storage providers leaves the screens alone. Investigate
+iOS text input and accessibility alongside that work.
 
 See the [roadmap and acceptance criteria](plan.md#roadmap) for the other targets
 and the proposed approach to updates.

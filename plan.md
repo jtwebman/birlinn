@@ -5,7 +5,8 @@ with [Rune UI](https://github.com/jtwebman/rune), and call native services
 through typed interfaces. A developer should be able to integrate a new
 platform API without waiting for a Birlinn release.
 
-This document describes a proposed design. The milestones below are unshipped.
+The crate currently implements typed service contracts, an optional worker,
+and pagination. The broader design below remains a proposal.
 The first release focuses on applications running on existing operating systems.
 A standalone OS is outside the current scope.
 
@@ -29,20 +30,27 @@ interfaces to each use case. Keep platform selection at startup and native
 interop inside the adapter. An app can still opt into a platform-specific
 screen or service when its experience genuinely differs.
 
-### A photo journal as the first test
+### A reading library as the first test
 
-1. The user chooses **Add photo**. The view sends an action.
-2. The application offers the available sources, such as a file picker or camera.
-3. The selected provider requests any necessary permission and returns a photo,
-   cancellation, or a typed error.
-4. The domain validates the entry. The application stores it through a repository
-   interface and publishes the resulting view state.
-5. The phone displays the new entry. The desktop supports keyboard editing.
-   A future TV view can browse entries with a directional remote.
+1. A reader adds a book by hand or chooses a search result.
+2. The application validates the draft and asks a local provider to save it.
+   An unavailable catalog leaves manual entry usable.
+3. The reader opens a book, changes the current page, and saves. A failed
+   write preserves the draft. Reopening restores the last confirmed page.
+4. On a phone, a tap opens the editor. On a wider screen the list and
+   editor can sit side by side. The application owns this navigation.
 
-The same application tests should pass with an in-memory repository and a
-simulated photo source. A denied permission or cancelled picker must preserve
-the user's draft.
+### Virtual lists
+
+Rune owns row layout, recycling, scrolling, and overscan. The application
+chooses stable row IDs and the content of each row. Birlinn's `Pager` accepts
+the range reported by Rune's `on_visible_rows` callback and coordinates the
+next read. Return a cursor with each page until the provider reaches the end.
+
+Only apply a response that the pager accepts. Reset it when the query changes,
+keep loaded rows visible on a failed page request, and retry explicitly. Row
+virtualization bounds the mounted UI. Applications that need to bound retained
+data must also define how to evict and reload older pages.
 
 ## Build selection and runtime capabilities
 
@@ -143,8 +151,8 @@ Each milestone ends with a demonstration that another developer can reproduce.
 
 | Milestone | Work | Acceptance criteria |
 | --- | --- | --- |
-| 1. Shared journal | Pin Rune, create the Rust workspace, implement one workflow on Windows and Android | Both builds create and reopen entries using shared domain code. Headless tests cover cancellation, failure, and success. |
-| 2. Plugin contracts | Extract the photo source and storage providers. Exercise optional native dependencies. | An external plugin and a private test provider work through the same API. An incompatible provider fails clearly. A camera-free build passes the artifact checks. |
+| 1. Reading library | Pin Rune, create the Rust workspace, implement one workflow on Windows and Android | Both builds add a book and reopen its progress using shared domain code. Test pagination across multiple viewports. Headless tests cover cancellation, failure, and success. |
+| 2. Plugin contracts | Exercise storage and optional capture providers. Exercise optional native dependencies. | An external plugin and a private test provider work through the same API. An incompatible provider fails clearly. A camera-free build passes the artifact checks. |
 | 3. Mobile and desktop coverage | Validate iPhone, iPad, macOS, and Linux. Test text input on iOS starting in milestone 1. | Record device results for text editing, accessibility, lifecycle, resizing, packaging, and supported input methods on each target. |
 | 4. Developer tools | Add project creation, target selection, dependency reports, and repeatable UI tests. | A clean checkout can reproduce a scripted workflow, inspect its UI tree, and compare screenshots without interactive setup. |
 | 5. Web and TV | Test the web backend and Android TV first. Evaluate tvOS, Samsung Tizen, and LG webOS separately. | Browser tests pass on documented engines. A remote can reach and leave every TV screen with visible focus. Document unsupported capabilities per target. |
