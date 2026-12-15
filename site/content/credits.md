@@ -1,6 +1,6 @@
 # Credits and licenses
 
-The [Birlinn framework and site](https://github.com/jtwebman/birlinn) are [MIT licensed](/licenses/birlinn.txt). The galley carries a sail in the colors of the MacKay tartan.
+The [Birlinn framework and site](https://github.com/jtwebman/birlinn) are [MIT licensed](/licenses/birlinn.txt). The galley flies a MacKay tartan flag above an ivory sail.
 
 ## Rendering
 

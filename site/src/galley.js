@@ -13,7 +13,7 @@ function mesh(parent, geometry, color) {
     paint.set(
       color,
       new T.MeshStandardMaterial({
-        color,
+        ...(color.isTexture ? { map: color } : { color }),
         roughness: 0.79,
         side: T.DoubleSide,
         metalness: color === gold ? 0.22 : 0,
@@ -51,7 +51,15 @@ function patch(parent, cols, rows, point, color) {
     g.computeVertexNormals()
   }
   update(0)
-  return { object: mesh(parent, g, color), update }
+  const { material } = mesh(parent, g, color)
+  return { material, update }
+}
+
+function fabric(canvas) {
+  const texture = new T.CanvasTexture(canvas)
+  texture.colorSpace = T.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
 }
 
 function tartan() {
@@ -78,28 +86,39 @@ function tartan() {
     ctx.translate(1024, 0)
     ctx.rotate(PI / 2)
   }
+  // Show one full horizontal band, even on a small pennant.
+  const texture = fabric(c)
+  texture.repeat.set(0.86, 0.27)
+  texture.offset.set(0.07, 0.22)
+  return texture
+}
+
+function sailcloth() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 1024
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#f3eee0'
+  ctx.fillRect(0, 0, 1024, 1024)
   // Reinforced linen seams, with a narrow warm selvage on the four edges.
   for (let x = 0; x < 1024; x += 128) {
     const grad = ctx.createLinearGradient(x, 0, x + 128, 0)
-    grad.addColorStop(0, '#fffbd92a')
+    grad.addColorStop(0, '#fffcf46a')
     grad.addColorStop(0.6, '#ffefb000')
-    grad.addColorStop(1, '#02122d35')
+    grad.addColorStop(1, '#5e443423')
     ctx.fillStyle = grad
     ctx.fillRect(x, 0, 128, 1024)
-    ctx.fillStyle = '#eeedb450'
+    ctx.fillStyle = '#926f543d'
     ctx.fillRect(x, 0, 2, 1024)
   }
-  ctx.strokeStyle = '#e9b260'
+  ctx.strokeStyle = '#b78e5d'
   ctx.lineWidth = 8
   ctx.strokeRect(3, 3, 1018, 1018)
-  ctx.strokeStyle = '#ffe7ac'
+  ctx.strokeStyle = '#bc9b78'
   ctx.lineWidth = 1.8
   ctx.strokeRect(13, 13, 998, 998)
-  const texture = new T.CanvasTexture(c)
-  texture.colorSpace = T.SRGBColorSpace
-  texture.anisotropy = 4
-  return texture
+  return fabric(c)
 }
+
 function shell(u, h, side) {
   const tip = pow(abs(u), 5)
   const beam = 1.24 * (1 - pow(abs(u), 2.45)) * (0.5 + 0.5 * sin(h * 1.75))
@@ -189,20 +208,20 @@ function hull(boat) {
 export function galley() {
   const ship = new T.Group()
   hull(ship)
-  spar(ship, v(0, 0.6, 0), v(0, 9.1, 0), 0.111, 0x6d4126, 0.061)
+  spar(ship, v(0, 0.6, 0), v(0, 9.3, 0), 0.111, 0x6d4126, 0.061)
   const flag = patch(
     ship,
     24,
     5,
     (u, f, t) =>
       v(
-        -u * 1.95,
-        9.02 - f * (0.53 - 0.3 * u) + 0.12 * u * sin(u * 7 - 2.6 * t),
+        -u * 2.55,
+        9.22 - f * (0.85 - 0.24 * u) + 0.12 * u * sin(u * 7 - 2.6 * t),
         0.19 * u * sin(u * 9 - 3 * t),
       ),
-    0xdc622a,
+    tartan(),
   )
-  mesh(ship, new T.SphereGeometry(0.092, 12, 8), gold).position.y = 9.14
+  mesh(ship, new T.SphereGeometry(0.092, 12, 8), gold).position.y = 9.34
   for (const side of [-1, 1]) {
     line(ship, [v(0, 8.63, -0.1), v(side * 2.13, 5.16, -0.36), shell(side * 0.938, 1, -1)], 0.018, rope)
     line(
@@ -211,7 +230,7 @@ export function galley() {
       0.018,
       rope,
     )
-    line(ship, [v(0, 5.6, 0), v(1.45 * side, 3.12, 0.55), shell(side * 0.59, 1, 1)], 0.015, rope)
+    line(ship, [v(0, 5.6, 0), v(1.45 * side, 2.6, -0.36), shell(side * 0.59, 1, 1)], 0.015, rope)
   }
   const yard = (x) => v(x, 7.9 + 0.11 * x, 0.18)
   spar(ship, yard(-3.94), yard(3.94), 0.085, 0x744027)
@@ -227,8 +246,11 @@ export function galley() {
       0.23 + depth + pleat,
     )
   }
-  const sail = patch(ship, 80, 22, sailPoint, 0xffffff)
-  sail.object.material.map = tartan()
+  const sail = patch(ship, 80, 22, sailPoint, sailcloth())
+  // Diffuse skylight passes through the linen even on the shaded side of a fold.
+  sail.material.color.setHex(0xccccd0)
+  sail.material.emissive.setHex(0xfff6e5)
+  sail.material.emissiveIntensity = 0.36
   for (const side of [-1, 1]) {
     const u = side > 0 ? 1 : 0
     const clew = sailPoint(u, 1, 0)

@@ -61,7 +61,7 @@ ${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:image" content="https://birlinn.dev/birlinn-card.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:alt" content="Birlinn, a Scottish galley with a tartan sail on a Highland loch">
+<meta property="og:image:alt" content="Birlinn, a Scottish galley with an ivory sail and a tartan flag on a Highland loch">
 <link rel="icon" type="image/png" href="/assets/birlinn.png">
 <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
@@ -140,7 +140,7 @@ assert_eq!(grid.row(1), 4..8);`,
   ]
   return `<main id="content">
 <section class="hero">
-<div class="art" role="img" aria-label="A Scottish galley with a MacKay tartan sail crosses a loch at sunrise."><canvas id="sea" aria-hidden="true"></canvas></div>
+<div class="art" role="img" aria-label="A Scottish galley with an ivory sail and a MacKay tartan flag crosses a loch at sunrise."><canvas id="sea" aria-hidden="true"></canvas></div>
 <div class="wrap lead">
 <div class="intro">
 <div class="eyebrow">${brand(faRust)} Rust application framework</div>
