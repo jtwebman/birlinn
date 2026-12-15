@@ -6,6 +6,17 @@ Birlinn is in **v0.1 alpha**. [Download Lab and the CLI](/downloads/). The [rele
 
 The [CLI on main](/docs/cli/) can build a shared project for the six targets below. The [native provider guide](/docs/native/) lists the feature flags, permission requirements and limitations per platform. The published v0.1 CLI generates a desktop starter.
 
+| Generated app | Checks completed on December 15, 2026 |
+| --- | --- |
+| [Windows](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979586159) | Build, tests and UI tree on the runner. Live window and automatic restart on a local Windows machine. |
+| [Linux](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979585843) | Build, tests and UI tree on Ubuntu. Window launch under WSL with X11 and Xvfb. |
+| [macOS](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979586271) | Build, tests and UI tree on Apple silicon. |
+| [iOS](https://github.com/jtwebman/birlinn/actions/runs/49668707983/job/152986731095) | Build, simulator installation, launch, running process and screenshot on a Mac runner. |
+| Android | Installed on an API 36 x86_64 emulator. A tap incremented the counter. The CLI captured the screen and read the live UI tree. |
+| Browser | Chrome ran the WebAssembly app, updated its counter and refreshed after a label edit. |
+
+These checks cover the generated app. They do not establish device or provider parity for every target.
+
 ## Windows
 
 The Windows x64 alpha ZIP opened a Lab window. The packaged CLI passed its linker check. Headless tests exercise keyboard focus, provider selection, translation and scrolling. Install the Rust MSVC toolchain with the C++ build tools and a Windows SDK. Run the [starter](/docs/) or [Lab](/docs/lab/).
@@ -26,7 +37,7 @@ Both ARM64 alpha APKs opened on an API 36 emulator with ARM translation and pass
 
 ## iOS
 
-The first reading app has run on an iPhone and in the simulator. Lab uses the [shared simulator commands](/docs/lab/#apple-targets) for a Mac with Xcode. Lab still needs iOS verification. Its camera and location probes are Android-only.
+The first reading app has run on an iPhone and in the simulator. The generated starter still needs a signed physical iPhone test. Lab uses the [shared simulator commands](/docs/lab/#apple-targets) for a Mac with Xcode. Lab still needs iOS verification. Its camera and location probes are Android-only.
 
 ## Web
 
