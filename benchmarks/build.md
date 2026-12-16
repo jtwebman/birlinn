@@ -107,6 +107,36 @@ cargo tree --locked --features sample-library --target x86_64-pc-windows-msvc -e
 cargo tree --locked --features sample-library --target aarch64-linux-android -e features -i wgpu --depth 1
 ```
 
+## Compare compiler settings
+
+To measure search independently of startup or rendering, run `python -B benchmarks/compiler.py` from the repository root. It uses the installed `rustc` and Python’s standard library. The [search benchmark](search.rs) imports the reading-list domain directly and checks every result count. Each process warms up once, then runs 400 searches across 10,000 books. The [runner](compiler.py) rotates six configurations forward and backward. It records the mean nanoseconds per search for each of 12 processes per configuration in `target/compiler/search.json`. The host-specific binary uses instructions supported by the build machine. Keep it local.
+
+To reduce variation on a machine with different kinds of CPU cores, install `psutil==7.2.2` and run `python -B benchmarks/compiler.py --cpu 2` on Windows or Linux. Choose an available logical CPU. The runner pins itself after compilation, and the timed processes inherit that setting. The output for this example is `target/compiler/search-cpu2.json`.
+
+For full Windows app measurements, build the [release and compact fixtures](#compare-release-size) and the [Win32 fixture](#win32-c) first. Use the same generated reading-list project for this additional profile. In its directory, add the following to a local `speed-trials.toml` file.
+
+```toml
+[profile.speed-trial]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+```
+
+Run the build in that directory. The executable goes under `target/speed-trial`.
+
+```sh
+cargo build --config speed-trials.toml --locked --profile speed-trial --bin benchbooks --features sample-library
+```
+
+From the repository root, use the same Python environment and display settings as the [Windows comparison](README.md#repeat-the-experiment). Substitute each executable path and leave `RUNE_CPU_FIRST` unset.
+
+```sh
+python -B benchmarks/windows.py --birlinn RELEASE_EXE --compact COMPACT_EXE --full-lto SPEED_EXE --win32 WIN32_EXE
+```
+
+This compares the ordinary release with two settings changed together, full link-time optimization and one code generation unit per crate. The Windows compact build keeps those settings and changes `opt-level` to `"s"`. The output is `target/comparison-windows.json`.
+
 ## Profile Windows startup
 
 The published cross-framework run used automatic handoff. To reproduce it, remove the desktop-only `let app = app.cpu_first(...)` line and its `#[cfg(...)]` attribute from the disposable project’s `src/lib.rs`. For the original GPU-first baseline, build a second copy that also omits the desktop `rune` dependency containing `cpu-boot`. Keep the shared dependency and lockfile unchanged. Copy that baseline executable to its own folder for `--birlinn-before`. Leave `RUNE_CPU_FIRST` unset. New projects default to CPU painting.

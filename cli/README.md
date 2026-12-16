@@ -162,6 +162,14 @@ birlinn check android --abi arm64-v8a
 
 These checks load `birlinn.toml` and use the same environment, feature lists, Cargo lock and Rust targets as the corresponding builds. Mobile and browser checks compile the Rust library. Android needs its SDK and NDK. The check skips device selection, packaging, installation and signing. A later build can still detect linker or host errors.
 
+## Optimize for speed
+
+Use `birlinn build desktop --release` or `birlinn build android --release` when measuring performance. The generated project uses [Cargo’s release defaults](https://doc.rust-lang.org/cargo/reference/profiles.html#release) with `opt-level = 3`, debug assertions off and ordinary integer overflow checks off. The app manifest strips debug information. `--production` controls the app environment separately.
+
+Keep validation of external data and explicit checked arithmetic where correctness depends on them. Use `debug_assert!` for internal consistency checks that are only needed during development. If profiling identifies a hot loop, try iterating over slices so the compiler can prove accesses are in bounds. [Compare compiler settings](../benchmarks/build.md#compare-compiler-settings) on your actual workload before changing a release profile.
+
+The [worker adapter](../src/worker.rs) uses panic unwinding to turn a provider panic into `WorkerError::Stopped`. On targets that support unwinding, keep it if you rely on that behavior. Selecting [`panic = "abort"`](https://doc.rust-lang.org/cargo/reference/profiles.html#panic) terminates the process on panic.
+
 ## Build a smaller app
 
 ```sh

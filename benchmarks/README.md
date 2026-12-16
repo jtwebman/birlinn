@@ -109,6 +109,23 @@ Each number is the median of four five-second samples. CPU time sums user and ke
 - **Power.** The selected RTX 3060 averaged 10.26–10.36 W across the sample windows. CPU package power at idle varied from 69.52 to 79.89 W. The changes between idle and motion varied more than the differences between renderers. These component readings include other processes and don’t establish a power advantage for either mode.
 - **Scope.** The list uses programmed offsets. The indicator is a small element. Test large windows, high refresh rates, images and complex effects before choosing a renderer for a whole app. [Repeat the motion test](build.md#profile-windows-motion).
 
+### Compiler settings on Windows
+
+The generated app already uses [Cargo’s release defaults](https://doc.rust-lang.org/cargo/reference/profiles.html#release) for speed. We tested a second speed build with full link-time optimization (LTO) and one code generation unit per crate. **The executable shrank by 12.9%. We saw no clear improvement in launch time or memory.** A fresh build of that profile took 11 minutes 21 seconds on this PC.
+
+| 10,000-book app | Executable | Median time to list | Observed range | Median private memory at 3 s |
+| --- | ---: | ---: | ---: | ---: |
+| Birlinn release, level 3 | 39.42 MiB | 82.7 ms | 80.2–100.6 ms | 17.9 MiB |
+| Birlinn full LTO, level 3 | 34.33 MiB | 82.0 ms | 77.5–97.5 ms | 17.9 MiB |
+| Birlinn compact, full LTO, level s | 27.61 MiB | 83.9 ms | 73.4–99.6 ms | 17.8 MiB |
+| C++ Win32 reference | 0.13 MiB | 71.6 ms | 62.0–80.7 ms | 2.1 MiB |
+
+This separate run used the current CPU rendering policy on Windows x64. We primed each app once and rotated the order for [eight launches per build](results/windows-compiler.json). Keep comparisons within a run. The Win32 reference uses Windows controls and has different rendering and accessibility implementations.
+
+We also isolated the [Rust search loop](search.rs) from the UI. Across 12 timed processes per configuration on [one logical CPU](results/windows-search-cpu2.json), the median cost per search was **103.5 µs** with `-O` and **106.2 µs** with `-O -C overflow-checks=yes`. Level 2 took 110.4 µs, host-specific code 101.2 µs, full LTO at level 3 took 103.7 µs and full LTO at level s took 115.4 µs. The [unrestricted run](results/windows-search.json) varied considerably, and the ranges still overlap on one CPU. Differences of a few microseconds are small relative to the variation we saw. These measurements exclude input handling, layout and drawing.
+
+Ordinary integer overflow checks and debug assertions are already disabled in both release and compact builds. Explicit operations such as `checked_add` still report overflow. Compiling the domain module alone with `rustc -O` on this machine showed no overflow panic path in `Library::search`. The index in `Library::toggle` still had a bounds check. [Repeat both comparisons](build.md#compare-compiler-settings).
+
 ## Build size
 
 The original `--compact` comparison used Rust size optimization, thin link-time optimization and one code generation unit per crate. Both builds have the same features, assets, 10,000 entries and development configuration. The [desktop follow-up](#desktop-compact-builds) below covers the current CLI. The [build instructions](build.md#compare-release-size) and [section sizes](results/sizes.json) let you repeat the comparison.
