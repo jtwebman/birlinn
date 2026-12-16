@@ -222,6 +222,7 @@ extern "system" fn Java_dev_birlinn_host_Probe_publish(
         2 => Availability::PermissionDenied,
         3 => Availability::MissingHardware,
         4 => Availability::Starting,
+        7 => Availability::SetupRequired,
         _ => Availability::TemporarilyUnavailable,
     };
     let Ok(mut binding) = slot.lock() else {

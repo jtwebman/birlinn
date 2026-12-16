@@ -9,8 +9,15 @@ class BiometricsProbe(host: BirlinnActivity) : Probe(host, 3, Manifest.permissio
     private val types = BiometricManager.Authenticators.BIOMETRIC_STRONG
     private var current: CancellationSignal? = null
 
-    override fun supported() = host.getSystemService(BiometricManager::class.java)
-        ?.canAuthenticate(types) == BiometricManager.BIOMETRIC_SUCCESS
+    override fun availability(): Int {
+        val manager = host.getSystemService(BiometricManager::class.java) ?: return UNAVAILABLE
+        return when (manager.canAuthenticate(types)) {
+            BiometricManager.BIOMETRIC_SUCCESS -> READY
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> SETUP_REQUIRED
+            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> ABSENT
+            else -> UNAVAILABLE
+        }
+    }
 
     override fun open() {
         val signal = CancellationSignal()

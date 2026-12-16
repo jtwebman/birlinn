@@ -50,6 +50,7 @@
   "permission": "Permission needed",
   "denied": "Permission denied",
   "unsupported": "Unsupported",
+  "setup_required": "Set up in Settings",
   "hardware": "No hardware",
   "unavailable": "Unavailable",
   "err": "Request failed. Try again.",

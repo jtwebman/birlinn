@@ -252,6 +252,7 @@ fn availability_changes_cross_threads_and_stop_with_the_scope() {
     assert_eq!(running.availability::<Capture>(), Some(Availability::Ready));
     for state in [
         Availability::MissingHardware,
+        Availability::SetupRequired,
         Availability::PermissionRequired,
         Availability::PermissionDenied,
         Availability::TemporarilyUnavailable,

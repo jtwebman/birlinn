@@ -177,3 +177,45 @@ fn biometric_cancellation_cannot_confirm_identity() {
     assert_eq!(state.requests.result, Some("matched"));
     assert!(state.requests.auth.is_none());
 }
+
+#[cfg(feature = "biometrics")]
+#[test]
+fn biometric_prompt_waits_for_setup_and_tracks_status_changes() {
+    use birlinn::{
+        Provider,
+        plugins::{Availability, Plugin},
+    };
+    use birlinn_native::BiometricsV1;
+
+    struct Biometric;
+    impl Provider<BiometricsV1> for Biometric {
+        fn handle(&mut self, _: ()) -> Result<std::sync::mpsc::Receiver<()>, &'static str> {
+            panic!("rendering must not start an authentication request")
+        }
+    }
+    let (send, recv) = std::sync::mpsc::channel();
+    let mut registry = Registry::new();
+    registry.register(Plugin::new::<BiometricsV1, _>("fake", move |ctx| {
+        ctx.status().set(Availability::SetupRequired);
+        send.send(ctx.status()).unwrap();
+        Ok(Biometric)
+    }));
+    let mut state = State {
+        page: Page::Device,
+        devices: registry.start().unwrap(),
+        ..Default::default()
+    };
+    state.lang.select("en");
+    let status = recv.recv().unwrap();
+    let mut app = Runtime::new(state, ui::root, (1160., 1440.), Env::new(false, 1.));
+    app.frame(0.);
+    assert!(app.find("authenticate").is_none());
+    status.set(Availability::Ready);
+    app.invalidate();
+    app.frame(1. / 60.);
+    assert!(app.find("authenticate").is_some());
+    status.set(Availability::MissingHardware);
+    app.invalidate();
+    app.frame(1. / 60.);
+    assert!(app.find("authenticate").is_none());
+}

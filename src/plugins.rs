@@ -92,6 +92,8 @@ pub enum Availability {
     Starting,
     Unsupported,
     MissingHardware,
+    /// The user must configure the service in system settings before it can run.
+    SetupRequired,
     PermissionRequired,
     PermissionDenied,
     TemporarilyUnavailable,

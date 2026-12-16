@@ -11,7 +11,8 @@ class LocationProbe(host: BirlinnActivity) : Probe(host, 2, Manifest.permission.
     private val manager = host.getSystemService(LocationManager::class.java)
     private var current: CancellationSignal? = null
 
-    override fun supported() = manager?.hasProvider(LocationManager.NETWORK_PROVIDER) == true
+    override fun availability() =
+        if (manager?.hasProvider(LocationManager.NETWORK_PROVIDER) == true) READY else ABSENT
 
     @SuppressLint("MissingPermission")
     override fun open() {

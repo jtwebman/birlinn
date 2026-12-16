@@ -18,7 +18,8 @@ class CameraProbe(host: BirlinnActivity) : Probe(host, 1, Manifest.permission.CA
     private var session: CameraCaptureSession? = null
     private var surface: Surface? = null
 
-    override fun supported() = runCatching { manager?.cameraIdList?.isNotEmpty() == true }.getOrDefault(false)
+    override fun availability() =
+        if (manager?.cameraIdList?.isNotEmpty() == true) READY else ABSENT
 
     override fun open() {
         val preview = TextureView(host)

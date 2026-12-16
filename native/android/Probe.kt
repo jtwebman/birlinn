@@ -13,6 +13,7 @@ abstract class Probe(protected val host: BirlinnActivity, private val id: Int, p
         const val STARTING = 4
         const val UNAVAILABLE = 5
         const val COMPLETED = 6
+        const val SETUP_REQUIRED = 7
     }
 
     val requestCode = 4200 + id
@@ -23,7 +24,8 @@ abstract class Probe(protected val host: BirlinnActivity, private val id: Int, p
     private external fun publish(id: Int, status: Int)
     private fun allowed() = host.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-    protected abstract fun supported(): Boolean
+    protected abstract fun availability(): Int
+    private fun checkAvailability(): Int = runCatching { availability() }.getOrDefault(UNAVAILABLE)
     protected abstract fun open()
     protected abstract fun close()
 
@@ -33,10 +35,14 @@ abstract class Probe(protected val host: BirlinnActivity, private val id: Int, p
 
     fun resume() {
         foreground = true
+        if (asking) return report(STARTING)
+        val state = checkAvailability()
+        if (state != READY) {
+            pending = false
+            return report(state)
+        }
         when {
-            asking -> report(STARTING)
             pending -> access()
-            !supported() -> report(ABSENT)
             allowed() -> report(READY)
             else -> report(if (denied) DENIED else ASK)
         }
@@ -50,9 +56,11 @@ abstract class Probe(protected val host: BirlinnActivity, private val id: Int, p
 
     fun begin() {
         host.runOnUiThread {
-            if (!foreground || asking) return@runOnUiThread
+            if (!foreground) return@runOnUiThread publish(id, UNAVAILABLE)
+            if (asking) return@runOnUiThread
+            val state = checkAvailability()
             when {
-                !supported() -> report(ABSENT)
+                state != READY -> report(state)
                 allowed() -> access()
                 else -> {
                     asking = true

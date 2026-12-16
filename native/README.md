@@ -12,7 +12,7 @@ birlinn run android --features photos,location
 | --- | --- | --- |
 | `camera` | `CameraV1` | Android Camera2 live preview. No file is captured. Requires `CAMERA`. |
 | `location` | `LocationV1` | Android foreground network fix, up to 15 seconds. Requires `ACCESS_COARSE_LOCATION`. Choose `Location::Check` for a signal or `Location::Approximate` for coordinates. |
-| `biometrics` | `BiometricsV1` | Android system prompt for a strong biometric. Requires `USE_BIOMETRIC`. Only a successful match sends a value. |
+| `biometrics` | `BiometricsV1` | Android system prompt for a strong biometric. Requires `USE_BIOMETRIC`. `SetupRequired` means no qualifying biometric is enrolled. Only a successful match sends a value. |
 | `photos` | `PhotosV1` | Native photo picker on iOS and an image-filtered file picker elsewhere. No blanket Android media permission. |
 | `files` | `FilesV1` | Open and save sheets for user-selected file handles. Desktop builds enable Rune dialogs. |
 | `sharing` | `SharingV1` | Text chooser on Android, Rune sharing on iOS, macOS and capable browsers. Unsupported on Windows and Linux. |

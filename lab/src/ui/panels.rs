@@ -156,6 +156,7 @@ fn probe<C: Contract<Request: Default>>(
         Some(PermissionDenied) => "denied",
         Some(Unsupported) => "unsupported",
         Some(MissingHardware) => "hardware",
+        Some(SetupRequired) => "setup_required",
         _ => "unavailable",
     };
     let mut panel = card()
@@ -170,7 +171,7 @@ fn probe<C: Contract<Request: Default>>(
         );
     if !matches!(
         status,
-        None | Some(Unsupported | Starting | MissingHardware)
+        None | Some(Unsupported | Starting | MissingHardware | SetupRequired)
     ) {
         panel = panel.child(
             action(button, s.label(button), true, move |s, tx| {

@@ -1,4 +1,4 @@
-//! A consumer of the same public Birlinn APIs available to any app.
+// A consumer of the same public Birlinn APIs available to any app.
 mod app;
 mod checks;
 mod domain;
