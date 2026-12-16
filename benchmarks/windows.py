@@ -12,6 +12,9 @@ import psutil
 
 user = c.WinDLL("user32")
 gdi = c.WinDLL("gdi32")
+dwm = c.WinDLL("dwmapi")
+dwm.DwmGetWindowAttribute.argtypes = [w.HWND, w.DWORD, c.c_void_p, w.DWORD]
+dwm.DwmGetWindowAttribute.restype = c.HRESULT
 user.SetProcessDPIAware()
 user.GetDC.restype = w.HDC
 gdi.CreateCompatibleDC.restype = w.HDC
@@ -42,6 +45,12 @@ def find_window(pid):
 
 
 def displayed(hwnd):
+    # PrintWindow sends work to the app. Polling a cloaked window can delay its
+    # first frame, and its pixels cannot be on screen yet. DWMWA_CLOAKED = 14.
+    cloaked = w.DWORD()
+    dwm.DwmGetWindowAttribute(hwnd, 14, c.byref(cloaked), c.sizeof(cloaked))
+    if cloaked.value:
+        return False
     # PW_CLIENTONLY | PW_RENDERFULLCONTENT. Sample only the app, even when occluded.
     scale = user.GetDpiForWindow(hwnd) / 96
     rect = w.RECT()
@@ -76,7 +85,10 @@ def launch(exe):
         while time.perf_counter() - start < 15:
             if child.poll() is not None:
                 raise RuntimeError(f"{exe.name} exited before displaying the list")
-            hwnd = hwnd or find_window(child.pid)
+            if not hwnd:
+                hwnd = find_window(child.pid)
+                if hwnd:
+                    window_ms = round((time.perf_counter() - start) * 1000, 2)
             if hwnd and displayed(hwnd):
                 break
             time.sleep(0.005)
@@ -87,7 +99,7 @@ def launch(exe):
         parent = psutil.Process(child.pid)
         processes = [parent, *parent.children(recursive=True)]
         private = sum(p.memory_info().private for p in processes)
-        return dict(visible_ms=elapsed, private_bytes=private, processes=len(processes))
+        return dict(window_ms=window_ms, visible_ms=elapsed, private_bytes=private, processes=len(processes))
     finally:
         if child.poll() is None:
             if hwnd:
@@ -103,22 +115,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("birlinn", "electron", "flutter"):
         parser.add_argument("--" + name, required=True, type=Path)
+    for name in ("win32", "wpf", "birlinn-before"):
+        parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
-    apps = {k: v.resolve(strict=True) for k, v in vars(args).items()}
+    apps = {k: v.resolve(strict=True) for k, v in vars(args).items() if v}
     results = {}
     for name, exe in apps.items():
-        files = [exe] if name == "birlinn" else exe.parent.rglob("*")
+        files = [exe] if name in ("birlinn", "birlinn_before", "win32") else exe.parent.rglob("*")
         results[name] = dict(bytes=sum(p.stat().st_size for p in files if p.is_file()), launches=[])
         print("Priming", name, launch(exe), flush=True)
     order = list(apps)
-    for i in range(6):
-        sequence = order if i < 3 else order[::-1]
-        for name in sequence[i % 3:] + sequence[:i % 3]:
+    for i in range(2 * len(order)):
+        sequence = order if i < len(order) else order[::-1]
+        offset = i % len(order)
+        for name in sequence[offset:] + sequence[:offset]:
             sample = launch(apps[name])
             print(name, sample, flush=True)
             results[name]["launches"].append(sample)
     for result in results.values():
-        for metric in ["visible_ms", "private_bytes"]:
+        for metric in ["window_ms", "visible_ms", "private_bytes"]:
             result["median_" + metric] = statistics.median(r[metric] for r in result["launches"])
     out = Path(__file__).resolve().parents[1] / "target/comparison-windows.json"
     out.parent.mkdir(exist_ok=True)

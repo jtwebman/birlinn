@@ -1,0 +1,91 @@
+<Window x:Class="ReadingList" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Reading list" Background="#F8FAF9" Foreground="#112F39"
+        SizeToContent="WidthAndHeight" MinWidth="420" MinHeight="420">
+    <Grid x:Name="Page" Width="680" Height="760">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="68"/>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="72"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <TextBlock Margin="20,0" VerticalAlignment="Center" FontSize="28" FontWeight="Bold">Reading list</TextBlock>
+        <TextBlock x:Name="Count" Margin="20,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Foreground="#07594F" FontSize="16" FontWeight="SemiBold"/>
+        <TextBox Grid.Row="1" x:Name="Search" Margin="20,0" Padding="12,0" FontSize="16"
+                 VerticalContentAlignment="Center" AutomationProperties.Name="Search books"/>
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Margin="34,0" FontSize="16"
+                   IsHitTestVisible="False" Foreground="#536872" Text="Search books">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <UniformGrid x:Name="Tabs" Grid.Row="2" Rows="1" Margin="16,12">
+            <UniformGrid.Resources>
+                <Style TargetType="RadioButton">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="RadioButton">
+                                <Border x:Name="Tab" Margin="4,0" CornerRadius="8" Background="#E2EEE9">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Tab" Property="Background" Value="#07594F"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="FontSize" Value="15"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Style>
+            </UniformGrid.Resources>
+            <RadioButton IsChecked="True">All</RadioButton>
+            <RadioButton x:Name="Pending">To read</RadioButton>
+            <RadioButton x:Name="Finished">Finished</RadioButton>
+        </UniformGrid>
+        <ListBox x:Name="Books" Grid.Row="3" Margin="20,0" BorderThickness="0" Padding="0"
+                 HorizontalContentAlignment="Stretch" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Button Height="80" Background="Transparent" BorderThickness="0" Padding="0"
+                            HorizontalContentAlignment="Stretch" Click="Toggle" AutomationProperties.Name="{Binding Title}">
+                        <Grid Margin="4,0">
+                            <Border Width="46" Height="58" Background="{Binding Color}" HorizontalAlignment="Left"
+                                    CornerRadius="4" BorderThickness="5,0,0,0" BorderBrush="#40000000">
+                                <TextBlock Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Text="{Binding Number}"/>
+                            </Border>
+                            <StackPanel Margin="60,0,92,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="17"/>
+                                <TextBlock Text="{Binding Author}" Foreground="#536872" FontSize="14"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                       Foreground="#07594F" FontWeight="SemiBold" FontSize="15"/>
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="3" x:Name="Empty" Margin="20" FontSize="16">No matching books</TextBlock>
+    </Grid>
+</Window>

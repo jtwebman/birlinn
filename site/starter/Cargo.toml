@@ -15,6 +15,10 @@ tooling = ["rune/tooling", "rune/png"]
 birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "1dde7bde773f523f2f5afd5b940186c7df0399ef" }
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts"] }
 
+# Let Rune paint interactive windows while the GPU starts in the background.
+[target.'cfg(target_os = "windows")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["cpu-boot"] }
+
 [target.'cfg(target_vendor = "apple")'.dependencies]
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["wgpu-metal-fallback"] }
 

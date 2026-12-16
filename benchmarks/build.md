@@ -62,6 +62,46 @@ Copy-Item -LiteralPath benchmarks/electron -Destination target/bench-electron/no
 
 Run the packaged `dist/electron.exe` directly. Its [resources/app directory](https://www.electronjs.org/docs/latest/tutorial/application-distribution) supplies the app. Use a fresh distribution so a previous app or archive cannot override it.
 
+## Win32 C++
+
+Use an x64 MSVC developer shell with the Windows SDK. The [Win32 app](win32/main.cpp) uses a native search box and buttons with an owner-drawn, [virtual list box](https://learn.microsoft.com/en-us/windows/win32/controls/lb-setcount). The release build statically links the C runtime. From the repository root with `target` present, run
+
+```bat
+cl.exe /nologo /O2 /MT /EHsc /std:c++17 /W4 benchmarks\win32\main.cpp /Fe:target\win32list.exe /Fo:target\win32list.obj /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib
+```
+
+## WPF C#
+
+Use the .NET 10 SDK and the x64 Windows Desktop Runtime. The [WPF app](wpf/) uses a [recycling ListBox](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-controls). Publish a framework-dependent build to a clean directory.
+
+```powershell
+dotnet publish benchmarks/wpf/ReadingList.csproj -c Release -r win-x64 --self-contained false --artifacts-path target/wpf-artifacts -p:DebugType=None -o target/wpf
+```
+
+Use `target/wpf/ReadingList.exe` with the other files in that folder.
+
+## Profile Windows startup
+
+Keep the normal reading-list build for the cross-framework run. To compare against the previous template, build a second copy with just the Windows `rune` dependency containing `cpu-boot` removed. Keep the shared dependency and lockfile unchanged. Copy that release executable to its own folder for `--birlinn-before`.
+
+For an independent check of the two rendering paths, generate a separate project with the current CLI. Replace only the desktop entry point in this disposable project with [profile.rs](profile.rs).
+
+```powershell
+birlinn new target/tracebooks --template reading-list
+Copy-Item benchmarks/profile.rs target/tracebooks/src/main.rs
+Push-Location target/tracebooks
+birlinn build desktop --release --features sample-library
+Pop-Location
+python -B benchmarks/profile_windows.py target/tracebooks/target/release/tracebooks.exe
+python -B benchmarks/profile_windows.py target/tracebooks/target/release/tracebooks.exe --memory
+```
+
+Use the printed executable path if you set `CARGO_TARGET_DIR`. The [profiler](profile_windows.py) sets `RUNE_CPU_FIRST` only on its child processes. It primes both modes and alternates launch order across six pairs. The same binary runs with `off` for the direct GPU path and `auto` for Rune’s automatic selection. The script expects a Windows desktop with a hardware GPU and a CPU-renderable first frame.
+
+The entry point wraps the template’s real state and view functions with Rune’s public launch marks. It uses orderly exit so it can write the marks after closing. The profiler waits three seconds before capturing the window once to verify the list. It writes millisecond timestamps relative to process creation in `target/comparison-profile.json`. For durations, subtract the corresponding marks within each launch before taking the median. A renderer presentation or an input-ready mark does not measure physical display or end-to-end input latency.
+
+The separate `--memory` run compares `only` and `auto` with the same priming and rotation. It samples the single process’s private committed bytes three seconds after the launch call returns, before capturing the list, and saves `target/comparison-memory.json`. It checks that only the automatic runs handed off to the GPU. The cross-framework runner uses a different sampling point, three seconds after list detection.
+
 ## Verify the workload
 
 On each fresh launch confirm the heading reads **Reading list** and the count is **2500 read**. The first row should be **Salt and Stars**. Select it, verify **2499 read**, then choose **Finished** and check that **North of June** comes first. Search **June** to verify filtering. Restart the app to reset it before [measuring](README.md).

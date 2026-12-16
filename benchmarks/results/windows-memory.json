@@ -1,0 +1,42 @@
+{
+  "only": [
+    {
+      "private_bytes": 18595840
+    },
+    {
+      "private_bytes": 18890752
+    },
+    {
+      "private_bytes": 18825216
+    },
+    {
+      "private_bytes": 18939904
+    },
+    {
+      "private_bytes": 18726912
+    },
+    {
+      "private_bytes": 18694144
+    }
+  ],
+  "auto": [
+    {
+      "private_bytes": 145457152
+    },
+    {
+      "private_bytes": 147906560
+    },
+    {
+      "private_bytes": 148459520
+    },
+    {
+      "private_bytes": 151547904
+    },
+    {
+      "private_bytes": 152154112
+    },
+    {
+      "private_bytes": 145420288
+    }
+  ]
+}

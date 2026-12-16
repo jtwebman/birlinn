@@ -43,6 +43,10 @@ birlinn-native = { path = "../native" }
 png = "0.18"
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts", "png"] }
 
+# Let Rune paint interactive windows while the GPU starts in the background.
+[target.'cfg(target_os = "windows")'.dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["cpu-boot"] }
+
 [build-dependencies]
 rune-i18n = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["codegen"] }
 

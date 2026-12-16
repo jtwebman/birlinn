@@ -194,10 +194,16 @@ fn templates_are_discoverable_and_invalid_choices_write_nothing() {
         .output()
         .unwrap();
     assert!(result.status.success(), "{result:?}");
+    let manifest = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
+    let manifest = manifest.parse::<toml_edit::DocumentMut>().unwrap();
+    assert!(manifest["features"].get("sample-library").is_some());
+    let windows = &manifest["target"][r#"cfg(target_os = "windows")"#]["dependencies"];
     assert!(
-        fs::read_to_string(dir.join("Cargo.toml"))
+        windows["rune"]["features"]
+            .as_array()
             .unwrap()
-            .contains("sample-library")
+            .iter()
+            .any(|feature| feature.as_str() == Some("cpu-boot"))
     );
     assert!(
         fs::read_to_string(dir.join("src/ui/mod.rs"))
