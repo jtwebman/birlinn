@@ -187,6 +187,20 @@ Work is Rune's update plus encode time, measured through `App::on_frame_encoded`
 
 The [per-run data](results/windows-rune-pools.json) include all six thread counts. Three threads also did well across the live tests, but the headless and windowed rankings differed, especially for the largest client. These results cover one desktop, one list and one refresh rate. We left the shipping thread policy unchanged.
 
+### Waking only the requested paint workers
+
+The [experimental Rune diff](https://github.com/jtwebman/rune/compare/71a2c486e948dd7645dde1465dab36118a30c6f6...efec57b5a8f724e9c852b747aa360ec3e27bab85) replaces a broadcast with a condition variable per worker. We kept the pool at 12 in both builds, alternated build order across six pairs per client and reused the five workloads above. The headless check compared every frame of a separate 33-frame pass across all six baseline pool sizes and the experimental build. All checks passed. The live test also verified scroll offsets and matching images at the top.
+
+| Client | Headless work reduction | Live work reduction | Live p95 reduction | Faster live pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 0.9% | 0.0% | −3.1% | 3/6 |
+| 680 × 760 | 7.0% | 4.0% | 13.1% | 6/6 |
+| 1366 × 900 | 2.0% | −3.3% | −0.3% | 2/6 |
+| 1920 × 1080 | −1.7% | −3.0% | −11.7% | 2/6 |
+| 2560 × 1440 | −6.4% | 14.4% | 2.9% | 5/6 |
+
+Negative reductions indicate slower frames. The [paired results](results/windows-rune-worker-wake.json) show a median saving of 0.010 ms across the 30 live pairs. This change alone does not explain the larger gains from changing thread counts. It remains a separate experiment. Reproduce it by building the [two fixtures](build.md#compare-cpu-painter-thread-counts) at each linked revision with the same diagnostics, then running the same cases with the 12-thread reference in both builds. In the JSON, `trial` is unmodified scheduling and `wake` is the worker-specific change.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.
