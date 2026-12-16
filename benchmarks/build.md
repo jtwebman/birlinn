@@ -160,7 +160,7 @@ Pixel hashes check agreement within a single build. This test excludes OS input,
 
 ## Compare live Windows paint times
 
-This diagnostic builds a disposable copy of Rune from the app's pinned revision. The [patch](windows-threads.patch) adds a thread limit and reports the requested pool size. Only the benchmark uses it. The regular CLI and templates keep the upstream pool policy.
+This diagnostic uses a disposable Rune checkout at the revision of the original pool test. The [patch](windows-threads.patch) adds a thread limit and reports the requested pool size. Only the benchmark uses it. The regular CLI and templates keep the upstream pool policy.
 
 Use the `target/paintbooks` project above and a 60 Hz or faster Windows desktop at 100% scaling. The runner expects at least 12 logical CPUs and Python with `psutil==7.2.2`. It raises, resizes and closes its own windows. The largest clients can extend past the display. Let the test finish without switching desktops or covering the windows.
 
@@ -182,6 +182,25 @@ python -B benchmarks/paint_window.py target/paintbooks/target/release/paint_wind
 Use a new output file for each run. Append `--smoke` for one reference pass. The runner cycles through six pool sizes in rotated order for six rounds. Each size scrolls the list down and back over 60 frames. The test checks each offset, absence of Rune GPU resources, and matching client images at the top before and after scrolling and across runs.
 
 Each JSON line contains one run. Each frame records elapsed nanoseconds since the first draw, nanoseconds from the scroll request to the draw callback, vertical offset, update milliseconds and encode milliseconds. Sum the last two fields to estimate the work Rune reports per frame. Compare the median and nearest-rank p95 within each run. The separate draw intervals include display pacing. None of these values measure physical input-to-display latency.
+
+## Compare scroll copies and full repaints
+
+Use the `target/paintbooks` project from [the headless setup](#compare-cpu-painter-thread-counts). Use the CLI built from this checkout. Build the same fixtures in two revisions with the standard Windows thread policy. Skip the diagnostic patch for this comparison. The commands below use the app's pinned Rune revision as the reference. For the second build, point both Rune packages at a separate local checkout of the candidate via Cargo's `[patch]` section as in the windowed instructions.
+
+```powershell
+Copy-Item benchmarks/paint_stages.rs, benchmarks/paint_window.rs target/paintbooks/src/bin/
+cargo build --locked --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paint_stages --bin paint_window --target-dir target/reference
+# Configure the local candidate in target/paintbooks/Cargo.toml before building the second copy.
+cargo build --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paint_stages --bin paint_window --target-dir target/candidate
+python -B benchmarks/paint_stages.py target/reference/release/paint_stages.exe target/candidate/release/paint_stages.exe target/stages.jsonl
+python -B benchmarks/paint_stages.py target/reference/release/paint_window.exe target/candidate/release/paint_window.exe target/live.jsonl --windowed
+```
+
+Use fresh output paths. The live run needs `psutil==7.2.2` and the same desktop conditions as [the pool test](#compare-live-windows-paint-times). It uses Rune's default pool size and alternates which build runs first. Every case scrolls 30 steps down and 30 back. The controller verifies each position and compares the entire client image at the top within and across runs.
+
+The headless run uses 12 threads by default. Set `--reference-threads 4 --candidate-threads 4` for a smaller pool. CPU affinity is separate from the pool size. The runner checks every pixel in a 17-frame verification pass and compares the first, middle and last images in the timed pass. Each scroll case times 100 frames. A zero step alternates between the stated client size and seven eighths of each dimension for 40 frames. The changed stride invalidates the buffer and the fixture asserts that every tile was dirty.
+
+The headless file reports nanoseconds. `first` measures initialization through the first paint in a fresh process. `total` and `p95` exclude that initial frame. The other times are individual stage medians. `update` covers the state change and Rune frame update, `masks` covers glyph mask filling, `bin` groups the scene into tiles, `hash` excludes planning and moving, `plan` identifies reusable regions, `move` copies pixels and `raster` paints dirty tiles. The stage medians need not sum to total frame time.
 
 ## Profile Windows startup
 

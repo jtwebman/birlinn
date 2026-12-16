@@ -50,7 +50,11 @@ def response(child, tag):
 
 
 def trial(exe, threads, cases):
-    env = dict(os.environ, BIRLINN_TRIAL_THREADS=str(threads), RUNE_CPU_FIRST="only")
+    env = dict(os.environ, RUNE_CPU_FIRST="only")
+    if threads is None:
+        env.pop("BIRLINN_TRIAL_THREADS", None)
+    else:
+        env["BIRLINN_TRIAL_THREADS"] = str(threads)
     child = subprocess.Popen([exe], cwd=exe.parent, env=env, text=True,
                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     hwnd = None
@@ -96,7 +100,7 @@ def trial(exe, threads, cases):
         user.PostMessageW(hwnd, 0x10, 0, 0)
         assert child.wait(timeout=5) == 0
         log = child.stderr.read()
-        if f"trial-pool {threads} of 12" not in log:
+        if threads is not None and f"trial-pool {threads} of 12" not in log:
             raise RuntimeError(log)
         return results
     finally:
