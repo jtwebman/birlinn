@@ -17,16 +17,16 @@ camera = ["dep:jni"]
 location = ["dep:jni"]
 biometrics = ["dep:jni"]
 notifications = ["dep:rune-notify", "dep:jni"]
-secure-storage = ["rune/dbus"]
+secure-storage = ["rune/dbus", "rune/desktop-shell"]
 network = []
 files = ["dep:birlinn-dialogs"]
 photos = ["dep:birlinn-dialogs"]
-sharing = ["dep:jni"]
+sharing = ["dep:jni", "rune/desktop-shell"]
 
 [dependencies]
 birlinn = { path = "..", features = ["plugins"] }
-rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false }
-rune-notify = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", optional = true }
+rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false }
+rune-notify = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21.1", optional = true }
