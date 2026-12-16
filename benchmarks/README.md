@@ -65,7 +65,45 @@ Birlinn’s Windows templates, Lab and the website starter now let Rune paint su
 
 A [separate memory profile](results/windows-memory.json) kept the same instrumented executable and data. Across six launches per mode, median private committed memory three seconds after launch was **17.9 MiB** when the list stayed on the CPU and **141.3 MiB** with automatic GPU handoff. Both modes displayed the list. The 123.4 MiB difference includes everything that changed with the rendering path. These counters cannot isolate driver allocations or measure graphics memory.
 
-Automatic handoff remains the Windows default. The CPU path warrants a scrolling and animation test before choosing it for a whole app. Use `RUNE_CPU_FIRST=only` to skip idle GPU startup for a trial. On Windows, content requiring the GPU can still trigger a switch.
+Automatic handoff remains the Windows default. Use `RUNE_CPU_FIRST=only` to try skipping idle GPU startup or set `.cpu_first(rune::CpuFirst::Only)` on a Windows app. The executable still contains both renderers. A view requiring the GPU can trigger a switch.
+
+### Scrolling and animation on Windows
+
+For this 680 × 760 list at 60 Hz, **the CPU kept up with the GPU while using much less memory**. The same release executable ran four times per mode. Each run had an idle phase, a steady scroll at 1,600 pixels per second and a moving progress indicator above the stationary list. We alternated renderer order and varied which motion ran first. The [runner](motion_windows.py) checks actual viewport and indicator positions.
+
+| Workload | Renderer | Draws in 5 s | p95 interval | CPU ms per second | Private memory |
+| --- | --- | --- | --- | --- | --- |
+| Scroll | CPU | 300 | 17.37 ms | 78.1 | 27.6 MiB |
+| Scroll | GPU | 300 | 17.43 ms | 90.6 | 152.3 MiB |
+| Indicator | CPU | 295 | 17.45 ms | 51.6 | 27.5 MiB |
+| Indicator | GPU | 295 | 17.54 ms | 81.3 | 145.8 MiB |
+
+Each number is the median of four five-second samples. CPU time sums user and kernel time for the app process, so 100 ms per second corresponds to 10% of one logical processor. At idle, median private memory was 18.1 MiB on CPU and 138.4 MiB after GPU handoff.
+
+- **Frame spacing.** Rune’s public `on_frame_drawn` callback measures completed app draws. It cannot verify physical scanout. Each p95 uses the nearest rank within a run. No scroll interval exceeded 25 ms. Each mode had 20 animation intervals over 25 ms across four runs. They occurred at the indicator’s turnarounds. Rune reported unchanged frames around those positions and zero skipped frames. [See the trials](results/windows-motion.json).
+- **Power.** The selected RTX 3060 averaged 10.26–10.36 W across the sample windows. CPU package power at idle varied from 69.52 to 79.89 W. The changes between idle and motion varied more than the differences between renderers. These component readings include other processes and don’t establish a power advantage for either mode.
+- **Scope.** The list uses programmed offsets. The indicator is a small element. Test large windows, high refresh rates, images and complex effects before choosing a renderer for a whole app. [Repeat the motion test](build.md#profile-windows-motion).
+
+## Build size
+
+The CLI’s opt-in `--compact` profile uses Rust size optimization, thin link-time optimization and one code generation unit per crate. Both builds have the same features, assets, 10,000 entries and development configuration. The [build instructions](build.md#compare-release-size) and [section sizes](results/sizes.json) let you repeat the comparison.
+
+| Artifact | Release | Compact | Reduction |
+| --- | --- | --- | --- |
+| Windows x64 EXE | 39.43 MiB | 28.70 MiB | 27.2% |
+| Android ARM64 APK | 35.17 MiB | 27.60 MiB | 21.5% |
+
+Cargo selects platform dependencies for each target. In this project the Windows wgpu backend is DirectX 12. Android selects Vulkan and OpenGL ES. Shared Rune code for layout, text, rendering and input still ships on each platform.
+
+- The Windows EXE’s machine code section shrank from 30.93 to 21.92 MiB. The release link map attributes about 24 MiB of code to Rune archives, including 3.82 MiB for text and 2.07 MiB for rendering. Those estimates depend on where generic and inlined functions land. The three compressed Inter fonts together occupy 0.58 MiB.
+- The APK contains a single ARM64 native library. It shrank from 32.76 to 25.19 MiB. Android bytecode remained at 2.37 MiB. Both APKs use the same uncompressed library packaging.
+- Compact builds cost more compilation time. The first Windows compact build on this machine took 9 minutes 27 seconds. Even with dependencies cached, linking a second generated project took about three minutes. Use the standard build for day-to-day iteration.
+
+### Compact build checks
+
+In a [separate Windows run](results/windows-compact.json), the regular build displayed the list in a median **93 ms** and the compact build in **136 ms**. The runner primed both builds, then measured four launches each, rotating the order. This small sample suggests a startup cost for the smaller build. The ordinary release remains the default optimized profile.
+
+On the Pixel 6a, both variants started at book one and reached book 34 after five swipes. The [Android checks](results/android-compact.json) recorded p95 presentation intervals of 16.84 ms for release and 16.78 ms for compact. We ran each build separately and saw launch times fall within each batch. Treat these as functionality checks. The batches don’t establish a startup advantage on Android.
 
 ## Repeat the experiment
 
@@ -82,4 +120,4 @@ On Windows, use an interactive desktop at 100% scaling. Install `psutil==7.2.2` 
 python -B benchmarks/windows.py --birlinn PATH_TO_BENCHBOOKS_EXE --flutter PATH_TO_FLUTTERLIST_EXE --electron PATH_TO_ELECTRON_EXE --win32 PATH_TO_WIN32_EXE --wpf PATH_TO_WPF_EXE --birlinn-before PATH_TO_PREVIOUS_EXE
 ```
 
-The `--win32`, `--wpf` and `--birlinn-before` arguments are optional. Each included app gets one unmeasured launch and two measured launches per position in the rotation. Clear any renderer overrides for this comparison. Runs write JSON under `target/comparison-*.json`. No hosted device service or release workflow is involved.
+Supply `--birlinn` and at least one other build. Use `--compact` to include a compact Birlinn executable. Each included app gets one unmeasured launch and two measured launches per position in the rotation. Clear any renderer overrides for this comparison. Runs write JSON under `target/comparison-*.json`. No hosted device service or release workflow is involved.

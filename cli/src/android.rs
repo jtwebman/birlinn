@@ -188,11 +188,12 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
     tools::target(t)?;
     let m = p.metadata(t)?;
     let features = m.features("birlinn-native");
-    let mode = if p.opt.production {
+    let mode = if p.opt.production || p.opt.release {
         "release"
     } else {
-        p.profile()
+        "debug"
     };
+    let stage_profile = if p.opt.compact { p.profile() } else { mode };
     // Keep each set of generated native sources isolated, including a return to no features.
     let variant = PERMISSIONS
         .iter()
@@ -206,7 +207,7 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .target
         .join("birlinn/android")
         .join(&p.id)
-        .join(format!("{abi}-{mode}-{variant}"));
+        .join(format!("{abi}-{stage_profile}-{variant}"));
     compile(p, &sdk, abi, &stage)?;
     generate(p, &m, &stage, &features)?;
     let mut gradle = sdk.command(&sdk.gradle);

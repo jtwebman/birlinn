@@ -113,15 +113,16 @@ def launch(exe):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("birlinn", "electron", "flutter"):
-        parser.add_argument("--" + name, required=True, type=Path)
-    for name in ("win32", "wpf", "birlinn-before"):
+    parser.add_argument("--birlinn", required=True, type=Path)
+    for name in ("electron", "flutter", "win32", "wpf", "birlinn-before", "compact"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     apps = {k: v.resolve(strict=True) for k, v in vars(args).items() if v}
+    if len(apps) < 2:
+        parser.error("Choose at least one other app or --compact for a release comparison")
     results = {}
     for name, exe in apps.items():
-        files = [exe] if name in ("birlinn", "birlinn_before", "win32") else exe.parent.rglob("*")
+        files = [exe] if name in ("birlinn", "birlinn_before", "compact", "win32") else exe.parent.rglob("*")
         results[name] = dict(bytes=sum(p.stat().st_size for p in files if p.is_file()), launches=[])
         print("Priming", name, launch(exe), flush=True)
     order = list(apps)

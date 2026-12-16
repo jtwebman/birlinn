@@ -80,6 +80,33 @@ dotnet publish benchmarks/wpf/ReadingList.csproj -c Release -r win-x64 --self-co
 
 Use `target/wpf/ReadingList.exe` with the other files in that folder.
 
+## Compare release size
+
+From the generated `target/benchbooks` directory, build both versions with the same CLI, lockfile and features. The `--compact` option uses the same native capabilities and keeps its artifacts in a separate profile.
+
+```sh
+birlinn build desktop --release --features sample-library
+birlinn build desktop --compact --features sample-library
+birlinn build android --release --abi arm64-v8a --features sample-library
+birlinn build android --compact --abi arm64-v8a --features sample-library
+```
+
+Run the [size analyzer](sizes.py) from the repository root. Supply either or both pairs. Each pair takes the regular release first and compact build second. The results go to `target/comparison-sizes.json`.
+
+```sh
+python -B benchmarks/sizes.py --windows RELEASE_EXE COMPACT_EXE --android RELEASE_APK COMPACT_APK
+python -B benchmarks/windows.py --birlinn RELEASE_EXE --compact COMPACT_EXE
+```
+
+For an approximate code breakdown on x64 MSVC, run `cargo rustc --locked --bin benchbooks --release --features sample-library -- -C link-arg=/MAP:benchbooks.map` inside the generated directory. Pass that executable and its matching `--release-map PATH_TO_MAP` to the analyzer. The [link map](https://learn.microsoft.com/en-us/cpp/build/reference/map-generate-mapfile) supplies addresses. We group contributions by archive, crediting the first symbol at each address up to the next address. Padding, folded aliases, inlining and Rust generics limit attribution. Section sizes use exact on-disk lengths. The APK analysis counts actual ZIP entry sizes and checks that only the expected ARM64 library is present.
+
+For target-specific dependencies use `birlinn tree windows` or `birlinn tree android` from the generated project. To inspect the selected graphics backends directly, run
+
+```sh
+cargo tree --locked --features sample-library --target x86_64-pc-windows-msvc -e features -i wgpu --depth 1
+cargo tree --locked --features sample-library --target aarch64-linux-android -e features -i wgpu --depth 1
+```
+
 ## Profile Windows startup
 
 Keep the normal reading-list build for the cross-framework run. To compare against the previous template, build a second copy with just the Windows `rune` dependency containing `cpu-boot` removed. Keep the shared dependency and lockfile unchanged. Copy that release executable to its own folder for `--birlinn-before`.
@@ -101,6 +128,23 @@ Use the printed executable path if you set `CARGO_TARGET_DIR`. The [profiler](pr
 The entry point wraps the template’s real state and view functions with Rune’s public launch marks. It uses orderly exit so it can write the marks after closing. The profiler waits three seconds before capturing the window once to verify the list. It writes millisecond timestamps relative to process creation in `target/comparison-profile.json`. For durations, subtract the corresponding marks within each launch before taking the median. A renderer presentation or an input-ready mark does not measure physical display or end-to-end input latency.
 
 The separate `--memory` run compares `only` and `auto` with the same priming and rotation. It samples the single process’s private committed bytes three seconds after the launch call returns, before capturing the list, and saves `target/comparison-memory.json`. It checks that only the automatic runs handed off to the GPU. The cross-framework runner uses a different sampling point, three seconds after list detection.
+
+## Profile Windows motion
+
+Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.
+
+```powershell
+birlinn new target/motionbooks --template reading-list
+Copy-Item benchmarks/motion.rs target/motionbooks/src/main.rs
+Push-Location target/motionbooks
+birlinn build desktop --release --features sample-library
+Pop-Location
+python -B benchmarks/motion_windows.py target/motionbooks/target/release/motionbooks.exe
+```
+
+The [motion app](motion.rs) reports drawn frames and the positions of the actual scroll viewport and animated indicator. The [runner](motion_windows.py) checks these and whether Rune switched to the hardware GPU. It writes trial summaries to `target/comparison-motion.json` and local frame logs to `target/motion-*.txt`. If a screen lock or another app covers the window during the test, repeat it.
+
+Power sensors are optional. On a compatible machine, append `--cpu-package RAPL_Package0_PKG --gpu-pci 0000:06:00.0` to the Python command, substituting the local [Energy Meter](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) channel and the GPU address Rune prints on startup. Find channels with `(Get-Counter -ListSet 'Energy Meter').PathsWithInstances`. The [sensor reader](power_windows.py) converts the Windows counter’s picowatt-hour difference over the interval to average watts. The [NVIDIA NVML power query](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html) provides one-second average board readings on the tested RTX 3060. The runner averages five samples. Both readings include unrelated activity.
 
 ## Verify the workload
 

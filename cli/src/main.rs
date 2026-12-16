@@ -32,7 +32,7 @@ Usage: birlinn <command> [target] [options]
 
 Targets: windows, linux, macos, desktop (local), web, android, ios
 Options: --device ID | --emulator NAME, --physical (iOS), --abi ABI (Android)
-         --features a,b, --production, --release, --port PORT (web)
+         --features a,b, --production, --release, --compact, --port PORT (web)
          --hot (desktop dev, requires Rune CLI and dx)
 Omit the target for locked Cargo commands. See https://github.com/jtwebman/birlinn/tree/main/cli";
 

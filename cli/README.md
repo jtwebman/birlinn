@@ -162,6 +162,17 @@ birlinn check android --abi arm64-v8a
 
 These checks load `birlinn.toml` and use the same environment, feature lists, Cargo lock and Rust targets as the corresponding builds. Mobile and browser checks compile the Rust library. Android needs its SDK and NDK. The check skips device selection, packaging, installation and signing. A later build can still detect linker or host errors.
 
+## Build a smaller app
+
+```sh
+birlinn build desktop --compact
+birlinn build android --compact --abi arm64-v8a
+```
+
+`--compact` selects an optimized Rust build with [size optimization and thin link-time optimization](https://doc.rust-lang.org/cargo/reference/profiles.html) and one code generation unit per crate. It works with an explicit target on `build`, `run`, `dev` and `check`. The CLI supplies the Cargo profile, so existing projects can use it without editing their manifests. Cargo writes to `compact` beside `release`. Android packages it as a release build in a separate staging directory.
+
+This option preserves the selected features, signing rules and app environment. Add `--production` separately when appropriate. Use ordinary development builds for quick iteration. Compact builds can take significantly longer, and compiler choices can affect performance. [Compare the measured files](../benchmarks/README.md#build-size) and test your own app on the intended hardware.
+
 ## Use Cargo options
 
 Without a target, `check`, `tree`, `test` and commands with Cargo flags pass through to Cargo with `--locked`. For example, `birlinn tree --depth 1`, `birlinn test --workspace` and `birlinn run -- --help`. Use explicit targets for project configuration. Use Cargo directly to change dependencies and update the lockfile.

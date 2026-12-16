@@ -275,5 +275,65 @@ const _: () = assert!(env!("BIRLINN_ENV").as_bytes()[0] == b'p');
     assert!(valid.status.success(), "{valid:?}");
     assert!(!check(&[]).status.success());
     assert!(!check(&["--features", "--production"]).status.success());
+    let compact = check(&["--compact", "--production"]);
+    assert!(compact.status.success(), "{compact:?}");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn compact_uses_separate_release_artifacts_and_keeps_the_development_id() {
+    let dir = std::env::temp_dir().join(format!("birlinn-compact-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    fs::create_dir(dir.join("src")).unwrap();
+    fs::write(
+        dir.join("Cargo.toml"),
+        r#"[workspace]
+[package]
+name="compact-check"
+version="0.1.0"
+edition="2024"
+[features]
+sample=[]
+"#,
+    )
+    .unwrap();
+    fs::write(
+        dir.join("birlinn.toml"),
+        r#"[app]
+name="Compact"
+id="dev.birlinn.compact"
+icon="icon.png"
+"#,
+    )
+    .unwrap();
+    fs::write(
+        dir.join("src/main.rs"),
+        r#"fn main() {
+            assert!(!cfg!(debug_assertions));
+            assert!(cfg!(feature="sample"));
+            assert_eq!(env!("BIRLINN_APP_ID"), "dev.birlinn.compact.dev");
+            println!("compact-ok");
+        }"#,
+    )
+    .unwrap();
+    assert!(
+        Command::new("cargo")
+            .current_dir(&dir)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let result = cli()
+        .current_dir(&dir)
+        .env("CARGO_NET_OFFLINE", "true")
+        .env("CARGO_TARGET_DIR", dir.join("out"))
+        .args(["run", "desktop", "--compact", "--features", "sample"])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert!(String::from_utf8_lossy(&result.stdout).contains("compact-ok"));
+    assert!(dir.join("out/compact").is_dir());
+    assert!(!dir.join("out/release").exists());
     fs::remove_dir_all(dir).unwrap();
 }

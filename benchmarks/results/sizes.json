@@ -1,0 +1,61 @@
+{
+  "windows": {
+    "release": {
+      "bytes": 41340928,
+      "file_sections": {
+        ".text": 32429056,
+        ".rdata": 7847936,
+        ".data": 43008,
+        ".pdata": 950272,
+        ".reloc": 69632,
+        "headers_and_padding": 1024
+      },
+      "estimated_code_bytes": {
+        "rune_family": 25135724,
+        "largest_objects": {
+          "rune": 14928032,
+          "rune_text": 4009408,
+          "rune_render": 2175538,
+          "wgpu_core": 1430224,
+          "naga": 1189616,
+          "birlinn_app": 1045056,
+          "rune_image": 764816,
+          "rune_taffy": 711616,
+          "skrifa": 653883,
+          "wgpu_hal": 636864,
+          "rune_edit": 496988,
+          "rune_core": 453258
+        }
+      }
+    },
+    "compact": {
+      "bytes": 30095872,
+      "file_sections": {
+        ".text": 22989824,
+        ".rdata": 6204416,
+        ".data": 41984,
+        ".pdata": 799744,
+        ".reloc": 58880,
+        "headers_and_padding": 1024
+      }
+    }
+  },
+  "android": {
+    "release": {
+      "bytes": 36879686,
+      "entries": {
+        "classes.dex": 2486144,
+        "lib/arm64-v8a/libbirlinn_app.so": 34354560
+      },
+      "other_bytes": 38982
+    },
+    "compact": {
+      "bytes": 28941118,
+      "entries": {
+        "classes.dex": 2486144,
+        "lib/arm64-v8a/libbirlinn_app.so": 26415992
+      },
+      "other_bytes": 38982
+    }
+  }
+}

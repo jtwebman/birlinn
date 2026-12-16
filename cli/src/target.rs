@@ -32,6 +32,9 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     if !desktop && !matches!(platform, "ios" | "android" | "web") {
         return Err(format!("run {platform} builds on a {platform} host"));
     }
+    if opt.compact && !matches!(cmd, "build" | "run" | "dev" | "check") {
+        return Err("--compact needs build, run, dev or check".into());
+    }
     if opt.hot && !(desktop && cmd == "dev" && !opt.release) {
         return Err("--hot needs dev on a desktop host in debug mode".into());
     }

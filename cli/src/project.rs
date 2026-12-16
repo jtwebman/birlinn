@@ -18,6 +18,7 @@ pub struct Options {
     pub production: bool,
     pub alpha: bool,
     pub release: bool,
+    pub compact: bool,
     pub physical: bool,
     pub hot: bool,
     pub args: Vec<String>,
@@ -45,6 +46,10 @@ impl Options {
                 }
                 "--production" => opt.production = true,
                 "--release" => opt.release = true,
+                "--compact" => {
+                    opt.compact = true;
+                    opt.release = true;
+                }
                 "--physical" => opt.physical = true,
                 "--hot" => opt.hot = true,
                 "--locked" => {}
@@ -244,16 +249,36 @@ impl Project {
         if !self.opt.features.is_empty() {
             c.arg("--features").arg(self.opt.features.join(","));
         }
-        if !meta && verb != "tree" && self.opt.release {
-            c.arg("--release");
-        }
         if verb != "tree" && !meta {
+            if self.opt.compact {
+                // Use a separate Cargo output directory, including for older generated apps.
+                c.args([
+                    "--profile",
+                    "compact",
+                    "--config",
+                    r#"profile.compact.inherits="release""#,
+                    "--config",
+                    r#"profile.compact.opt-level="s""#,
+                    "--config",
+                    r#"profile.compact.lto="thin""#,
+                    "--config",
+                    "profile.compact.codegen-units=1",
+                ]);
+            } else if self.opt.release {
+                c.arg("--release");
+            }
             c.arg("--target-dir").arg(&self.target);
         }
         c
     }
     pub fn profile(&self) -> &str {
-        if self.opt.release { "release" } else { "debug" }
+        if self.opt.compact {
+            "compact"
+        } else if self.opt.release {
+            "release"
+        } else {
+            "debug"
+        }
     }
     pub fn metadata(&self, target: &str) -> Result<Metadata> {
         let m = output(&mut self.cargo("metadata", Some(target)))?;

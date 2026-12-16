@@ -1,0 +1,314 @@
+[
+  {
+    "mode": "only",
+    "first": "scroll",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 18894848,
+      "package_w": 71.88,
+      "board_w": 10.33,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "scroll": {
+      "cpu_ms_per_s": 90.62,
+      "private_bytes": 28463104,
+      "package_w": 72.26,
+      "board_w": 10.35,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.35,
+      "max_ms": 17.98,
+      "over_25ms": 0,
+      "travel_px": 7973.5
+    },
+    "animate": {
+      "cpu_ms_per_s": 53.13,
+      "private_bytes": 29356032,
+      "package_w": 77.68,
+      "board_w": 10.34,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.57,
+      "max_ms": 33.44,
+      "over_25ms": 5,
+      "span_px": 560.0
+    }
+  },
+  {
+    "mode": "auto",
+    "first": "scroll",
+    "idle": {
+      "cpu_ms_per_s": 3.12,
+      "private_bytes": 145145856,
+      "package_w": 79.89,
+      "board_w": 10.32,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "scroll": {
+      "cpu_ms_per_s": 106.25,
+      "private_bytes": 158216192,
+      "package_w": 81.49,
+      "board_w": 10.32,
+      "frames": 301,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.49,
+      "max_ms": 18.2,
+      "over_25ms": 0,
+      "travel_px": 7974.2
+    },
+    "animate": {
+      "cpu_ms_per_s": 100.0,
+      "private_bytes": 159338496,
+      "package_w": 77.7,
+      "board_w": 10.36,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.44,
+      "max_ms": 33.69,
+      "over_25ms": 5,
+      "span_px": 559.9
+    }
+  },
+  {
+    "mode": "auto",
+    "first": "animate",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 145522688,
+      "package_w": 74.18,
+      "board_w": 10.31,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "animate": {
+      "cpu_ms_per_s": 81.25,
+      "private_bytes": 146423808,
+      "package_w": 77.59,
+      "board_w": 10.31,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.54,
+      "max_ms": 33.75,
+      "over_25ms": 5,
+      "span_px": 559.9
+    },
+    "scroll": {
+      "cpu_ms_per_s": 100.0,
+      "private_bytes": 161296384,
+      "package_w": 77.87,
+      "board_w": 10.3,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.41,
+      "max_ms": 17.78,
+      "over_25ms": 0,
+      "travel_px": 7972.9
+    }
+  },
+  {
+    "mode": "only",
+    "first": "animate",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 19103744,
+      "package_w": 74.36,
+      "board_w": 10.31,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "animate": {
+      "cpu_ms_per_s": 37.5,
+      "private_bytes": 28364800,
+      "package_w": 77.43,
+      "board_w": 10.32,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.41,
+      "max_ms": 33.66,
+      "over_25ms": 5,
+      "span_px": 559.9
+    },
+    "scroll": {
+      "cpu_ms_per_s": 100.0,
+      "private_bytes": 29442048,
+      "package_w": 82.59,
+      "board_w": 10.31,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.33,
+      "max_ms": 17.76,
+      "over_25ms": 0,
+      "travel_px": 7973.0
+    }
+  },
+  {
+    "mode": "only",
+    "first": "animate",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 18964480,
+      "package_w": 74.85,
+      "board_w": 10.32,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "animate": {
+      "cpu_ms_per_s": 53.13,
+      "private_bytes": 28418048,
+      "package_w": 74.06,
+      "board_w": 10.26,
+      "frames": 294,
+      "skips": 0,
+      "unchanged": 6,
+      "p95_ms": 17.48,
+      "max_ms": 49.3,
+      "over_25ms": 5,
+      "span_px": 560.0
+    },
+    "scroll": {
+      "cpu_ms_per_s": 53.13,
+      "private_bytes": 29437952,
+      "package_w": 75.33,
+      "board_w": 10.27,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.38,
+      "max_ms": 18.4,
+      "over_25ms": 0,
+      "travel_px": 7973.4
+    }
+  },
+  {
+    "mode": "auto",
+    "first": "animate",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 144990208,
+      "package_w": 71.38,
+      "board_w": 10.32,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "animate": {
+      "cpu_ms_per_s": 81.26,
+      "private_bytes": 145895424,
+      "package_w": 73.04,
+      "board_w": 10.32,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.53,
+      "max_ms": 33.6,
+      "over_25ms": 5,
+      "span_px": 559.9
+    },
+    "scroll": {
+      "cpu_ms_per_s": 81.25,
+      "private_bytes": 160415744,
+      "package_w": 70.72,
+      "board_w": 10.31,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.45,
+      "max_ms": 17.89,
+      "over_25ms": 0,
+      "travel_px": 7973.0
+    }
+  },
+  {
+    "mode": "auto",
+    "first": "scroll",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 145031168,
+      "package_w": 72.49,
+      "board_w": 10.3,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "scroll": {
+      "cpu_ms_per_s": 75.0,
+      "private_bytes": 159047680,
+      "package_w": 76.53,
+      "board_w": 10.3,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.39,
+      "max_ms": 18.01,
+      "over_25ms": 0,
+      "travel_px": 7973.0
+    },
+    "animate": {
+      "cpu_ms_per_s": 74.99,
+      "private_bytes": 160133120,
+      "package_w": 75.11,
+      "board_w": 10.32,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.56,
+      "max_ms": 33.79,
+      "over_25ms": 5,
+      "span_px": 559.9
+    }
+  },
+  {
+    "mode": "only",
+    "first": "scroll",
+    "idle": {
+      "cpu_ms_per_s": 0.0,
+      "private_bytes": 18964480,
+      "package_w": 69.52,
+      "board_w": 10.26,
+      "frames": 0,
+      "skips": 0,
+      "unchanged": 0
+    },
+    "scroll": {
+      "cpu_ms_per_s": 65.63,
+      "private_bytes": 28495872,
+      "package_w": 75.62,
+      "board_w": 10.27,
+      "frames": 300,
+      "skips": 0,
+      "unchanged": 0,
+      "p95_ms": 17.41,
+      "max_ms": 18.7,
+      "over_25ms": 0,
+      "travel_px": 7972.6
+    },
+    "animate": {
+      "cpu_ms_per_s": 50.0,
+      "private_bytes": 29372416,
+      "package_w": 68.16,
+      "board_w": 10.31,
+      "frames": 295,
+      "skips": 0,
+      "unchanged": 5,
+      "p95_ms": 17.38,
+      "max_ms": 33.68,
+      "over_25ms": 5,
+      "span_px": 559.8
+    }
+  }
+]
