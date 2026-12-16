@@ -26,23 +26,23 @@ hot = ["rune/hot"]
 tooling = ["rune/tooling", "rune/png"]
 
 [dependencies]
-birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "dd28b11a6f8e350cb0329a1e581ccd6b958edf4f", features = ["plugins"] }
-birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "dd28b11a6f8e350cb0329a1e581ccd6b958edf4f" }
-rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint", "text-edit"] }
+birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "2a6bbff901f7d2ee751a64cb0b0ec10b4f50c1b5", features = ["plugins"] }
+birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "2a6bbff901f7d2ee751a64cb0b0ec10b4f50c1b5" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint", "text-edit"] }
 
 # Compile the software renderer only for the supported desktop targets.
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false, features = ["cpu-boot"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["cpu-boot"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false, features = ["wgpu-metal-fallback"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["wgpu-metal-fallback"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false, features = ["x11", "wayland-csd-title"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
-rune = { git = "https://github.com/jtwebman/rune", rev = "71a2c486e948dd7645dde1465dab36118a30c6f6", default-features = false, features = ["webgl", "web-browser"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["webgl", "web-browser"] }
 
 [profile.dev]
 debug = 0
