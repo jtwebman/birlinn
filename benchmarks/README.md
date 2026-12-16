@@ -243,6 +243,30 @@ At 1366 × 900 and 64 px per step, the 12-thread headless median for planning we
 
 In a separate verification pass the combined pixel hashes matched across the old fixture, updated fixture and patched build for all 991 images per build. We rejected an earlier live attempt when the top-of-list image changed between cases before a scroll. Repeating the entire run passed the original checks. See the [measurements](results/windows-rune-planning.json) and [reproduction steps](build.md#trace-runtime-work-and-compare-planning). The integration branch still uses upstream rendering.
 
+### Windows startup and memory on Rune dev
+
+The Windows reading list uses a search field, accessibility, CPU painting and 10,000 rows. On [Rune dev f3c70c408](https://github.com/anomalyco/rune/commit/f3c70c408baea7491b595e45acbb6b7d2004daec) we measured two changes independently with Rust 1.99.1 on a Core i9-12900K. Each comparison primed both builds and alternated eight measured pairs. Sizes come from the normal release executable. Times and private committed bytes come from a separate instrumented release with the same features. See [instructions](build.md#compare-windows-footprint-and-startup) and [paired measurements](results/windows-rune-footprint.json).
+
+#### Optional Windows font fallback
+
+| Median or file size | Bundled Inter | Windows fallback |
+| --- | ---: | ---: |
+| Executable | 36.53 MiB | 35.92 MiB |
+| Start of first frame through layout | 18.42 ms | 5.01 ms |
+| Process creation to first presentation | 50.64 ms | 40.11 ms |
+| Process creation to input ready | 55.98 ms | 46.98 ms |
+| Private memory at three seconds | 18.05 MiB | 16.92 MiB |
+
+Replacing `embedded-fonts` with `text-full` saved 616.5 KiB on disk. Rune spent about 1.85 ms longer setting up fonts initially, then finished first layout sooner in all eight pairs. First presentation was earlier in seven of eight pairs. The link maps still attribute about 4.51 MiB of code to `rune-text` in each release. The full text engine also comes in through `rune-edit`. Switching to `text-system` alone would still pull in `text-full` with this dependency graph.
+
+This changes the typeface. Both windows showed the expected books and passed the [UI Automation checks](accessibility_windows.ps1), including changing and clearing search, toggling a book and filtering. The test covered the sample's English text on one Windows installation. Keep bundled fonts for predictable metrics across machines. Check required scripts, fallback and wrapping before opting into Windows fonts. These times cover warm launches and Rune's own marks. They do not measure disk cold starts or physical display latency.
+
+#### Win32 keyboard layout storage
+
+A separate [experimental Rune patch](https://github.com/jtwebman/rune/compare/f3c70c408baea7491b595e45acbb6b7d2004daec...4b4003e71f1e51b4d546a268ecd6b3e5ff8454d7) keeps Inter and uses the first scan-code pass to size the 16 modifier maps. It avoids 4,096 repeated `MapVirtualKeyExW` calls per prepared layout. On the active layout, total usable modifier capacity fell from 7,168 to 3,584 entries. Live Rust heap per layout went from 406,672 to 205,968 bytes, saving 196 KiB. The [isolated test](windows_layout.rs) produced identical sorted output for all 2,057 modifier and number-pad mappings. AltGr detection was unchanged. The 111 passing Rune window tests included the keyboard tests. Both stock and patched runs failed the same `wm_paint_while_buffering_validates_without_rearming_until_handler_exits` assertion.
+
+Across eight alternating pairs of 51 preparations, median layout preparation time fell from 2.21 to 1.33 ms. Every pair favored the change. The cache can warm off the UI thread. In a separate launch comparison with Inter enabled, the executable grew by 512 bytes, first presentation changed from 63.41 to 61.69 ms and median private memory from 18.03 to 18.00 MiB. The launch and private memory ranges overlap. The isolated cache result is repeatable on this machine. A process-wide improvement remains uncertain.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

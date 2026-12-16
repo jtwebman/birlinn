@@ -36,7 +36,14 @@ $app = Start-Process -FilePath (Resolve-Path -LiteralPath $Exe).Path -PassThru -
 try {
     $null = Wait-ReadingElement '2500 read'
     $search = Wait-ReadingElement 'Search books'
-    $null = $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $value = $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $value.SetValue("missing book")
+    $null = Wait-ReadingElement 'No matching books'
+    $value.SetValue("North of June")
+    $null = Wait-ReadingElement '5. North of June, Mina Hart'
+    if ($value.Current.Value -ne "North of June") { throw 'Search value mismatch.' }
+    $value.SetValue("")
+    $null = Wait-ReadingElement '1. Salt and Stars, Ada Reed'
     Invoke-ReadingToggle '1. Salt and Stars, Ada Reed'
     $null = Wait-ReadingElement '2499 read'
     Invoke-ReadingToggle 'Finished'

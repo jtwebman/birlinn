@@ -251,6 +251,45 @@ The entry point wraps the template’s real state and view functions with Rune�
 
 The separate `--memory` run compares `only` and `auto` with the same priming and rotation. It samples the single process’s private committed bytes three seconds after the launch call returns, before capturing the list, and saves `target/comparison-memory.json`. It checks that only the automatic runs handed off to the GPU. The cross-framework runner uses a different sampling point, three seconds after list detection.
 
+## Compare Windows footprint and startup
+
+Use the 10,000-book [reading-list setup](#compare-cpu-painter-thread-counts) on a 100% scale Windows desktop, Python 3.10+ with `psutil` and Rust 1.99.1 MSVC. Use a separate Rune worktree and the two Cargo `[patch]` entries from the [windowed setup](#compare-live-windows-paint-times), without the thread-limit patch. Start with Rune `f3c70c408baea7491b595e45acbb6b7d2004daec`. Build each variant in a new output directory. From Birlinn's root, run
+
+```powershell
+Copy-Item benchmarks/profile.rs target/paintbooks/src/bin/profile.rs
+$dest = Join-Path $PWD target/stock
+New-Item -ItemType Directory $dest
+cargo rustc --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paintbooks --target-dir $dest -- -C "link-arg=/MAP:$dest/app.map"
+Copy-Item "$dest/release/paintbooks.exe" "$dest/currentbooks.exe"
+cargo build --locked --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin profile --target-dir $dest
+Copy-Item "$dest/release/profile.exe" "$dest/profile.exe"
+```
+
+Repeat with `$dest` set to `target/variant`. Change one thing at a time.
+
+- For Windows font fallback, replace only `"embedded-fonts"` with `"text-full"` in the generated project's shared Rune dependency. Keep `text-edit` and `accessibility` enabled. For an actual cross-platform project, keep `embedded-fonts` enabled on other platforms using a `[target.'cfg(not(target_os = "windows"))'.dependencies]` entry for the same Rune revision. Verify typography, layout and script coverage on each supported system.
+- For the keyboard experiment, keep the original fonts and switch the local Rune checkout to `4b4003e71f1e51b4d546a268ecd6b3e5ff8454d7`. No changes to Birlinn are needed.
+
+```powershell
+python -B benchmarks/footprint_windows.py target/stock target/variant target/footprint.json
+```
+
+[The runner](footprint_windows.py) measures file size and reports linker-map estimates from the ordinary application. It warms each instrumented app once, alternates the order of eight pairs and checks the renderer and list. Only compare builds within the same run. It samples private committed bytes after three seconds, before asking Windows to capture the client. The marks in milliseconds come from [profile.rs](profile.rs). First presentation and input readiness are Rune events. Disk cold starts, physical scanout and input latency require separate tests.
+
+### Isolate the Win32 layout cache
+
+Apply the following diagnostic only in disposable stock and candidate Rune worktrees. In each, set `$fixture` to the absolute path of [windows_layout.rs](windows_layout.rs) from this checkout. From each Rune root run
+
+```powershell
+Add-Content -LiteralPath crates/rune-window/Cargo.toml -Encoding ascii -Value @('', '[dev-dependencies.procwatch]', 'path = "../procwatch"')
+Get-Content -Raw $fixture | Add-Content -LiteralPath crates/rune-window/src/win32/keyboard/tests.rs -Encoding ascii
+$env:PROFILE_OUTPUT = Join-Path $PWD layout.txt
+cargo test -p rune-window --lib --features windows --profile perf measure_layout_cache -- --test-threads=1 --nocapture
+Get-FileHash $env:PROFILE_OUTPUT
+```
+
+Keep the active keyboard layout unchanged between runs. The test warms it once, rebuilds it 51 times and reports live Rust heap growth before dropping each result. Compare the digests of the sorted modifier and number-pad mappings and the reported AltGr flag. Time includes allocation counting. For the reported pairs, save each test executable printed by Cargo, prime each one, then alternate them for eight rounds with the same test filter and a separate output path for each build. Windows can warm this cache in a background thread, so a shorter build time does not imply an earlier frame.
+
 ## Profile Windows motion
 
 Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.
@@ -289,7 +328,7 @@ Rune samples the CPU glyph cache and logical GPU resources on the return frame. 
 
 Use fresh, disposable reading-list builds with `sample-library`. Both checks change the first book’s state in memory, verify **2499 read**, and select **Finished**. Run these outside timed comparisons.
 
-On Windows pass the generated executable to [the UI Automation script](accessibility_windows.ps1). It starts its own process and invokes the accessible toggle patterns.
+On Windows pass the generated executable to [the UI Automation script](accessibility_windows.ps1). It starts its own process, sets an unmatched query, searches for a title, clears the field and invokes the accessible toggle patterns.
 
 ```powershell
 .\benchmarks\accessibility_windows.ps1 -Exe target/benchbooks/target/release/benchbooks.exe
