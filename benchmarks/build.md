@@ -360,6 +360,43 @@ foreach ($mode in 'code','heap','paint') {
 
 `heap` measures successful allocations and reallocations on the calling thread. Start after creating the runtime and attaching text. Measure `frame` alone initially, then each filter update through the end of its frame. A reallocation counts its full new size as allocated and its old size as freed. The CPU painter and image hash run after each measurement. `launch` measures the instrumented window separately. For `paint` compare the same viewport, step and repeat across builds. The verification pass hashes every frame. Timed passes hash the beginning, midpoint and end. `live` measures update plus encode time for 60 frames per step and counts gaps above 25 ms.
 
+### Attribute runtime code and test retained region updates
+
+Use [the same release setup](#compare-windows-runtime-builds) with these changes. Start with a fresh reading list from Birlinn `e5249d71e`, **keep its stack keys** and use the current versions of all four benchmark drivers, including `paint_window.rs`. Use `target/paint-rune` for the local Rune [Cargo overrides](#compare-live-windows-paint-times) and `procwatch`. Keep embedded fonts, accessibility, editing, retained paint, partial damage and CPU rendering in every build.
+
+Build a plain release and the four drivers for each row using the commands above. Give each build its own empty target directory. Run the first two on [Rune edb144ea0](https://github.com/anomalyco/rune/commit/edb144ea0e57f5d436500664d5cbbbdef01599b2) and the last two on [the experimental branch](https://github.com/jtwebman/rune/compare/edb144ea0e57f5d436500664d5cbbbdef01599b2...dfee29714965f9d3be06b58fdce8c779a8283258). The Rune feature is available only on that branch.
+
+| Directory | Rune revision | Changes for both the normal app and benchmark drivers |
+| --- | --- | --- |
+| `base` | `edb144ea0e57f5d436500664d5cbbbdef01599b2` | None |
+| `abort` | Same as base | Set `panic = "abort"` in the generated app's existing `[profile.release]` section. Restore the original profile immediately after building this row. |
+| `lean` | `dfee29714965f9d3be06b58fdce8c779a8283258` | Keep `default-features = false` and the same features as base |
+| `enabled` | Same as lean | Also enable `rune/retained-splice` |
+
+From the Birlinn root, compare the four releases in the same run and check UI Automation after the timed runs. Both Rune revisions have the same method definitions, so they can use a common source index. For other comparisons, pass the checkout that built the executables. `--runtime-source` is optional and requires `code` and `--rustfilt`.
+
+```powershell
+$builds = @('target/base','target/lean','target/abort','target/enabled')
+python -B benchmarks/runtime_windows.py code target/modules.jsonl @builds --rustfilt target/runtime-tools/bin/rustfilt.exe --runtime-source target/paint-rune
+foreach ($mode in 'heap','paint','launch','live') {
+    python -B benchmarks/runtime_windows.py $mode "target/modules-$mode.jsonl" @builds
+}
+foreach ($build in $builds) {
+    .\benchmarks\accessibility_windows.ps1 -Exe "$build/currentbooks.exe"
+}
+python -B -m unittest discover -s benchmarks -p test_runtime_map.py
+```
+
+[The source index](runtime_map.py) searches inherent `RuntimeCore` implementations and attributes each method to a runtime subdirectory only when the definitions agree. Other direct symbols use their demangled module paths. Unresolved methods and symbols that only mention a runtime type have their own buckets. MSVC cleanup handlers are charged to their parent and also shown as a separate subtotal. Do not add this subtotal or the largest methods to the subsystem totals.
+
+To exercise the region API itself, run the integration test from the patched Rune checkout. We used `CARGO_PROFILE_TEST_DEBUG=0` for the native tests. On this revision, bare `--no-default-features` leaves the workspace test helpers without `serde_json`. Include `json` in the test commands. The measured reading-list builds omit it.
+
+```powershell
+$features = "json,accessibility,embedded-fonts,partial-damage,retained-paint,text-edit,cpu-boot"
+cargo test --locked -p rune --test retained_splice --no-default-features --features $features
+cargo test --locked -p rune --test retained_splice --no-default-features --features "$features,retained-splice"
+```
+
 ## Profile Windows motion
 
 Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.

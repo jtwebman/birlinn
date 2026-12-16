@@ -1,0 +1,3929 @@
+{
+  "platform": "Windows x64, i9-12900K, Rust 1.99.1 MSVC release, CPU, 100% scaling, 60 Hz",
+  "birlinn": "e5249d71ea375a00be534978d1b94502ff72aedc",
+  "rune": "edb144ea0e57f5d436500664d5cbbbdef01599b2",
+  "patch": "dfee29714965f9d3be06b58fdce8c779a8283258",
+  "builds": {
+    "base": "unmodified",
+    "lean": "patch with retained-splice disabled",
+    "enabled": "patch with retained-splice enabled",
+    "abort": "unmodified with panic abort"
+  },
+  "units": {
+    "code": "bytes. runtime_detail subsystems partition rune::runtime. Other subtotals overlap.",
+    "heap": "one calling thread, requests including reallocations, gross bytes requested, bytes freed",
+    "launch": "warm launch marks in ms, private bytes at 3 seconds",
+    "paint": "ns, median work and 95th percentile, cases [width,height,scroll px] with zero for resize",
+    "live": "median and p95 of update and encode in ns, late counts gaps over 25 ms"
+  },
+  "driver_sha256": {
+    "code": {
+      "base": "51e8a232f5e82b1f8e623d8e59ab47f6debd80a872b43fb187865b51f45510b4",
+      "lean": "f7e3c256c60a0ec9a990232d17dc09956739f2ba0aa5a22ce8f69cf5dc723889",
+      "abort": "30234a7d5eac91a445dfa4bcdbbaae225619fd0dd3872f36dec391ad2aeadc34",
+      "enabled": "20f6f6a9aab7a3d145306308d8bfe49aa101eca8bf86e308923b146cb9b358e6"
+    },
+    "heap": {
+      "base": "56193098c5d7e3e5159e1cca8697c9745900cb8c15fec1e9dd0e45dcefd67156",
+      "lean": "d03ee88b764a5a4d34220b3656075eda911f5eb29ba4f0abd809ef15209e3291",
+      "abort": "0e4e0c7df6df2d94ad6421199d2c557aafab200bdc07ab45035c5da03fdfa1ca",
+      "enabled": "114b105df2cd867524e51e6272101c5a368676923b8b8b62dee60d64b2a42ee4"
+    },
+    "pure-paint": {
+      "base": "a6babf6ae46e050ea9f446c080be1069d55ed4238148abd9d610a36062583a44",
+      "lean": "cd9d180ec590d4becaaa756cb1883c2fdc551cf99352b2341cd0cef83bc0c3f5",
+      "abort": "8d292e04ef24a1c1a1aade227efe86d49e6145c78d1ce039fc809d148009800e",
+      "enabled": "20d41b1c82907eeda185748e116081286d0e4791533cd80c8b7364f00285dbe7"
+    },
+    "launch": {
+      "base": "3c662b4c9d5f3fe77bd2c696f0f3c7044a6a3a23d343c85234282cf42c113dc8",
+      "lean": "02da7b3ef6c379afae8bb2b18e785e961ccf664c12e572510e49abac64130e3f",
+      "abort": "cdfca9e7f88f4a37e4512bddc8d021ee4e33e3e62879734b2d7e35ef6003ab04",
+      "enabled": "4a2b3de9ec05ca660ba18a68f7cd1dfb6cb6e36b50f4ae77bb5b8bb4b24694a5"
+    },
+    "live": {
+      "base": "62f58e582368a47b804de4698765a754916dbde170573dfba744fd74d4029ac7",
+      "lean": "7fee1b27c746cd85847c3706cb3a9f6568d86ad4f8b12d29f2bda8ff2b7ec8a7",
+      "abort": "68d545c57e01d806873b728cbe128bad3e004525f6605f92ea27bbdccd13c5ff",
+      "enabled": "4fbbb3469a7e6200697bb4ac8bac4194d3762d7a533ef7faf743c407e41fe00a"
+    }
+  },
+  "code": [
+    {
+      "build": "base",
+      "sha256": "51e8a232f5e82b1f8e623d8e59ab47f6debd80a872b43fb187865b51f45510b4",
+      "bytes": 36207616,
+      "file_sections": {
+        ".text": 29344256,
+        ".rdata": 5881856,
+        ".data": 62976,
+        ".pdata": 863232,
+        ".reloc": 54272,
+        "headers_and_padding": 1024
+      },
+      "rune_family": 26834777,
+      "largest_objects": {
+        "rune": 13654110,
+        "rune_text": 4428327,
+        "rune_render": 2580096,
+        "rune_el": 1438272,
+        "birlinn_app": 1071058,
+        "skrifa": 602427,
+        "rune_image": 532091,
+        "rune_gpu": 528672,
+        "rune_edit": 506032,
+        "rune_layout": 487824,
+        "rune_core": 464080,
+        "rune_a11y": 444144
+      },
+      "rune_symbol_groups": {
+        "rune::runtime": 8920451,
+        "rune (other)": 2217125,
+        "rune::window": 1336985,
+        "rune::render": 590496,
+        "rune::a11y": 589053,
+        "rune_core::shape": 328672,
+        "rune_core (other)": 135408
+      },
+      "runtime_detail": {
+        "subsystems": {
+          "commit": 1960704,
+          "paint": 1802320,
+          "input": 1632016,
+          "other or type reference": 1111075,
+          "selection": 647744,
+          "scroll": 382480,
+          "motion": 295296,
+          "frame": 244496,
+          "virtual_list": 209840,
+          "types": 111040,
+          "elements": 110048,
+          "layout_read": 63552,
+          "pick": 48208,
+          "unresolved method": 39280,
+          "rest": 38240,
+          "init": 32064,
+          "anchor": 27024,
+          "virtual_items": 26352,
+          "panic_recovery": 24656,
+          "turn": 18608,
+          "text_fill": 16000,
+          "visible": 13456,
+          "hooks": 11776,
+          "window_requests": 8416,
+          "subtree_capture": 7152,
+          "key_index": 6448,
+          "edge_pump": 5920,
+          "shared_state": 5296,
+          "node_lists": 4944,
+          "host_hooks_bootstrap": 2928,
+          "api": 2464,
+          "node_index": 2272,
+          "selection_rects_host": 1616,
+          "semantic": 1504,
+          "cx": 1424,
+          "font_families": 880,
+          "layout_seed": 848,
+          "drag_out_host": 736,
+          "system_settings": 480,
+          "web": 304,
+          "event_log": 288,
+          "playground": 128,
+          "tooling_hooks": 128
+        },
+        "msvc_cleanup_bytes": 1345616,
+        "largest_core_methods": {
+          "apply": 112000,
+          "finalize_apply": 75360,
+          "build": 73024,
+          "apply_growth_stack": 57088,
+          "sync_requested_focus": 50592,
+          "elements": 46816,
+          "run_live_size_patches": 43472,
+          "paint_leaf_text": 42576,
+          "paint_isolated_node": 40032,
+          "place_growth_rows_cold": 35856,
+          "element_at_within": 35728,
+          "paint_node_box": 35344,
+          "latch_after_picks_cold": 34336,
+          "dispatch_action_inner": 33904,
+          "finish_scroll_requests": 33072
+        }
+      }
+    },
+    {
+      "build": "lean",
+      "sha256": "f7e3c256c60a0ec9a990232d17dc09956739f2ba0aa5a22ce8f69cf5dc723889",
+      "bytes": 36034048,
+      "file_sections": {
+        ".text": 29159936,
+        ".rdata": 5897216,
+        ".data": 62976,
+        ".pdata": 858624,
+        ".reloc": 54272,
+        "headers_and_padding": 1024
+      },
+      "rune_family": 26649691,
+      "largest_objects": {
+        "rune": 13480960,
+        "rune_text": 4425495,
+        "rune_render": 2580528,
+        "rune_el": 1432688,
+        "birlinn_app": 1070944,
+        "skrifa": 602523,
+        "rune_image": 531979,
+        "rune_gpu": 526144,
+        "rune_edit": 509264,
+        "rune_layout": 485360,
+        "rune_core": 464224,
+        "rune_a11y": 442512
+      },
+      "rune_symbol_groups": {
+        "rune::runtime": 8750242,
+        "rune (other)": 2195898,
+        "rune::window": 1342665,
+        "rune::render": 607849,
+        "rune::a11y": 584306,
+        "rune_core::shape": 328672,
+        "rune_core (other)": 135552
+      },
+      "runtime_detail": {
+        "subsystems": {
+          "commit": 1854496,
+          "paint": 1801632,
+          "input": 1634848,
+          "other or type reference": 1046738,
+          "selection": 651904,
+          "scroll": 385040,
+          "motion": 292656,
+          "frame": 244272,
+          "virtual_list": 209840,
+          "elements": 109472,
+          "types": 101088,
+          "layout_read": 63472,
+          "pick": 48208,
+          "unresolved method": 39360,
+          "rest": 38240,
+          "init": 32064,
+          "anchor": 27024,
+          "virtual_items": 25536,
+          "panic_recovery": 24528,
+          "turn": 18608,
+          "text_fill": 16000,
+          "visible": 13456,
+          "hooks": 12224,
+          "window_requests": 10064,
+          "key_index": 7296,
+          "subtree_capture": 7152,
+          "edge_pump": 5648,
+          "node_index": 5296,
+          "shared_state": 5296,
+          "node_lists": 4944,
+          "host_hooks_bootstrap": 3264,
+          "api": 2464,
+          "selection_rects_host": 1616,
+          "semantic": 1504,
+          "cx": 1424,
+          "font_families": 880,
+          "layout_seed": 848,
+          "drag_out_host": 512,
+          "system_settings": 480,
+          "web": 304,
+          "event_log": 288,
+          "playground": 128,
+          "tooling_hooks": 128
+        },
+        "msvc_cleanup_bytes": 1289568,
+        "largest_core_methods": {
+          "apply": 112000,
+          "finalize_apply": 75360,
+          "build": 73024,
+          "apply_growth_stack": 57088,
+          "sync_requested_focus": 50592,
+          "elements": 46240,
+          "run_live_size_patches": 43472,
+          "paint_leaf_text": 42576,
+          "paint_isolated_node": 39968,
+          "place_growth_rows_cold": 35856,
+          "element_at_within": 35728,
+          "paint_node_box": 35344,
+          "latch_after_picks_cold": 34336,
+          "dispatch_action_inner": 33904,
+          "finish_scroll_requests": 33072
+        }
+      }
+    },
+    {
+      "build": "abort",
+      "sha256": "30234a7d5eac91a445dfa4bcdbbaae225619fd0dd3872f36dec391ad2aeadc34",
+      "bytes": 26928640,
+      "file_sections": {
+        ".text": 23762944,
+        ".rdata": 2792448,
+        ".data": 62976,
+        ".pdata": 254976,
+        ".reloc": 54272,
+        "headers_and_padding": 1024
+      },
+      "rune_family": 21748057,
+      "largest_objects": {
+        "rune": 11089365,
+        "rune_text": 3875786,
+        "rune_render": 1957643,
+        "rune_el": 950624,
+        "birlinn_app": 601376,
+        "skrifa": 593259,
+        "rune_layout": 444484,
+        "rune_edit": 432992,
+        "rune_image": 416350,
+        "harfrust": 414706,
+        "rune_core": 409632,
+        "rune_gpu": 392823
+      },
+      "rune_symbol_groups": {
+        "rune::runtime": 7448840,
+        "rune (other)": 1534022,
+        "rune::window": 1072505,
+        "rune::render": 536417,
+        "rune::a11y": 497581,
+        "rune_core::shape": 290864,
+        "rune_core (other)": 118768
+      },
+      "runtime_detail": {
+        "subsystems": {
+          "paint": 1702128,
+          "commit": 1521728,
+          "input": 1362576,
+          "other or type reference": 796818,
+          "selection": 537616,
+          "scroll": 362320,
+          "motion": 259030,
+          "frame": 194320,
+          "virtual_list": 168896,
+          "types": 95200,
+          "elements": 87056,
+          "layout_read": 53376,
+          "pick": 42096,
+          "unresolved method": 32976,
+          "init": 30128,
+          "rest": 29008,
+          "anchor": 26976,
+          "panic_recovery": 26000,
+          "turn": 18576,
+          "virtual_items": 17984,
+          "text_fill": 14304,
+          "visible": 12080,
+          "hooks": 10192,
+          "key_index": 7104,
+          "window_requests": 5808,
+          "edge_pump": 5616,
+          "shared_state": 4992,
+          "node_lists": 4736,
+          "host_hooks_bootstrap": 4528,
+          "subtree_capture": 3920,
+          "node_index": 2272,
+          "api": 1568,
+          "semantic": 1488,
+          "selection_rects_host": 1152,
+          "cx": 944,
+          "font_families": 752,
+          "drag_out_host": 736,
+          "system_settings": 640,
+          "layout_seed": 448,
+          "web": 304,
+          "event_log": 192,
+          "playground": 128,
+          "tooling_hooks": 128
+        },
+        "msvc_cleanup_bytes": 0,
+        "largest_core_methods": {
+          "apply": 96224,
+          "build": 73184,
+          "apply_growth_stack": 51136,
+          "finalize_apply": 43568,
+          "sync_requested_focus": 42384,
+          "paint_isolated_node": 41808,
+          "elements": 36880,
+          "paint_node_box": 35584,
+          "paint_leaf_text": 34864,
+          "run_live_size_patches": 33296,
+          "place_growth_rows_cold": 32512,
+          "element_at_within": 31424,
+          "begin_paint_frame": 30928,
+          "paint_text_glyphs": 30864,
+          "latch_after_picks_cold": 29600
+        }
+      }
+    },
+    {
+      "build": "enabled",
+      "sha256": "20f6f6a9aab7a3d145306308d8bfe49aa101eca8bf86e308923b146cb9b358e6",
+      "bytes": 36280320,
+      "file_sections": {
+        ".text": 29369856,
+        ".rdata": 5928960,
+        ".data": 62976,
+        ".pdata": 863232,
+        ".reloc": 54272,
+        "headers_and_padding": 1024
+      },
+      "rune_family": 26849641,
+      "largest_objects": {
+        "rune": 13666798,
+        "rune_text": 4428871,
+        "rune_render": 2584080,
+        "rune_el": 1437104,
+        "birlinn_app": 1080738,
+        "skrifa": 602523,
+        "rune_image": 531979,
+        "rune_gpu": 525632,
+        "rune_edit": 509264,
+        "rune_layout": 485360,
+        "rune_core": 464752,
+        "rune_a11y": 442512
+      },
+      "rune_symbol_groups": {
+        "rune::runtime": 8920611,
+        "rune (other)": 2203941,
+        "rune::window": 1362697,
+        "rune::render": 590496,
+        "rune::a11y": 589053,
+        "rune_core::shape": 328672,
+        "rune_core (other)": 136080
+      },
+      "runtime_detail": {
+        "subsystems": {
+          "commit": 1960704,
+          "paint": 1802320,
+          "input": 1632016,
+          "other or type reference": 1111171,
+          "selection": 647744,
+          "scroll": 382480,
+          "motion": 295296,
+          "frame": 244496,
+          "virtual_list": 209840,
+          "types": 111104,
+          "elements": 110048,
+          "layout_read": 63552,
+          "pick": 48208,
+          "unresolved method": 39280,
+          "rest": 38240,
+          "init": 32064,
+          "anchor": 27024,
+          "virtual_items": 26352,
+          "panic_recovery": 24656,
+          "turn": 18608,
+          "text_fill": 16000,
+          "visible": 13456,
+          "hooks": 11776,
+          "window_requests": 8416,
+          "subtree_capture": 7152,
+          "key_index": 6448,
+          "edge_pump": 5920,
+          "shared_state": 5296,
+          "node_lists": 4944,
+          "host_hooks_bootstrap": 2928,
+          "api": 2464,
+          "node_index": 2272,
+          "selection_rects_host": 1616,
+          "semantic": 1504,
+          "cx": 1424,
+          "font_families": 880,
+          "layout_seed": 848,
+          "drag_out_host": 736,
+          "system_settings": 480,
+          "web": 304,
+          "event_log": 288,
+          "playground": 128,
+          "tooling_hooks": 128
+        },
+        "msvc_cleanup_bytes": 1345616,
+        "largest_core_methods": {
+          "apply": 112000,
+          "finalize_apply": 75360,
+          "build": 73024,
+          "apply_growth_stack": 57088,
+          "sync_requested_focus": 50592,
+          "elements": 46816,
+          "run_live_size_patches": 43472,
+          "paint_leaf_text": 42576,
+          "paint_isolated_node": 40032,
+          "place_growth_rows_cold": 35856,
+          "element_at_within": 35728,
+          "paint_node_box": 35344,
+          "latch_after_picks_cold": 34336,
+          "dispatch_action_inner": 33904,
+          "finish_scroll_requests": 33072
+        }
+      }
+    }
+  ],
+  "heap_same_in_all_16_runs": {
+    "first": {
+      "requests": 3426,
+      "allocated": 5007549,
+      "freed": 3310811,
+      "digest": "b3347ee64c8a1aca"
+    },
+    "read": {
+      "requests": 908,
+      "allocated": 617778,
+      "freed": 240241,
+      "digest": "098726cd234b0e83"
+    },
+    "all": {
+      "requests": 1266,
+      "allocated": 1202267,
+      "freed": 481640,
+      "digest": "b3347ee64c8a1aca"
+    },
+    "unread": {
+      "requests": 714,
+      "allocated": 651016,
+      "freed": 699772,
+      "digest": "2f162bac96bed7b4"
+    },
+    "restore": {
+      "requests": 640,
+      "allocated": 1126838,
+      "freed": 678974,
+      "digest": "b3347ee64c8a1aca"
+    }
+  },
+  "all_pixels": [
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "verified": "de6e87cc47e609b4",
+      "timed": "ce28605c2a3ee2e6"
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "verified": "a4cb686d11b4b671",
+      "timed": "0d22fd8238897239"
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "verified": "4e1e42bbf449aa30",
+      "timed": "28becafa8161a8e7"
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "verified": "cc852b86f12007ab",
+      "timed": "acc3bb11a14f2b2e"
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "verified": "5439963a550c2e86",
+      "timed": "2567c3478d158f83"
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "verified": "df34005709a50fe1",
+      "timed": "00c7fb3bf16e8721"
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "verified": "8091fdaf5bfae185",
+      "timed": "de7383c50d23a17c"
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "verified": "950905ce4c3746c2",
+      "timed": "121afe70b43585a3"
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "verified": "ebcdb59b1bc7b501",
+      "timed": "85cf04f1df0fe8e1"
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "verified": "709a25863a7ba8ee",
+      "timed": "0a26e7ae14bab8e9"
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "verified": "044725b558f63d77",
+      "timed": "a3abc290a5ee5979"
+    }
+  ],
+  "launch": [
+    {
+      "build": "base",
+      "repeat": 0,
+      "first_ms": 69.968,
+      "ready_ms": 77.79,
+      "layout_ms": 19.382000000000005,
+      "private_bytes": 19021824
+    },
+    {
+      "build": "lean",
+      "repeat": 0,
+      "first_ms": 66.885,
+      "ready_ms": 74.886,
+      "layout_ms": 18.851000000000003,
+      "private_bytes": 19218432
+    },
+    {
+      "build": "abort",
+      "repeat": 0,
+      "first_ms": 76.496,
+      "ready_ms": 85.452,
+      "layout_ms": 21.067999999999998,
+      "private_bytes": 19279872
+    },
+    {
+      "build": "enabled",
+      "repeat": 0,
+      "first_ms": 64.39,
+      "ready_ms": 71.311,
+      "layout_ms": 18.122,
+      "private_bytes": 19165184
+    },
+    {
+      "build": "lean",
+      "repeat": 1,
+      "first_ms": 70.545,
+      "ready_ms": 78.66,
+      "layout_ms": 18.918,
+      "private_bytes": 18964480
+    },
+    {
+      "build": "abort",
+      "repeat": 1,
+      "first_ms": 69.567,
+      "ready_ms": 77.898,
+      "layout_ms": 20.506,
+      "private_bytes": 19001344
+    },
+    {
+      "build": "enabled",
+      "repeat": 1,
+      "first_ms": 67.913,
+      "ready_ms": 75.441,
+      "layout_ms": 18.698,
+      "private_bytes": 18976768
+    },
+    {
+      "build": "base",
+      "repeat": 1,
+      "first_ms": 68.398,
+      "ready_ms": 76.387,
+      "layout_ms": 18.222999999999995,
+      "private_bytes": 18829312
+    },
+    {
+      "build": "abort",
+      "repeat": 2,
+      "first_ms": 63.161,
+      "ready_ms": 71.094,
+      "layout_ms": 18.034000000000002,
+      "private_bytes": 18898944
+    },
+    {
+      "build": "enabled",
+      "repeat": 2,
+      "first_ms": 50.569,
+      "ready_ms": 56.905,
+      "layout_ms": 11.011999999999997,
+      "private_bytes": 18997248
+    },
+    {
+      "build": "base",
+      "repeat": 2,
+      "first_ms": 72.261,
+      "ready_ms": 79.601,
+      "layout_ms": 18.896,
+      "private_bytes": 18911232
+    },
+    {
+      "build": "lean",
+      "repeat": 2,
+      "first_ms": 65.36,
+      "ready_ms": 72.565,
+      "layout_ms": 17.519000000000002,
+      "private_bytes": 19296256
+    },
+    {
+      "build": "enabled",
+      "repeat": 3,
+      "first_ms": 63.369,
+      "ready_ms": 70.313,
+      "layout_ms": 17.425,
+      "private_bytes": 19345408
+    },
+    {
+      "build": "base",
+      "repeat": 3,
+      "first_ms": 66.698,
+      "ready_ms": 73.422,
+      "layout_ms": 18.432000000000002,
+      "private_bytes": 19116032
+    },
+    {
+      "build": "lean",
+      "repeat": 3,
+      "first_ms": 70.167,
+      "ready_ms": 77.841,
+      "layout_ms": 18.695,
+      "private_bytes": 19025920
+    },
+    {
+      "build": "abort",
+      "repeat": 3,
+      "first_ms": 69.325,
+      "ready_ms": 76.143,
+      "layout_ms": 18.675999999999995,
+      "private_bytes": 18976768
+    },
+    {
+      "build": "enabled",
+      "repeat": 4,
+      "first_ms": 65.763,
+      "ready_ms": 72.793,
+      "layout_ms": 18.212,
+      "private_bytes": 18944000
+    },
+    {
+      "build": "abort",
+      "repeat": 4,
+      "first_ms": 65.029,
+      "ready_ms": 71.899,
+      "layout_ms": 18.009999999999998,
+      "private_bytes": 18907136
+    },
+    {
+      "build": "lean",
+      "repeat": 4,
+      "first_ms": 62.428,
+      "ready_ms": 71.261,
+      "layout_ms": 15.832999999999998,
+      "private_bytes": 19333120
+    },
+    {
+      "build": "base",
+      "repeat": 4,
+      "first_ms": 71.098,
+      "ready_ms": 78.18,
+      "layout_ms": 19.598000000000003,
+      "private_bytes": 19005440
+    },
+    {
+      "build": "abort",
+      "repeat": 5,
+      "first_ms": 57.363,
+      "ready_ms": 64.131,
+      "layout_ms": 13.474,
+      "private_bytes": 18714624
+    },
+    {
+      "build": "lean",
+      "repeat": 5,
+      "first_ms": 66.182,
+      "ready_ms": 74.675,
+      "layout_ms": 17.091,
+      "private_bytes": 19042304
+    },
+    {
+      "build": "base",
+      "repeat": 5,
+      "first_ms": 69.213,
+      "ready_ms": 76.608,
+      "layout_ms": 19.447000000000003,
+      "private_bytes": 18739200
+    },
+    {
+      "build": "enabled",
+      "repeat": 5,
+      "first_ms": 70.879,
+      "ready_ms": 78.352,
+      "layout_ms": 18.663000000000004,
+      "private_bytes": 18833408
+    },
+    {
+      "build": "lean",
+      "repeat": 6,
+      "first_ms": 69.457,
+      "ready_ms": 76.061,
+      "layout_ms": 18.601000000000006,
+      "private_bytes": 18964480
+    },
+    {
+      "build": "base",
+      "repeat": 6,
+      "first_ms": 67.977,
+      "ready_ms": 75.779,
+      "layout_ms": 18.852,
+      "private_bytes": 18870272
+    },
+    {
+      "build": "enabled",
+      "repeat": 6,
+      "first_ms": 64.874,
+      "ready_ms": 72.479,
+      "layout_ms": 17.993000000000002,
+      "private_bytes": 18923520
+    },
+    {
+      "build": "abort",
+      "repeat": 6,
+      "first_ms": 59.837,
+      "ready_ms": 68.91,
+      "layout_ms": 10.966999999999999,
+      "private_bytes": 18714624
+    },
+    {
+      "build": "base",
+      "repeat": 7,
+      "first_ms": 66.146,
+      "ready_ms": 72.568,
+      "layout_ms": 17.214000000000002,
+      "private_bytes": 18907136
+    },
+    {
+      "build": "enabled",
+      "repeat": 7,
+      "first_ms": 61.545,
+      "ready_ms": 70.355,
+      "layout_ms": 12.060000000000002,
+      "private_bytes": 19218432
+    },
+    {
+      "build": "abort",
+      "repeat": 7,
+      "first_ms": 81.537,
+      "ready_ms": 92.065,
+      "layout_ms": 20.405,
+      "private_bytes": 19075072
+    },
+    {
+      "build": "lean",
+      "repeat": 7,
+      "first_ms": 60.805,
+      "ready_ms": 67.696,
+      "layout_ms": 17.906000000000002,
+      "private_bytes": 19001344
+    }
+  ],
+  "paint": [
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "first": 14094400,
+      "total": 703650.0,
+      "p95": 1055300,
+      "update": 237650.0,
+      "plan": 298100.0,
+      "move": 36550.0,
+      "raster": 39350.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "first": 14794700,
+      "total": 697650.0,
+      "p95": 1074500,
+      "update": 241800.0,
+      "plan": 300650.0,
+      "move": 37500.0,
+      "raster": 40700.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "first": 13974900,
+      "total": 667600.0,
+      "p95": 989200,
+      "update": 242300.0,
+      "plan": 285100.0,
+      "move": 35900.0,
+      "raster": 39700.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "first": 14377800,
+      "total": 685850.0,
+      "p95": 979000,
+      "update": 237450.0,
+      "plan": 292650.0,
+      "move": 36450.0,
+      "raster": 39450.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "first": 13920900,
+      "total": 689750.0,
+      "p95": 997600,
+      "update": 240300.0,
+      "plan": 294150.0,
+      "move": 36800.0,
+      "raster": 41400.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "first": 13990000,
+      "total": 725000.0,
+      "p95": 965600,
+      "update": 244400.0,
+      "plan": 297050.0,
+      "move": 36600.0,
+      "raster": 39300.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "first": 14780500,
+      "total": 711150.0,
+      "p95": 1142100,
+      "update": 244800.0,
+      "plan": 307900.0,
+      "move": 36850.0,
+      "raster": 39550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "first": 14282000,
+      "total": 699150.0,
+      "p95": 991900,
+      "update": 243900.0,
+      "plan": 299700.0,
+      "move": 36300.0,
+      "raster": 39050.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "first": 13927600,
+      "total": 693750.0,
+      "p95": 961100,
+      "update": 241600.0,
+      "plan": 290450.0,
+      "move": 36300.0,
+      "raster": 39150.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "first": 14459300,
+      "total": 706100.0,
+      "p95": 1009200,
+      "update": 247550.0,
+      "plan": 300900.0,
+      "move": 36100.0,
+      "raster": 39650.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "first": 14430900,
+      "total": 689200.0,
+      "p95": 1003900,
+      "update": 240950.0,
+      "plan": 290450.0,
+      "move": 37500.0,
+      "raster": 39750.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "first": 14421200,
+      "total": 714550.0,
+      "p95": 1048500,
+      "update": 242800.0,
+      "plan": 300100.0,
+      "move": 37050.0,
+      "raster": 41300.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "first": 14345300,
+      "total": 713250.0,
+      "p95": 1077300,
+      "update": 238700.0,
+      "plan": 310900.0,
+      "move": 37500.0,
+      "raster": 40000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "first": 14014800,
+      "total": 702800.0,
+      "p95": 1083000,
+      "update": 241450.0,
+      "plan": 307200.0,
+      "move": 37100.0,
+      "raster": 40550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "first": 14162300,
+      "total": 714350.0,
+      "p95": 1056100,
+      "update": 243500.0,
+      "plan": 291200.0,
+      "move": 37500.0,
+      "raster": 40800.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "first": 14034900,
+      "total": 739100.0,
+      "p95": 1006400,
+      "update": 250400.0,
+      "plan": 301300.0,
+      "move": 37150.0,
+      "raster": 39150.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "first": 14344200,
+      "total": 1201850.0,
+      "p95": 1693600,
+      "update": 300250.0,
+      "plan": 377700.0,
+      "move": 194500.0,
+      "raster": 54150.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "first": 14062600,
+      "total": 1133450.0,
+      "p95": 1792200,
+      "update": 293750.0,
+      "plan": 365550.0,
+      "move": 187350.0,
+      "raster": 55200.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "first": 14387000,
+      "total": 1183200.0,
+      "p95": 1634000,
+      "update": 293450.0,
+      "plan": 360900.0,
+      "move": 172050.0,
+      "raster": 52650.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "first": 14111700,
+      "total": 1151650.0,
+      "p95": 1952000,
+      "update": 294600.0,
+      "plan": 385900.0,
+      "move": 167550.0,
+      "raster": 53500.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "first": 13840700,
+      "total": 1254000.0,
+      "p95": 2477300,
+      "update": 287650.0,
+      "plan": 427500.0,
+      "move": 213400.0,
+      "raster": 55300.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "first": 14193500,
+      "total": 1229950.0,
+      "p95": 1847700,
+      "update": 335150.0,
+      "plan": 325250.0,
+      "move": 202500.0,
+      "raster": 56350.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "first": 14401900,
+      "total": 991700.0,
+      "p95": 1360200,
+      "update": 294500.0,
+      "plan": 309850.0,
+      "move": 206750.0,
+      "raster": 53300.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "first": 14430200,
+      "total": 942900.0,
+      "p95": 1275500,
+      "update": 275800.0,
+      "plan": 300350.0,
+      "move": 188450.0,
+      "raster": 51550.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "first": 13895500,
+      "total": 935150.0,
+      "p95": 1299500,
+      "update": 277900.0,
+      "plan": 294900.0,
+      "move": 196900.0,
+      "raster": 52100.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "first": 14273800,
+      "total": 972550.0,
+      "p95": 1319700,
+      "update": 284200.0,
+      "plan": 306050.0,
+      "move": 193150.0,
+      "raster": 51950.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "first": 14154700,
+      "total": 915150.0,
+      "p95": 1233800,
+      "update": 303150.0,
+      "plan": 291700.0,
+      "move": 180100.0,
+      "raster": 55100.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "first": 13893000,
+      "total": 930500.0,
+      "p95": 1261000,
+      "update": 296950.0,
+      "plan": 294700.0,
+      "move": 192400.0,
+      "raster": 56100.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "first": 14238900,
+      "total": 952750.0,
+      "p95": 1308600,
+      "update": 296300.0,
+      "plan": 300600.0,
+      "move": 192900.0,
+      "raster": 54450.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "first": 14652300,
+      "total": 962200.0,
+      "p95": 1268600,
+      "update": 303350.0,
+      "plan": 296450.0,
+      "move": 202400.0,
+      "raster": 55550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "first": 14222600,
+      "total": 942350.0,
+      "p95": 1253100,
+      "update": 295900.0,
+      "plan": 291350.0,
+      "move": 191900.0,
+      "raster": 55500.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "first": 13809000,
+      "total": 931500.0,
+      "p95": 1248100,
+      "update": 296100.0,
+      "plan": 290900.0,
+      "move": 192350.0,
+      "raster": 55000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "first": 14354400,
+      "total": 1030100.0,
+      "p95": 1218300,
+      "update": 546450.0,
+      "plan": 275550.0,
+      "move": 84650.0,
+      "raster": 69750.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "first": 14362200,
+      "total": 995450.0,
+      "p95": 1288600,
+      "update": 542250.0,
+      "plan": 273700.0,
+      "move": 87600.0,
+      "raster": 73900.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "first": 13886000,
+      "total": 996450.0,
+      "p95": 1255400,
+      "update": 549250.0,
+      "plan": 279150.0,
+      "move": 89750.0,
+      "raster": 71950.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "first": 14334100,
+      "total": 1019100.0,
+      "p95": 1255400,
+      "update": 547650.0,
+      "plan": 280350.0,
+      "move": 86700.0,
+      "raster": 68950.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "first": 14088800,
+      "total": 1012700.0,
+      "p95": 1247400,
+      "update": 525300.0,
+      "plan": 279100.0,
+      "move": 90850.0,
+      "raster": 73000.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "first": 13836800,
+      "total": 1036300.0,
+      "p95": 1222000,
+      "update": 549950.0,
+      "plan": 276850.0,
+      "move": 88800.0,
+      "raster": 70500.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "first": 14384100,
+      "total": 1022900.0,
+      "p95": 1290400,
+      "update": 549300.0,
+      "plan": 278900.0,
+      "move": 91850.0,
+      "raster": 71200.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "first": 14166400,
+      "total": 1044500.0,
+      "p95": 1283900,
+      "update": 562300.0,
+      "plan": 283000.0,
+      "move": 91200.0,
+      "raster": 70100.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "first": 13970200,
+      "total": 1074400.0,
+      "p95": 1378200,
+      "update": 545200.0,
+      "plan": 298500.0,
+      "move": 91450.0,
+      "raster": 71350.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "first": 14366200,
+      "total": 1083900.0,
+      "p95": 1415900,
+      "update": 549950.0,
+      "plan": 319150.0,
+      "move": 90150.0,
+      "raster": 70000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "first": 14174900,
+      "total": 1078600.0,
+      "p95": 1419600,
+      "update": 547550.0,
+      "plan": 283600.0,
+      "move": 97650.0,
+      "raster": 77050.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "first": 14007300,
+      "total": 1058450.0,
+      "p95": 1326500,
+      "update": 558200.0,
+      "plan": 278350.0,
+      "move": 91500.0,
+      "raster": 73650.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "first": 14441400,
+      "total": 1068950.0,
+      "p95": 1322200,
+      "update": 558850.0,
+      "plan": 283550.0,
+      "move": 86600.0,
+      "raster": 69350.0
+    },
+    {
+      "build": "base",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "first": 14023000,
+      "total": 1097650.0,
+      "p95": 1350100,
+      "update": 553250.0,
+      "plan": 295750.0,
+      "move": 86000.0,
+      "raster": 71500.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "first": 14003100,
+      "total": 1081750.0,
+      "p95": 1385600,
+      "update": 562050.0,
+      "plan": 285800.0,
+      "move": 84650.0,
+      "raster": 72850.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "first": 13958500,
+      "total": 1062400.0,
+      "p95": 1326800,
+      "update": 525000.0,
+      "plan": 288950.0,
+      "move": 95550.0,
+      "raster": 72000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "first": 14734400,
+      "total": 1689100.0,
+      "p95": 2337800,
+      "update": 327050.0,
+      "plan": 420600.0,
+      "move": 586150.0,
+      "raster": 51250.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "first": 14970400,
+      "total": 1617800.0,
+      "p95": 2412700,
+      "update": 333200.0,
+      "plan": 407150.0,
+      "move": 591750.0,
+      "raster": 51300.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "first": 14680100,
+      "total": 1664550.0,
+      "p95": 2305400,
+      "update": 329550.0,
+      "plan": 423200.0,
+      "move": 594800.0,
+      "raster": 50700.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "first": 14730800,
+      "total": 1700400.0,
+      "p95": 2366100,
+      "update": 325250.0,
+      "plan": 430000.0,
+      "move": 610300.0,
+      "raster": 51550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "first": 14734400,
+      "total": 1725200.0,
+      "p95": 2364800,
+      "update": 327350.0,
+      "plan": 409600.0,
+      "move": 660500.0,
+      "raster": 50800.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "first": 15264800,
+      "total": 1701400.0,
+      "p95": 2463100,
+      "update": 334900.0,
+      "plan": 409000.0,
+      "move": 680550.0,
+      "raster": 50200.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "first": 15016300,
+      "total": 1729350.0,
+      "p95": 2305100,
+      "update": 323350.0,
+      "plan": 418300.0,
+      "move": 606600.0,
+      "raster": 50250.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "first": 15091400,
+      "total": 1620750.0,
+      "p95": 2380700,
+      "update": 330950.0,
+      "plan": 408650.0,
+      "move": 631550.0,
+      "raster": 50750.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "first": 14576500,
+      "total": 1705200.0,
+      "p95": 2649900,
+      "update": 333300.0,
+      "plan": 414550.0,
+      "move": 632700.0,
+      "raster": 51150.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "first": 14880500,
+      "total": 1674250.0,
+      "p95": 2347000,
+      "update": 327800.0,
+      "plan": 420900.0,
+      "move": 598950.0,
+      "raster": 50350.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "first": 14838700,
+      "total": 1748100.0,
+      "p95": 2642100,
+      "update": 331800.0,
+      "plan": 429000.0,
+      "move": 689200.0,
+      "raster": 50550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "first": 14565400,
+      "total": 1715650.0,
+      "p95": 2407100,
+      "update": 328300.0,
+      "plan": 417450.0,
+      "move": 649700.0,
+      "raster": 52850.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "first": 14861100,
+      "total": 1752700.0,
+      "p95": 2587700,
+      "update": 332200.0,
+      "plan": 425350.0,
+      "move": 715200.0,
+      "raster": 51500.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "first": 15034500,
+      "total": 1681800.0,
+      "p95": 2706700,
+      "update": 333950.0,
+      "plan": 433550.0,
+      "move": 650750.0,
+      "raster": 51850.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "first": 14964800,
+      "total": 1816850.0,
+      "p95": 2611500,
+      "update": 330600.0,
+      "plan": 422150.0,
+      "move": 707600.0,
+      "raster": 52550.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "first": 14626000,
+      "total": 1893950.0,
+      "p95": 4487100,
+      "update": 338550.0,
+      "plan": 405550.0,
+      "move": 842150.0,
+      "raster": 50550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "first": 14725500,
+      "total": 1279200.0,
+      "p95": 1577700,
+      "update": 477850.0,
+      "plan": 384550.0,
+      "move": 191350.0,
+      "raster": 78400.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "first": 14729600,
+      "total": 1265050.0,
+      "p95": 1597200,
+      "update": 471450.0,
+      "plan": 375900.0,
+      "move": 220050.0,
+      "raster": 80050.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "first": 14407600,
+      "total": 1274900.0,
+      "p95": 1580700,
+      "update": 459550.0,
+      "plan": 381650.0,
+      "move": 213550.0,
+      "raster": 80050.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "first": 14812000,
+      "total": 1207900.0,
+      "p95": 1600000,
+      "update": 485700.0,
+      "plan": 379250.0,
+      "move": 188700.0,
+      "raster": 79400.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "first": 15254700,
+      "total": 1286800.0,
+      "p95": 1585500,
+      "update": 478800.0,
+      "plan": 386500.0,
+      "move": 171550.0,
+      "raster": 79550.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "first": 14271200,
+      "total": 1135200.0,
+      "p95": 1440500,
+      "update": 457450.0,
+      "plan": 414100.0,
+      "move": 135050.0,
+      "raster": 69000.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "first": 14811300,
+      "total": 1212800.0,
+      "p95": 1519000,
+      "update": 479900.0,
+      "plan": 408650.0,
+      "move": 148350.0,
+      "raster": 68600.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "first": 15096600,
+      "total": 1253900.0,
+      "p95": 1552800,
+      "update": 484400.0,
+      "plan": 396700.0,
+      "move": 179650.0,
+      "raster": 71600.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "first": 14701800,
+      "total": 1213300.0,
+      "p95": 1550700,
+      "update": 471350.0,
+      "plan": 389550.0,
+      "move": 170750.0,
+      "raster": 78550.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "first": 14889800,
+      "total": 1230500.0,
+      "p95": 1573700,
+      "update": 491900.0,
+      "plan": 394950.0,
+      "move": 187500.0,
+      "raster": 74550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "first": 14871500,
+      "total": 1263600.0,
+      "p95": 1572300,
+      "update": 473150.0,
+      "plan": 396250.0,
+      "move": 180050.0,
+      "raster": 74750.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "first": 14752700,
+      "total": 1328500.0,
+      "p95": 1598600,
+      "update": 470800.0,
+      "plan": 406150.0,
+      "move": 192450.0,
+      "raster": 71750.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "first": 14962200,
+      "total": 1298300.0,
+      "p95": 1634300,
+      "update": 486050.0,
+      "plan": 403800.0,
+      "move": 210200.0,
+      "raster": 76000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "first": 14940100,
+      "total": 1305450.0,
+      "p95": 1653600,
+      "update": 474550.0,
+      "plan": 399150.0,
+      "move": 225500.0,
+      "raster": 69350.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "first": 14896100,
+      "total": 1329800.0,
+      "p95": 1699000,
+      "update": 485150.0,
+      "plan": 391100.0,
+      "move": 228900.0,
+      "raster": 80200.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "first": 14340900,
+      "total": 1371150.0,
+      "p95": 1721900,
+      "update": 577950.0,
+      "plan": 394300.0,
+      "move": 251000.0,
+      "raster": 72100.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "first": 15488200,
+      "total": 1726700.0,
+      "p95": 2357000,
+      "update": 397650.0,
+      "plan": 550900.0,
+      "move": 470350.0,
+      "raster": 61550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "first": 15148200,
+      "total": 1762750.0,
+      "p95": 2358000,
+      "update": 397500.0,
+      "plan": 571100.0,
+      "move": 491050.0,
+      "raster": 62600.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "first": 14983300,
+      "total": 1789350.0,
+      "p95": 2336200,
+      "update": 392250.0,
+      "plan": 572050.0,
+      "move": 517100.0,
+      "raster": 63250.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "first": 15259400,
+      "total": 1844400.0,
+      "p95": 2512100,
+      "update": 399650.0,
+      "plan": 593500.0,
+      "move": 527950.0,
+      "raster": 60900.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "first": 15412700,
+      "total": 1828350.0,
+      "p95": 2501000,
+      "update": 400550.0,
+      "plan": 555700.0,
+      "move": 523850.0,
+      "raster": 63550.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "first": 15442500,
+      "total": 1794250.0,
+      "p95": 2431800,
+      "update": 395350.0,
+      "plan": 550000.0,
+      "move": 508950.0,
+      "raster": 64050.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "first": 15622200,
+      "total": 1894150.0,
+      "p95": 2624400,
+      "update": 397400.0,
+      "plan": 565150.0,
+      "move": 575700.0,
+      "raster": 63700.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "first": 15205900,
+      "total": 1918050.0,
+      "p95": 2458200,
+      "update": 399550.0,
+      "plan": 569950.0,
+      "move": 546550.0,
+      "raster": 62950.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "first": 15550400,
+      "total": 1875400.0,
+      "p95": 2547300,
+      "update": 406500.0,
+      "plan": 596250.0,
+      "move": 470950.0,
+      "raster": 63700.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "first": 15192900,
+      "total": 1862750.0,
+      "p95": 2573200,
+      "update": 403900.0,
+      "plan": 598150.0,
+      "move": 488550.0,
+      "raster": 62600.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "first": 15584800,
+      "total": 1890000.0,
+      "p95": 2869000,
+      "update": 403350.0,
+      "plan": 607200.0,
+      "move": 505450.0,
+      "raster": 61550.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "first": 15294900,
+      "total": 1904600.0,
+      "p95": 2859000,
+      "update": 407750.0,
+      "plan": 564000.0,
+      "move": 509250.0,
+      "raster": 63550.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "first": 15898800,
+      "total": 2004650.0,
+      "p95": 2976800,
+      "update": 400450.0,
+      "plan": 598250.0,
+      "move": 605300.0,
+      "raster": 61600.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "first": 15440800,
+      "total": 1876250.0,
+      "p95": 2651800,
+      "update": 405500.0,
+      "plan": 568250.0,
+      "move": 524000.0,
+      "raster": 61650.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "first": 15555300,
+      "total": 2080300.0,
+      "p95": 2800700,
+      "update": 409700.0,
+      "plan": 557100.0,
+      "move": 569050.0,
+      "raster": 65750.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "first": 15243100,
+      "total": 2033700.0,
+      "p95": 2884900,
+      "update": 407950.0,
+      "plan": 558450.0,
+      "move": 697550.0,
+      "raster": 63550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "first": 15425400,
+      "total": 1430150.0,
+      "p95": 1837000,
+      "update": 437400.0,
+      "plan": 524450.0,
+      "move": 253800.0,
+      "raster": 67100.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "first": 15593800,
+      "total": 1495400.0,
+      "p95": 1955100,
+      "update": 448600.0,
+      "plan": 509800.0,
+      "move": 273150.0,
+      "raster": 78100.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "first": 15379100,
+      "total": 1433850.0,
+      "p95": 1852300,
+      "update": 439500.0,
+      "plan": 499950.0,
+      "move": 211400.0,
+      "raster": 74100.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "first": 15297100,
+      "total": 1474600.0,
+      "p95": 1898200,
+      "update": 461050.0,
+      "plan": 501050.0,
+      "move": 244800.0,
+      "raster": 71400.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "first": 15414900,
+      "total": 1410600.0,
+      "p95": 1872600,
+      "update": 436850.0,
+      "plan": 494650.0,
+      "move": 225100.0,
+      "raster": 73400.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "first": 15300400,
+      "total": 1444200.0,
+      "p95": 1846500,
+      "update": 446100.0,
+      "plan": 503900.0,
+      "move": 225700.0,
+      "raster": 78550.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "first": 15805400,
+      "total": 1515100.0,
+      "p95": 2026900,
+      "update": 505300.0,
+      "plan": 511000.0,
+      "move": 234300.0,
+      "raster": 77700.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "first": 15671000,
+      "total": 1411000.0,
+      "p95": 1822700,
+      "update": 443150.0,
+      "plan": 532600.0,
+      "move": 168600.0,
+      "raster": 67000.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "first": 15113000,
+      "total": 1382200.0,
+      "p95": 1780700,
+      "update": 464700.0,
+      "plan": 517600.0,
+      "move": 185550.0,
+      "raster": 70100.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "first": 15688800,
+      "total": 1457250.0,
+      "p95": 1922000,
+      "update": 476850.0,
+      "plan": 514150.0,
+      "move": 208900.0,
+      "raster": 69700.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "first": 15882800,
+      "total": 1409000.0,
+      "p95": 1797900,
+      "update": 462150.0,
+      "plan": 513450.0,
+      "move": 183700.0,
+      "raster": 68500.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "first": 15918100,
+      "total": 1456950.0,
+      "p95": 1881700,
+      "update": 479700.0,
+      "plan": 505850.0,
+      "move": 211400.0,
+      "raster": 71200.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "first": 15752800,
+      "total": 1503350.0,
+      "p95": 2033300,
+      "update": 533950.0,
+      "plan": 516650.0,
+      "move": 195200.0,
+      "raster": 70950.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "first": 15802300,
+      "total": 1504500.0,
+      "p95": 1914000,
+      "update": 451200.0,
+      "plan": 515550.0,
+      "move": 269400.0,
+      "raster": 67700.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "first": 15525400,
+      "total": 1517550.0,
+      "p95": 1912000,
+      "update": 450650.0,
+      "plan": 506750.0,
+      "move": 273500.0,
+      "raster": 69450.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "first": 15204000,
+      "total": 1518750.0,
+      "p95": 1901600,
+      "update": 449200.0,
+      "plan": 515250.0,
+      "move": 273700.0,
+      "raster": 67400.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "first": 17192800,
+      "total": 2326650.0,
+      "p95": 3187900,
+      "update": 533950.0,
+      "plan": 761750.0,
+      "move": 705250.0,
+      "raster": 51650.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "first": 17259800,
+      "total": 2365750.0,
+      "p95": 3077800,
+      "update": 534600.0,
+      "plan": 763850.0,
+      "move": 705650.0,
+      "raster": 54700.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "first": 16768500,
+      "total": 2482150.0,
+      "p95": 3282400,
+      "update": 552750.0,
+      "plan": 761900.0,
+      "move": 840400.0,
+      "raster": 54900.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "first": 17433700,
+      "total": 2496150.0,
+      "p95": 3274300,
+      "update": 535750.0,
+      "plan": 771100.0,
+      "move": 817950.0,
+      "raster": 54700.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "first": 17147500,
+      "total": 2371200.0,
+      "p95": 3255400,
+      "update": 533850.0,
+      "plan": 750700.0,
+      "move": 750700.0,
+      "raster": 54050.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "first": 17007000,
+      "total": 2786850.0,
+      "p95": 3795400,
+      "update": 542650.0,
+      "plan": 776250.0,
+      "move": 1133450.0,
+      "raster": 54850.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "first": 17437800,
+      "total": 2690450.0,
+      "p95": 3800300,
+      "update": 526700.0,
+      "plan": 788200.0,
+      "move": 981900.0,
+      "raster": 52650.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "first": 17376700,
+      "total": 2419700.0,
+      "p95": 3340700,
+      "update": 534100.0,
+      "plan": 764450.0,
+      "move": 776050.0,
+      "raster": 53500.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "first": 16874100,
+      "total": 2396550.0,
+      "p95": 3469100,
+      "update": 539900.0,
+      "plan": 783050.0,
+      "move": 783850.0,
+      "raster": 55150.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "first": 17417800,
+      "total": 2462200.0,
+      "p95": 3559800,
+      "update": 551050.0,
+      "plan": 779700.0,
+      "move": 827100.0,
+      "raster": 54650.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "first": 17495900,
+      "total": 2481700.0,
+      "p95": 3431400,
+      "update": 541400.0,
+      "plan": 760050.0,
+      "move": 761150.0,
+      "raster": 54950.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "first": 17372500,
+      "total": 2503500.0,
+      "p95": 3713100,
+      "update": 509150.0,
+      "plan": 791100.0,
+      "move": 815050.0,
+      "raster": 55000.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "first": 17270600,
+      "total": 2850500.0,
+      "p95": 4235900,
+      "update": 510350.0,
+      "plan": 837650.0,
+      "move": 1134800.0,
+      "raster": 53450.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "first": 17102800,
+      "total": 2730900.0,
+      "p95": 4169300,
+      "update": 507750.0,
+      "plan": 828150.0,
+      "move": 1054950.0,
+      "raster": 52050.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "first": 17358000,
+      "total": 2619350.0,
+      "p95": 3571600,
+      "update": 503150.0,
+      "plan": 801900.0,
+      "move": 875700.0,
+      "raster": 52800.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "first": 17314700,
+      "total": 2203550.0,
+      "p95": 5256400,
+      "update": 457950.0,
+      "plan": 743450.0,
+      "move": 642300.0,
+      "raster": 50150.0
+    },
+    {
+      "build": "base",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "first": 20742300,
+      "total": 3575050.0,
+      "p95": 4519400,
+      "update": 950550.0,
+      "plan": 1599650.0,
+      "move": 619350.0,
+      "raster": 98350.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "first": 20783300,
+      "total": 3653400.0,
+      "p95": 4561400,
+      "update": 951150.0,
+      "plan": 1581600.0,
+      "move": 635650.0,
+      "raster": 99550.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "first": 20220200,
+      "total": 3581450.0,
+      "p95": 4346600,
+      "update": 931200.0,
+      "plan": 1583250.0,
+      "move": 636600.0,
+      "raster": 99950.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "first": 20943500,
+      "total": 3701350.0,
+      "p95": 4485900,
+      "update": 1040950.0,
+      "plan": 1612050.0,
+      "move": 641150.0,
+      "raster": 97600.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "first": 20566600,
+      "total": 3795150.0,
+      "p95": 4642500,
+      "update": 989800.0,
+      "plan": 1573900.0,
+      "move": 653350.0,
+      "raster": 100450.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "first": 20219300,
+      "total": 3722100.0,
+      "p95": 4635500,
+      "update": 994850.0,
+      "plan": 1591400.0,
+      "move": 634450.0,
+      "raster": 99700.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "first": 20647900,
+      "total": 3689250.0,
+      "p95": 4414500,
+      "update": 950850.0,
+      "plan": 1609200.0,
+      "move": 654350.0,
+      "raster": 99000.0
+    },
+    {
+      "build": "base",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "first": 20649900,
+      "total": 3686550.0,
+      "p95": 4573400,
+      "update": 942350.0,
+      "plan": 1602500.0,
+      "move": 636400.0,
+      "raster": 96850.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "first": 20274900,
+      "total": 3732250.0,
+      "p95": 4402400,
+      "update": 963150.0,
+      "plan": 1591000.0,
+      "move": 632000.0,
+      "raster": 99200.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "first": 20458400,
+      "total": 3715900.0,
+      "p95": 4557500,
+      "update": 923900.0,
+      "plan": 1616750.0,
+      "move": 652300.0,
+      "raster": 97550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "first": 20944500,
+      "total": 3763750.0,
+      "p95": 4513300,
+      "update": 957450.0,
+      "plan": 1583500.0,
+      "move": 654100.0,
+      "raster": 95350.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "first": 20547000,
+      "total": 3808550.0,
+      "p95": 4531100,
+      "update": 957000.0,
+      "plan": 1569550.0,
+      "move": 651600.0,
+      "raster": 99550.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "first": 21048800,
+      "total": 3736500.0,
+      "p95": 4515800,
+      "update": 921600.0,
+      "plan": 1608100.0,
+      "move": 652200.0,
+      "raster": 101400.0
+    },
+    {
+      "build": "base",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "first": 20685300,
+      "total": 3706650.0,
+      "p95": 4614000,
+      "update": 939300.0,
+      "plan": 1588600.0,
+      "move": 652150.0,
+      "raster": 95350.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "first": 20874100,
+      "total": 3676550.0,
+      "p95": 4537800,
+      "update": 955150.0,
+      "plan": 1571100.0,
+      "move": 652300.0,
+      "raster": 102350.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "first": 20368600,
+      "total": 3670000.0,
+      "p95": 4317000,
+      "update": 932100.0,
+      "plan": 1585100.0,
+      "move": 604100.0,
+      "raster": 99700.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "first": 15047700,
+      "total": 910500.0,
+      "p95": 984500,
+      "update": 684900.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 186500.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "first": 14881100,
+      "total": 908250.0,
+      "p95": 1039800,
+      "update": 692600.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 189700.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "first": 14721300,
+      "total": 875650.0,
+      "p95": 942100,
+      "update": 667200.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 181950.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "first": 14821600,
+      "total": 900300.0,
+      "p95": 1041600,
+      "update": 690050.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 178750.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "first": 14795300,
+      "total": 913900.0,
+      "p95": 1051400,
+      "update": 695550.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 185950.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "first": 14477900,
+      "total": 966450.0,
+      "p95": 1798900,
+      "update": 675600.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 200050.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "first": 15081300,
+      "total": 870300.0,
+      "p95": 1050900,
+      "update": 695850.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 148200.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "first": 14714200,
+      "total": 870100.0,
+      "p95": 1039200,
+      "update": 691250.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 147500.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "first": 14489900,
+      "total": 874850.0,
+      "p95": 1144600,
+      "update": 686750.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 157650.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "first": 15085000,
+      "total": 884850.0,
+      "p95": 935000,
+      "update": 697600.0,
+      "plan": 50.0,
+      "move": 0.0,
+      "raster": 154350.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "first": 14865700,
+      "total": 863050.0,
+      "p95": 904800,
+      "update": 687250.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 141000.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "first": 14955300,
+      "total": 885750.0,
+      "p95": 1036800,
+      "update": 697450.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 157600.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "first": 14933800,
+      "total": 880350.0,
+      "p95": 931400,
+      "update": 697150.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 148550.0
+    },
+    {
+      "build": "base",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "first": 14987800,
+      "total": 874750.0,
+      "p95": 1028200,
+      "update": 688300.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 150600.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "first": 14873600,
+      "total": 882000.0,
+      "p95": 999600,
+      "update": 698500.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 154450.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "first": 14581300,
+      "total": 844150.0,
+      "p95": 914600,
+      "update": 663900.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 151350.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "first": 16989700,
+      "total": 1234800.0,
+      "p95": 1612500,
+      "update": 931700.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 231400.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "first": 16752500,
+      "total": 1252550.0,
+      "p95": 1446200,
+      "update": 925850.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 253250.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "first": 16825800,
+      "total": 1200100.0,
+      "p95": 1299000,
+      "update": 885400.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 237500.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "first": 16911000,
+      "total": 1234150.0,
+      "p95": 1357800,
+      "update": 917750.0,
+      "plan": 0.0,
+      "move": 50.0,
+      "raster": 242900.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "first": 16863500,
+      "total": 1243450.0,
+      "p95": 1416800,
+      "update": 934400.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 232150.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "first": 16924300,
+      "total": 1210200.0,
+      "p95": 1436800,
+      "update": 894250.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 242700.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "first": 16596200,
+      "total": 1248150.0,
+      "p95": 1334900,
+      "update": 942350.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 229350.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "first": 16968100,
+      "total": 1220750.0,
+      "p95": 1416200,
+      "update": 918350.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 226100.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "first": 16621200,
+      "total": 1203100.0,
+      "p95": 1356200,
+      "update": 884950.0,
+      "plan": 100.0,
+      "move": 0.0,
+      "raster": 247300.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "first": 17091800,
+      "total": 1238000.0,
+      "p95": 1315600,
+      "update": 919950.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 231700.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "first": 17101400,
+      "total": 1234600.0,
+      "p95": 1534200,
+      "update": 911050.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 239250.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "first": 17024800,
+      "total": 1257450.0,
+      "p95": 1455400,
+      "update": 929650.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 240450.0
+    },
+    {
+      "build": "enabled",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "first": 16776800,
+      "total": 1244000.0,
+      "p95": 1332700,
+      "update": 921450.0,
+      "plan": 0.0,
+      "move": 100.0,
+      "raster": 232200.0
+    },
+    {
+      "build": "base",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "first": 16886500,
+      "total": 1233000.0,
+      "p95": 1352300,
+      "update": 919200.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 237650.0
+    },
+    {
+      "build": "lean",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "first": 17262900,
+      "total": 1255500.0,
+      "p95": 1406600,
+      "update": 932800.0,
+      "plan": 100.0,
+      "move": 0.0,
+      "raster": 248700.0
+    },
+    {
+      "build": "abort",
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "first": 17029800,
+      "total": 1193300.0,
+      "p95": 1337400,
+      "update": 883850.0,
+      "plan": 0.0,
+      "move": 0.0,
+      "raster": 237700.0
+    }
+  ],
+  "live_top": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+  "live": [
+    {
+      "build": "base",
+      "repeat": 0,
+      "step": 64,
+      "total": 2033750.0,
+      "p95": 2491800,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 0,
+      "step": 160,
+      "total": 1004600.0,
+      "p95": 1466900,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 0,
+      "step": 64,
+      "total": 1432000.0,
+      "p95": 1835700,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 0,
+      "step": 160,
+      "total": 1316850.0,
+      "p95": 1657900,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 0,
+      "step": 64,
+      "total": 2099200.0,
+      "p95": 2602300,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 0,
+      "step": 160,
+      "total": 947850.0,
+      "p95": 1318400,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 0,
+      "step": 64,
+      "total": 1440700.0,
+      "p95": 2065300,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 0,
+      "step": 160,
+      "total": 1246900.0,
+      "p95": 1724500,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 1,
+      "step": 160,
+      "total": 1578350.0,
+      "p95": 2147600,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 1,
+      "step": 64,
+      "total": 1110750.0,
+      "p95": 1417000,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 1,
+      "step": 160,
+      "total": 1129500.0,
+      "p95": 1546000,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 1,
+      "step": 64,
+      "total": 1799200.0,
+      "p95": 2186900,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 1,
+      "step": 160,
+      "total": 1518850.0,
+      "p95": 1941200,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 1,
+      "step": 64,
+      "total": 1128700.0,
+      "p95": 1379700,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 1,
+      "step": 160,
+      "total": 1042150.0,
+      "p95": 1593200,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 1,
+      "step": 64,
+      "total": 1679700.0,
+      "p95": 2022200,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 2,
+      "step": 64,
+      "total": 4183450.0,
+      "p95": 7673900,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 2,
+      "step": 160,
+      "total": 1133300.0,
+      "p95": 1830500,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 2,
+      "step": 64,
+      "total": 1534550.0,
+      "p95": 1846700,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 2,
+      "step": 160,
+      "total": 1261800.0,
+      "p95": 1727500,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 2,
+      "step": 64,
+      "total": 5396150.0,
+      "p95": 10292400,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 2,
+      "step": 160,
+      "total": 1023050.0,
+      "p95": 1547400,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 2,
+      "step": 64,
+      "total": 1759900.0,
+      "p95": 2167700,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 2,
+      "step": 160,
+      "total": 2798100.0,
+      "p95": 3774500,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 3,
+      "step": 160,
+      "total": 1238800.0,
+      "p95": 1624400,
+      "late": 0
+    },
+    {
+      "build": "enabled",
+      "repeat": 3,
+      "step": 64,
+      "total": 1471250.0,
+      "p95": 1944500,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 3,
+      "step": 160,
+      "total": 1365400.0,
+      "p95": 2795400,
+      "late": 0
+    },
+    {
+      "build": "base",
+      "repeat": 3,
+      "step": 64,
+      "total": 1594450.0,
+      "p95": 5997900,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 3,
+      "step": 160,
+      "total": 1245650.0,
+      "p95": 1670900,
+      "late": 0
+    },
+    {
+      "build": "lean",
+      "repeat": 3,
+      "step": 64,
+      "total": 1761950.0,
+      "p95": 2256300,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 3,
+      "step": 160,
+      "total": 1414300.0,
+      "p95": 2042600,
+      "late": 0
+    },
+    {
+      "build": "abort",
+      "repeat": 3,
+      "step": 64,
+      "total": 1166400.0,
+      "p95": 1393500,
+      "late": 0
+    }
+  ]
+}

@@ -168,7 +168,7 @@ Use `birlinn build desktop --release` or `birlinn build android --release` when 
 
 Keep validation of external data and explicit checked arithmetic where correctness depends on them. Use `debug_assert!` for internal consistency checks that are only needed during development. If profiling identifies a hot loop, try iterating over slices so the compiler can prove accesses are in bounds. [Compare compiler settings](../benchmarks/build.md#compare-compiler-settings) on your actual workload before changing a release profile.
 
-The [worker adapter](../src/worker.rs) uses panic unwinding to turn a provider panic into `WorkerError::Stopped`. On targets that support unwinding, keep it if you rely on that behavior. Selecting [`panic = "abort"`](https://doc.rust-lang.org/cargo/reference/profiles.html#panic) terminates the process on panic.
+The [worker adapter](../src/worker.rs) uses panic unwinding to turn a provider panic into `WorkerError::Stopped`. On targets that support unwinding, keep it if you rely on that behavior. Selecting [`panic = "abort"`](https://doc.rust-lang.org/cargo/reference/profiles.html#panic) terminates the process on panic. This also disables Rune's per-window panic recovery. In a [Windows reading-list comparison](../benchmarks/README.md#panic-behavior-and-file-size), aborting on panic reduced the release executable from 34.53 to 25.68 MiB. Keep unwinding enabled if the app needs to recover from a failed view or worker.
 
 ## Build a smaller app
 

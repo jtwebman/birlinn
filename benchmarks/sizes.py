@@ -29,7 +29,7 @@ def sections(path):
     return dict(bytes=len(data), file_sections=sizes), text_length
 
 
-def code_estimate(path, text_length, demangler=None):
+def code_estimate(path, text_length, demangler=None, methods=None):
     # MSVC lists public and static symbols separately. Fold aliases at a given
     # address and assign padding up to the next address to the first object.
     symbols = {}
@@ -59,7 +59,11 @@ def code_estimate(path, text_length, demangler=None):
     family = sum(size for name, size in totals.items() if name == "rune" or name.startswith("rune_"))
     result = dict(rune_family=family, largest_objects=dict(totals.most_common(12)))
     if demangler:
-        result["rune_symbol_groups"] = rune_symbols(selected, demangler)
+        groups, runtime = rune_symbols(selected, demangler)
+        result["rune_symbol_groups"] = groups
+        if methods is not None:
+            from runtime_map import summarize
+            result["runtime_detail"] = summarize(runtime, methods)
     return result
 
 
@@ -76,13 +80,16 @@ def rune_symbols(spans, demangler):
     payload = "".join(name + "\n" for _, _, name in selected)
     lines = subprocess.check_output([demangler], input=payload.encode("utf-8")).decode("utf-8")
     totals = Counter()
+    runtime = []
     for (size, crate, _), symbol in zip(selected, lines.splitlines(), strict=True):
         group = next((prefix[:-2] for prefix in groups[crate] if prefix in symbol),
                      f"{crate} (other)")
         totals[group] += size
+        if group == "rune::runtime":
+            runtime.append((size, symbol))
     if not totals["rune::runtime"]:
         raise ValueError("Cannot identify Rune runtime symbols. Check rustfilt and the MSVC map.")
-    return dict(totals.most_common())
+    return dict(totals.most_common()), runtime
 
 
 def apk(path):

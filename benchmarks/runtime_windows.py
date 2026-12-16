@@ -10,6 +10,7 @@ import warnings
 from paint_stages import CASES, measure as paint
 from paint_window import trial
 from profile_windows import measure as launch
+from runtime_map import core_methods
 from sizes import code_estimate, sections
 
 
@@ -39,7 +40,7 @@ def allocations(exe):
     return result
 
 
-def compare(builds, output, mode, rustfilt):
+def compare(builds, output, mode, rustfilt, methods=None):
     # Builds sharing a Cargo target directory and package name can reuse a stale
     # executable. Record the identity of the exact file used for every sample.
     filenames = dict(code="currentbooks", launch="profile", live="paint_window",
@@ -61,7 +62,7 @@ def compare(builds, output, mode, rustfilt):
         if mode == "code":
             for name, build in builds.items():
                 data, length = sections(build / "currentbooks.exe")
-                save(**data, **code_estimate(build / "app.map", length, rustfilt))
+                save(**data, **code_estimate(build / "app.map", length, rustfilt, methods))
         elif mode == "heap":
             for r in range(len(builds)):
                 for name in rotation(builds, r):
@@ -108,11 +109,15 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("builds", type=Path, nargs="+")
     parser.add_argument("--rustfilt", type=Path)
+    parser.add_argument("--runtime-source", type=Path, help="Rune checkout for the RuntimeCore method index")
     args = parser.parse_args()
+    if args.runtime_source and (args.mode != "code" or not args.rustfilt):
+        parser.error("--runtime-source requires code and --rustfilt")
     builds = {path.name: path.resolve(strict=True) for path in args.builds}
     if not __debug__ or len(builds) < 2 or len(builds) != len(args.builds):
         parser.error("Enable assertions and use at least two uniquely named build directories")
-    compare(builds, args.output, args.mode, args.rustfilt)
+    methods = core_methods(args.runtime_source) if args.runtime_source else None
+    compare(builds, args.output, args.mode, args.rustfilt, methods)
 
 
 if __name__ == "__main__":

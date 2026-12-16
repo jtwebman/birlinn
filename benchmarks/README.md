@@ -312,6 +312,33 @@ In a separate headless run with two rounds, both revisions matched across 991 fr
 
 The direction of the startup result reversed across two independent sets of eight paired launches. Median first presentation went from 53.19 to 44.55 ms in the first set and from 45.59 to 49.32 ms in the second. The newer build presented sooner in 9 of 16 pairs. Median private memory across both sets went from 18.09 to 18.11 MiB. Neither result supports a reliable improvement. The newer revision also passed the UI Automation checks. The results use disposable Cargo overrides. Birlinn's pinned dependency is unchanged.
 
+### Inside Rune's Windows runtime
+
+[Reproduce these runs](build.md#attribute-runtime-code-and-test-retained-region-updates) or see [individual samples](results/windows-runtime-features.json). We used the 10,000-book reading list at Birlinn `e5249d71e` with [Rune dev edb144ea0](https://github.com/anomalyco/rune/commit/edb144ea0e57f5d436500664d5cbbbdef01599b2) on Windows x64, Core i9-12900K, Rust 1.99.1 MSVC. The app uses stack keys and CPU painting. Compare within this experiment because the app and Rune both changed since the earlier runs.
+
+Of the estimated 8.51 MiB associated with `rune::runtime`, the largest identifiable subsystems were applying view changes (`commit`, 1.87 MiB), painting (1.72 MiB), and input (1.56 MiB). The [link-map analyzer](runtime_map.py) leaves about 1.10 MiB unassigned, including symbols that only mention a runtime type. Another way to group the same code is by cleanup during unwinding. MSVC cleanup handlers accounted for 1.28 MiB **within** the 8.51 MiB. These estimates include padding and generic code. A subsystem's total does not predict how much deleting a feature will save.
+
+| Windows build | Executable | Runtime estimate | First presentation | Input ready | Private memory at 3 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rune dev | 34.53 MiB | 8.51 MiB | 68.81 ms | 76.50 ms | 18.03 MiB |
+| Patch, isolated updates off | 34.36 MiB | 8.34 MiB | 66.53 ms | 74.78 ms | 18.15 MiB |
+| Patch, isolated updates on | 34.60 MiB | 8.51 MiB | 64.63 ms | 71.90 ms | 18.11 MiB |
+| Rune dev, abort on panic | 25.68 MiB | 7.10 MiB | 67.18 ms | 74.02 ms | 18.06 MiB |
+
+The last three columns are medians of eight warm launches for each instrumented app, rotated across all four builds. Compared with the unmodified build, the two smaller executables presented sooner in five of eight pairs (isolated updates off) and four of eight (abort). The launch ranges overlap. Neither showed a clear improvement in private memory. All four passed UI Automation for search, clear, toggle and filtering. CPU image hashes matched across 991 headless frames per build, including resize. The first frame after setup requested 5,007,549 bytes in 3,426 allocations and reallocations in each build. The four filter transitions also had identical allocation counts and bytes.
+
+Median paired scroll work across 36 headless pairs changed by less than 1% in each comparison with stock. Disabling region splicing increased resize work by 1.8% across eight pairs. All 32 live runs returned to the same screenshot without a gap over 25 ms. We repeated the headless measurements after compilation finished and kept only that pass.
+
+#### Optional retained region updates
+
+[The proposed feature](https://github.com/jtwebman/rune/compare/edb144ea0e57f5d436500664d5cbbbdef01599b2...dfee29714965f9d3be06b58fdce8c779a8283258) controls how Rune updates a `RetainedRegion`. It is enabled by default. In a build with `default-features = false`, leave `retained-splice` off to update through the existing full-view fallback. Keep it on for frequent updates to small regions inside expensive views. This choice is independent of `retained-paint`, which stayed enabled for scrolling in every build.
+
+Turning the shortcut off saved 169.5 KiB compared with unmodified Rune and 240.5 KiB compared with the same patch enabled. The enabled executable grew 71 KiB compared with stock, even though the runtime estimate changed by just 160 bytes. Linking changes affect the whole image. In [a separate integration test](https://github.com/jtwebman/rune/blob/dfee29714965f9d3be06b58fdce8c779a8283258/crates/rune/tests/retained_splice.rs) two invalidations produced the expected children and preserved a sibling with either setting. The root view ran once in total with splicing and three times with the fallback. The reading list itself uses no retained regions.
+
+#### Panic behavior and file size
+
+Changing only the release panic strategy to `abort` saved 8.85 MiB (25.6%) across the **whole executable**. The runtime estimate dropped by 1.40 MiB. Much of the remaining difference was in other code and read-only data. An abort ends the process on a Rust panic. It prevents [Rune's per-window recovery](https://github.com/anomalyco/rune/blob/edb144ea0e57f5d436500664d5cbbbdef01599b2/crates/rune/src/runtime/panic_recovery.rs) and the [Birlinn worker's provider panic handling](../src/worker.rs) from recovering. Keep unwinding when either behavior matters. Birlinn's release defaults and dependency pin are unchanged.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.
