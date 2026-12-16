@@ -16,12 +16,15 @@ From a checkout use `cargo install --locked --path cli`. If you already have the
 ## Create a project
 
 ```sh
-birlinn new reading-list
-cd reading-list
+birlinn new --list
+birlinn new my-shelf --template reading-list
+cd my-shelf
+birlinn check desktop
 birlinn test
-birlinn devices
-birlinn run desktop
+birlinn dev
 ```
+
+Omit `--template` for the small `counter` example. The `reading-list` template has eight books, keyboard search, three filters, progress and a virtual list. Select a row to toggle its read state. Edits stay in memory for this session. Use `birlinn dev desktop --features sample-library` to work with 10,000 rows. Both templates include headless tests and the same platform entry points.
 
 Use a new directory named with ASCII letters, digits, hyphens or underscores, starting with a letter. The name becomes the Cargo package and initial window title. Change the default app ID to a namespace you own before distributing an app.
 
@@ -47,6 +50,10 @@ birlinn run macos
 birlinn run linux
 birlinn dev desktop
 ```
+
+Running `birlinn dev` without a target starts the desktop watcher. A failed Rust build leaves the running desktop app open. A successful build replaces it and resets in-memory state. On Windows the watcher runs a sibling `.dev.exe` to leave Cargo’s executable writable. The web preview shows an error notice after a failed rebuild. Compiler diagnostics stay in your terminal. Save a fix to reload.
+
+For desktop debugging, attach to the PID printed by `dev`. Each restart gives the process a new PID. The templates include debug symbols for your app in development builds. The watcher enables Rust backtraces unless you already set `RUST_BACKTRACE`. After a crash it reports the exit status and waits for the next edit.
 
 Run each desktop target on its own OS. `desktop` selects the current host. `dev` watches app sources, assets, translations, platform files, build script and manifests. It restarts desktop apps, redeploys mobile apps or refreshes a browser after a successful build. Restart the command when changing the server port, app ID or destination. Desktop logs appear in the terminal.
 
@@ -142,6 +149,16 @@ birlinn logs ios --device UDID
 ```
 
 Headless inspection and snapshots run the desktop app with Rune tooling and can take `--features` and `--production`. Lab adds scenes like `--scene forms` or `--scene arabic`. Android XML and device screenshots reflect the foreground screen, which can include private data. Logs follow the app process. iOS captures and logs use the simulator.
+
+## Check a target before launching
+
+```sh
+birlinn check desktop --production
+birlinn check web --features network
+birlinn check android --abi arm64-v8a
+```
+
+These checks load `birlinn.toml` and use the same environment, feature lists, Cargo lock and Rust targets as the corresponding builds. Mobile and browser checks compile the Rust library. Android needs its SDK and NDK. The check skips device selection, packaging, installation and signing. A later build can still detect linker or host errors.
 
 ## Use Cargo options
 

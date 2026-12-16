@@ -7,7 +7,6 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
     process::{Child, Command},
-    sync::atomic::Ordering,
     thread,
     time::{Duration, SystemTime},
 };
@@ -46,6 +45,34 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
         return Err(format!("incompatible options for {platform}"));
     }
     let mut p = Project::load(platform, opt.clone())?;
+    if cmd == "check" {
+        if opt.device.is_some()
+            || opt.emulator.is_some()
+            || opt.port.is_some()
+            || !opt.args.is_empty()
+        {
+            return Err("check compiles Rust without launching an app. Omit device, emulator, port and app arguments".into());
+        }
+        if platform == "android" {
+            return android::check(&p);
+        }
+        let triple = match platform {
+            "web" => Some(WASM),
+            "ios" => {
+                crate::tools::apple()?;
+                Some(ios::triple(&opt))
+            }
+            _ => None,
+        };
+        if let Some(t) = triple {
+            crate::tools::target(t)?;
+        }
+        let mut check = p.cargo("check", triple);
+        if !desktop {
+            check.arg("--lib");
+        }
+        return checked(&mut check);
+    }
     // During a watch session never redirect a rebuild to a newly attached phone.
     if cmd == "dev"
         && matches!(platform, "android" | "ios")
@@ -117,7 +144,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     }
     let watch = cmd == "dev";
     let mut child = None;
-    let mut revision: Option<(u16, String, std::sync::Arc<std::sync::atomic::AtomicUsize>)> = None;
+    let mut revision: Option<(u16, String, web::Preview)> = None;
     let mut last = snapshot();
     let mut current = Ok(p);
     loop {
@@ -131,7 +158,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
                         if port != p.port || app != &p.id {
                             return Err("restart dev to change web port or app ID".into());
                         }
-                        n.fetch_add(1, Ordering::Release);
+                        n.update(true);
                     } else {
                         revision = Some((p.port, p.id.clone(), web::serve(&p, watch)?));
                     }
@@ -144,11 +171,24 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
             return result;
         }
         if let Err(e) = result {
-            eprintln!("birlinn: {e}")
+            if let Some((_, _, preview)) = &revision {
+                preview.update(false);
+            }
+            eprintln!("birlinn: {platform} update failed ({e}). Fix the error and save to retry.");
         }
         println!("Watching the app for changes. Press Ctrl+C to stop.");
         loop {
             thread::sleep(Duration::from_millis(450));
+            if let Some(app) = &mut child
+                && let Some(status) = app.try_wait().map_err(|e| e.to_string())?
+            {
+                if !status.success() {
+                    eprintln!(
+                        "birlinn: app exited with {status}. See the output above. Save a change to restart."
+                    );
+                }
+                child = None;
+            }
             let next = snapshot();
             if last != next {
                 last = next;
@@ -159,10 +199,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     }
 }
 fn desktop_build(p: &Project, cmd: &str, child: &mut Option<Child>) -> Result<()> {
-    if let Some(mut old) = child.take() {
-        let _ = old.kill();
-        let _ = old.wait();
-    }
+    // A compiler error should leave the last working app running.
     checked(p.cargo("build", None).args(["--bin", &p.package]))?;
     if cmd == "build" {
         return Ok(());
@@ -171,11 +208,35 @@ fn desktop_build(p: &Project, cmd: &str, child: &mut Option<Child>) -> Result<()
         .target
         .join(p.profile())
         .join(format!("{}{}", p.package, env::consts::EXE_SUFFIX));
+    if let Some(mut old) = child.take() {
+        let _ = old.kill();
+        let _ = old.wait();
+    }
+    // The Windows loader locks a running .exe. Keep Cargo's artifact writable.
+    #[cfg(windows)]
+    let exe = if cmd == "dev" {
+        let copy = exe.with_extension("dev.exe");
+        fs::copy(&exe, &copy).map_err(|e| format!("copy {} for dev ({e})", exe.display()))?;
+        copy
+    } else {
+        exe
+    };
     let mut app = Command::new(exe);
     p.configure(&mut app);
     app.args(&p.opt.args);
     if cmd == "dev" {
-        *child = Some(app.spawn().map_err(|e| e.to_string())?);
+        if env::var_os("RUST_BACKTRACE").is_none() {
+            app.env("RUST_BACKTRACE", "1");
+        }
+        let process = app
+            .spawn()
+            .map_err(|e| format!("start {} ({e})", p.package))?;
+        println!(
+            "Running {} (PID {}). Attach a debugger to this process.",
+            p.package,
+            process.id()
+        );
+        *child = Some(process);
         Ok(())
     } else {
         checked(&mut app)

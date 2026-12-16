@@ -9,7 +9,7 @@ rune::android_main!(run);
 pub fn run() {
     let mut spec = rune::AppSpec::new(
         option_env!("BIRLINN_APP_NAME").unwrap_or("First Birlinn app"),
-        (480., 360.),
+        ui::WINDOW_SIZE,
         app::State::default,
         ui::view,
     );

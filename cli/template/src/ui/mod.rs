@@ -1,6 +1,8 @@
 use crate::app::State;
 use rune::{Cx, El, TextStyle, col, row, text};
 
+pub const WINDOW_SIZE: (f32, f32) = (480., 360.);
+
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
     #[cfg(feature = "network")]
     state.update_network(cx.network_status());
@@ -28,6 +30,8 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
                 .role("button")
                 .label(label)
                 .focusable(true)
+                .press_on_return()
+                .focus_ring(2., 2., rune::color::hex("#ffffff").unwrap())
                 .size(160., 52.)
                 .radius(12.)
                 .center()

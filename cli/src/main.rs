@@ -19,7 +19,7 @@ use std::{
 const HELP: &str = "Birlinn alpha
 Usage: birlinn <command> [target] [options]
 
-  new <path>                     Create a standalone Rust app
+  new <path> [--template NAME]   Create a counter or reading-list app (new --list)
   doctor [target]                Check toolchains
   devices                        List hosts, connected phones and emulators
   build | run | dev <target>     Compile, launch or watch and rebuild
@@ -28,7 +28,7 @@ Usage: birlinn <command> [target] [options]
   snap android|ios <png>         Capture the mobile screen
   inspect android <xml>          Read the active Android accessibility tree
   inspect <json> | snap <png>    Inspect a headless Rune UI
-  check | test                   Run Cargo with the lockfile
+  check [target] | test          Check a target or run locked Cargo tests
 
 Targets: windows, linux, macos, desktop (local), web, android, ios
 Options: --device ID | --emulator NAME, --physical (iOS), --abi ABI (Android)
@@ -56,11 +56,12 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
         "help" | "-h" | "--help" => println!("{HELP}"),
         "-V" | "--version" => println!("birlinn {} (alpha)", env!("CARGO_PKG_VERSION")),
         "doctor" if rest.is_empty() => doctor()?,
-        "new" if rest.len() == 1 && rest[0] != "--help" => new::create(rest[0].as_ref())?,
-        "new" => return Err("usage: birlinn new <path>".into()),
+        "new" => new::dispatch(rest)?,
         "doctor" if rest.len() == 1 => tools::doctor(&rest[0].to_string_lossy())?,
         "devices" if rest.is_empty() => tools::devices()?,
-        "run" | "build" | "dev" | "inspect" | "snap" | "tree" | "permissions" | "logs"
+        "dev" if rest.is_empty() => target::dispatch("dev", "desktop", &[])?,
+        "run" | "build" | "dev" | "check" | "inspect" | "snap" | "tree" | "permissions"
+        | "logs"
             if matches!(command, "dev" | "logs" | "permissions")
                 || rest.first().is_some_and(|arg| {
                     matches!(

@@ -9,10 +9,7 @@ use std::{
     net::{TcpListener, TcpStream},
     path::{Component, Path, PathBuf},
     process::Command,
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
+    sync::{Arc, Mutex},
     thread,
     time::Duration,
 };
@@ -85,7 +82,27 @@ fn local(root: &Path, url: &str) -> Option<PathBuf> {
     let path = root.join(path).canonicalize().ok()?;
     (path.starts_with(root) && path.is_file()).then_some(path)
 }
-fn respond(mut stream: TcpStream, root: &Path, revision: usize) -> io::Result<()> {
+#[derive(Clone, Copy)]
+struct Status {
+    revision: usize,
+    failed: bool,
+}
+
+#[derive(Clone)]
+pub struct Preview(Arc<Mutex<Status>>);
+
+impl Preview {
+    pub fn update(&self, success: bool) {
+        let mut state = self.0.lock().unwrap();
+        state.failed = !success;
+        if success {
+            state.revision += 1;
+        }
+    }
+}
+
+fn respond(mut stream: TcpStream, root: &Path, status: Status) -> io::Result<()> {
+    let revision = status.revision;
     stream.set_read_timeout(Some(Duration::from_secs(2)))?;
     stream.set_write_timeout(Some(Duration::from_secs(10)))?;
     let mut reader = BufReader::new((&stream).take(8192));
@@ -112,7 +129,11 @@ fn respond(mut stream: TcpStream, root: &Path, revision: usize) -> io::Result<()
         )
     };
     if url == "/__birlinn" && revision > 0 {
-        let value = revision.to_string();
+        let value = if status.failed {
+            "failed".to_owned()
+        } else {
+            revision.to_string()
+        };
         reply(&mut stream, "200 OK", "text/plain", value.len() as u64)?;
         return stream.write_all(value.as_bytes());
     }
@@ -131,9 +152,7 @@ fn respond(mut stream: TcpStream, root: &Path, revision: usize) -> io::Result<()
     };
     if revision > 0 && path.ends_with("index.html") {
         let page = fs::read_to_string(path)?
-            + &format!(
-                r#"<script>setInterval(async()=>{{try{{const r=await fetch('/__birlinn');if(r.ok && Number(await r.text())!=={revision})location.reload()}}catch{{}}}},700)</script>"#
-            );
+            + &include_str!("preview.html").replace("{{revision}}", &revision.to_string());
         reply(&mut stream, "200 OK", mime, page.len() as u64)?;
         return stream.write_all(page.as_bytes());
     }
@@ -142,19 +161,22 @@ fn respond(mut stream: TcpStream, root: &Path, revision: usize) -> io::Result<()
     io::copy(&mut file, &mut stream)?;
     Ok(())
 }
-pub fn serve(p: &Project, watch: bool) -> Result<Arc<AtomicUsize>> {
+pub fn serve(p: &Project, watch: bool) -> Result<Preview> {
     let listener = TcpListener::bind(("127.0.0.1", p.port)).map_err(|e| e.to_string())?;
     let root = folder(p).canonicalize().map_err(|e| e.to_string())?;
     println!(
         "Open http://{}/",
         listener.local_addr().map_err(|e| e.to_string())?
     );
-    let revision = Arc::new(AtomicUsize::new(usize::from(watch)));
+    let revision = Arc::new(Mutex::new(Status {
+        revision: usize::from(watch),
+        failed: false,
+    }));
     let state = revision.clone();
     let server = move || {
         for connection in listener.incoming().flatten() {
             let dir = root.clone();
-            let n = state.load(Ordering::Acquire);
+            let n = *state.lock().unwrap();
             thread::spawn(move || {
                 let _ = respond(connection, &dir, n);
             });
@@ -165,7 +187,7 @@ pub fn serve(p: &Project, watch: bool) -> Result<Arc<AtomicUsize>> {
     } else {
         server();
     }
-    Ok(revision)
+    Ok(Preview(revision))
 }
 #[cfg(test)]
 mod tests {

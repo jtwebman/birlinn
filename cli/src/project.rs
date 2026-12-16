@@ -29,6 +29,7 @@ impl Options {
         while let Some(arg) = args.next() {
             let mut value = || {
                 args.next()
+                    .filter(|value| !value.is_empty() && !value.starts_with('-'))
                     .cloned()
                     .ok_or_else(|| format!("{arg} requires a value"))
             };
@@ -85,8 +86,13 @@ pub struct Project {
 }
 
 fn document(file: &str) -> Result<toml_edit::Document<String>> {
-    let raw =
-        fs::read_to_string(file).map_err(|e| format!("open {file} in the app directory ({e})"))?;
+    let raw = fs::read_to_string(file).map_err(|e| {
+        if file == "birlinn.toml" && e.kind() == std::io::ErrorKind::NotFound {
+            "missing birlinn.toml. Run this command in the app directory or create an app with birlinn new my-app".to_owned()
+        } else {
+            format!("cannot read {file} ({e})")
+        }
+    })?;
     toml_edit::Document::parse(raw).map_err(|e| format!("{file}: {e}"))
 }
 

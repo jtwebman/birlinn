@@ -50,6 +50,9 @@ naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15
 [profile.dev]
 debug = 0
 
+[profile.dev.package."birlinn-example"]
+debug = 2
+
 [profile.release]
 strip = "debuginfo"
 

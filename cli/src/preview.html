@@ -1,0 +1,24 @@
+<script>
+(() => {
+  const notice = document.createElement('div')
+  notice.setAttribute('role', 'alert')
+  notice.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;padding:14px;border-radius:10px;background:#70261e;color:white;font:16px system-ui;z-index:2147483647'
+  notice.textContent = 'Birlinn build failed. See the terminal for details. Save a change to retry.'
+  async function check() {
+    try {
+      const response = await fetch('/__birlinn')
+      if (response.ok) {
+        const status = await response.text()
+        if (status === 'failed') {
+          if (!notice.isConnected) document.body.append(notice)
+        } else if (Number(status) !== {{revision}}) {
+          location.reload()
+          return
+        }
+      }
+    } catch {}
+    setTimeout(check, 700)
+  }
+  setTimeout(check, 700)
+})()
+</script>

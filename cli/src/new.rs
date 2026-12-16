@@ -1,30 +1,69 @@
-use std::{fs, io::Write, path::Path};
+use std::{ffi::OsString, fs, io::Write, path::Path};
 
 // All starter sources and the icon ship inside the CLI for offline creation.
 macro_rules! template {
-    ($($path:literal),*) => {
-        &[$(($path,include_str!(concat!("../template/",$path)))),*]
+    ($dir:literal, $($path:literal),*) => {
+        &[$(($path,include_str!(concat!("../",$dir,"/",$path)))),*]
     };
 }
-const STARTER: &[(&str, &str)] = template!(
+const COMMON: &[(&str, &str)] = template!(
+    "template",
     "Cargo.toml",
     "Cargo.lock",
     "birlinn.toml",
     "build.rs",
     "src/lib.rs",
     "src/main.rs",
+    "platforms/web/index.html",
+    ".gitignore"
+);
+const COUNTER: &[(&str, &str)] = template!(
+    "template",
     "src/app/mod.rs",
     "src/domain/mod.rs",
     "src/services/mod.rs",
+    "src/services/native.rs",
     "src/ui/mod.rs",
     "tests/app.rs",
     "i18n/add.en.txt",
-    "platforms/web/index.html",
-    "README.md",
-    ".gitignore"
+    "README.md"
+);
+const READING: &[(&str, &str)] = template!(
+    "reading-list",
+    "src/app/mod.rs",
+    "src/domain/mod.rs",
+    "src/ui/mod.rs",
+    "tests/app.rs",
+    "README.md"
 );
 
-pub fn create(dir: &Path) -> Result<(), String> {
+const USAGE: &str = "Usage: birlinn new <path> [--template NAME]
+  counter       A button and a typed service (default)
+  reading-list  Search, filters, progress and a virtual list";
+
+pub fn dispatch(args: &[OsString]) -> Result<(), String> {
+    if let [flag] = args
+        && matches!(flag.to_str(), Some("--list" | "--help" | "-h"))
+    {
+        println!("{USAGE}");
+        return Ok(());
+    }
+    let (path, template) = match args {
+        [path] if !path.to_string_lossy().starts_with('-') => (path, "counter"),
+        [path, flag, name] if flag == "--template" => (path, name.to_str().ok_or(USAGE)?),
+        [flag, name, path] if flag == "--template" => (path, name.to_str().ok_or(USAGE)?),
+        _ => return Err(USAGE.into()),
+    };
+    let files = match template {
+        "counter" => COUNTER,
+        "reading-list" => READING,
+        _ => {
+            return Err(format!(
+                "unknown template '{template}'. Try birlinn new --list"
+            ));
+        }
+    };
+    let dir = Path::new(path);
     let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or_default();
     if !name.starts_with(|c: char| c.is_ascii_alphabetic())
         || !name
@@ -77,11 +116,22 @@ pub fn create(dir: &Path) -> Result<(), String> {
             .replace('-', "xh")
             .replace('_', "xu")
     );
-    for &(path, source) in STARTER {
+    if template == "reading-list" {
+        write(
+            "src/services/mod.rs",
+            include_bytes!("../template/src/services/native.rs"),
+        )?;
+    }
+    for &(path, source) in COMMON.iter().chain(files) {
         let contents = source
             .replace("birlinn-example", name)
             .replace("First Birlinn app", name)
             .replace("dev.birlinn.example", &id);
+        let contents = if template == "reading-list" && path == "Cargo.toml" {
+            contents.replace("[features]", "[features]\nsample-library = []")
+        } else {
+            contents
+        };
         write(path, contents.as_bytes())?;
     }
     write("LICENSE", include_bytes!("../../LICENSE"))?;
@@ -90,7 +140,7 @@ pub fn create(dir: &Path) -> Result<(), String> {
         include_bytes!("../../assets/birlinn.png"),
     )?;
     println!(
-        "Created {}. Open that directory and run:\n  birlinn test\n  birlinn run",
+        "Created {} ({template}). Open that directory and run:\n  birlinn test\n  birlinn dev desktop\nEdit src/ui/mod.rs to change the view.",
         dir.display()
     );
     Ok(())

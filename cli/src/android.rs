@@ -126,7 +126,13 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     fs::write(kotlin.join("Activity.kt"), host).map_err(io)
 }
 
-fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
+pub fn check(p: &Project) -> Result<()> {
+    let abi = p.opt.abi.as_deref().unwrap_or("arm64-v8a");
+    tools::target(triple(abi)?)?;
+    rust_lib(p, &Android::find()?, abi, "check").map(|_| ())
+}
+
+fn rust_lib(p: &Project, sdk: &Android, abi: &str, verb: &str) -> Result<PathBuf> {
     let t = triple(abi)?;
     let host = if cfg!(target_os = "macos") {
         "darwin"
@@ -144,7 +150,7 @@ fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
     let key = t.replace('-', "_");
     let upper = key.to_uppercase();
     checked(
-        p.cargo("build", Some(t))
+        p.cargo(verb, Some(t))
             .args([
                 "--lib",
                 "--config",
@@ -158,6 +164,12 @@ fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
                 "-C link-arg=-Wl,-z,max-page-size=16384",
             ),
     )?;
+    Ok(tools)
+}
+
+fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
+    let t = triple(abi)?;
+    let tools = rust_lib(p, sdk, abi, "build")?;
     let lib = format!("lib{}.so", p.lib);
     let dest = stage.join("lib").join(abi);
     fs::create_dir_all(&dest).map_err(io)?;

@@ -15,18 +15,24 @@ cargo +stable --version
 
 ## Create an app from the command line
 
-Install the [Birlinn CLI](/docs/cli/) and give your project a name. These commands create the same starter as the ZIP. If you already installed the CLI from [Downloads](/downloads/), start with `birlinn doctor`.
+Install the [development CLI](/docs/cli/) from main to use project templates. The downloadable v0.1 CLI uses the earlier counter starter.
 
 ```sh
-cargo install --locked --git https://github.com/jtwebman/birlinn --tag v0.1.0 birlinn-cli
+cargo install --locked --git https://github.com/jtwebman/birlinn --branch main birlinn-cli
 birlinn doctor
-birlinn new reading-list
-cd reading-list
+birlinn new --list
+birlinn new my-shelf --template reading-list
+cd my-shelf
+birlinn check desktop
 birlinn test
-birlinn run
+birlinn dev
 ```
 
-## Run the starter
+Search for **Orchard**, select the matching book and choose **Finished**. Edit a title in `src/domain/mod.rs` or adjust the layout in `src/ui/mod.rs`. Save the file to rebuild. The running desktop app stays open if compilation fails. Fix the error from the terminal and save again.
+
+For a smaller project, omit `--template reading-list`. The default counter keeps its action in `src/app/mod.rs` and its button label in `i18n/add.en.txt`.
+
+## Run the standalone ZIP
 
 Extract the ZIP. Open a terminal in the `first-birlinn` directory containing `Cargo.toml`. Run the tests and start the app.
 
@@ -37,7 +43,7 @@ cargo +stable run --locked
 
 You should see a dark window with a counter at zero. Click **Add one**, or focus it with Tab and press Enter. The value increases by one.
 
-## Make a change
+## Change the ZIP example
 
 Open `src/main.rs`. Find the button handler and change the amount from `1` to `5`.
 

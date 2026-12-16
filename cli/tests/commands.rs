@@ -170,3 +170,104 @@ fn permission_reports_follow_the_resolved_target_and_profile_without_an_sdk() {
     );
     fs::remove_dir_all(folder).unwrap();
 }
+
+#[test]
+fn templates_are_discoverable_and_invalid_choices_write_nothing() {
+    let dir = std::env::temp_dir().join(format!("birlinn-template-{}", std::process::id()));
+    for flag in ["--list", "--help"] {
+        let list = cli().args(["new", flag]).output().unwrap();
+        assert!(list.status.success());
+        let help = String::from_utf8(list.stdout).unwrap();
+        assert!(help.contains("counter") && help.contains("reading-list"));
+    }
+    let bad = cli()
+        .arg("new")
+        .arg(&dir)
+        .args(["--template", "unknown"])
+        .output()
+        .unwrap();
+    assert!(!bad.status.success() && !dir.exists());
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("new --list"));
+    let result = cli()
+        .args(["new", "--template", "reading-list"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert!(
+        fs::read_to_string(dir.join("Cargo.toml"))
+            .unwrap()
+            .contains("sample-library")
+    );
+    assert!(
+        fs::read_to_string(dir.join("src/ui/mod.rs"))
+            .unwrap()
+            .contains("virtual_rows")
+    );
+    assert!(!dir.join("i18n/add.en.txt").exists());
+    assert!(dir.join("src/services/mod.rs").is_file());
+    assert!(!dir.join("src/services/native.rs").exists());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn check_uses_the_selected_environment_and_configured_features() {
+    let dir = std::env::temp_dir().join(format!("birlinn-check-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    fs::create_dir(dir.join("src")).unwrap();
+    fs::write(
+        dir.join("Cargo.toml"),
+        r#"[workspace]
+[package]
+name="check-config"
+version="0.1.0"
+edition="2024"
+[features]
+enabled=[]
+"#,
+    )
+    .unwrap();
+    fs::write(
+        dir.join("birlinn.toml"),
+        r#"[app]
+name="Fixture"
+id="dev.birlinn.fixture"
+icon="icon.png"
+[production]
+features=["enabled"]
+"#,
+    )
+    .unwrap();
+    fs::write(
+        dir.join("src/lib.rs"),
+        r#"
+#[cfg(not(feature="enabled"))]
+compile_error!("missing enabled");
+const _: &str = env!("BIRLINN_APP_ID");
+const _: () = assert!(env!("BIRLINN_ENV").as_bytes()[0] == b'p');
+"#,
+    )
+    .unwrap();
+    assert!(
+        Command::new("cargo")
+            .current_dir(&dir)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let check = |opts: &[&str]| {
+        cli()
+            .current_dir(&dir)
+            .env("CARGO_NET_OFFLINE", "true")
+            .args(["check", "desktop"])
+            .args(opts)
+            .output()
+            .unwrap()
+    };
+    let valid = check(&["--production"]);
+    assert!(valid.status.success(), "{valid:?}");
+    assert!(!check(&[]).status.success());
+    assert!(!check(&["--features", "--production"]).status.success());
+    fs::remove_dir_all(dir).unwrap();
+}
