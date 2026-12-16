@@ -22,6 +22,10 @@ macOS, Linux, Android, iOS and the browser. It also runs Lab. See the
 [optional native providers](native/) and [implementation plan](plan.md).
 The v0.1 downloads still ship the original desktop CLI.
 
+Try `birlinn new my-shelf --template reading-list` with the development CLI.
+See the [reading-list comparison](benchmarks/) for Android and Windows
+measurements with Compose, Flutter, React Native and Electron.
+
 ## Try the core
 
 With stable Rust installed, run these commands from the checkout.

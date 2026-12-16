@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application' version '9.4.1'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.20'
+}
+
+android {
+    namespace 'dev.birlinn.compare.compose'
+    compileSdk 36
+    ndkVersion '29.0.14206865'
+    defaultConfig {
+        applicationId 'dev.birlinn.compare.compose'
+        minSdk 32
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    buildFeatures { compose true }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.compose.foundation:foundation:1.9.4'
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Reading list</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; padding:16px 20px 0; max-width:720px; height:100vh; display:grid;
+  grid-template-rows:40px 50px 48px minmax(0,1fr); gap:12px;
+  font:15px "Segoe UI",sans-serif; color:#112F39; background:#F8FAF9 }
+header, nav { display:flex; align-items:center; justify-content:space-between; gap:8px }
+h1 { font-size:28px }
+output { font-weight:600; color:#07594F }
+input, button { font:inherit; border-radius:12px; border:none }
+input { border:1px solid #74868A; padding:0 14px; font-size:16px }
+button { cursor:pointer; color:#07594F; background:#E2EEE9; font-weight:600 }
+nav button { flex:1; height:48px }
+nav button[aria-pressed=true] { background:#07594F; color:white }
+main { overflow:auto }
+#rows { position:relative }
+article { position:absolute; inset-inline:0 }
+article button { display:flex; align-items:center; text-align:left; gap:14px; padding:0 4px;
+  width:100%; height:80px; background:none; color:#536872; font-size:14px }
+article button:hover { background:#E5F1EC }
+article button[aria-pressed=true] { color:#07594F }
+b { display:grid; place-items:center; width:46px; height:58px; border-radius:6px;
+  color:white; font-size:12px; border-left:5px solid #112F39 }
+span { flex:1; font-weight:400; color:#536872 }
+strong { display:block; margin-bottom:4px; font-size:17px; color:#112F39 }
+</style>
+<header><h1>Reading list</h1><output></output></header>
+<input placeholder="Search books" aria-label="Search books">
+<nav><button>All</button><button>To read</button><button>Finished</button></nav>
+<main><div id="rows"></div></main>
+<script src="app.js"></script>
+</html>

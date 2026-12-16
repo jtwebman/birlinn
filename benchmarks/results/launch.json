@@ -1,0 +1,167 @@
+{
+  "model": "Pixel 6a",
+  "api": 37,
+  "size": [
+    1080,
+    2400
+  ],
+  "settle_s": 3,
+  "apps": {
+    "Birlinn": {
+      "bytes": 36879686,
+      "launches": [
+        {
+          "total_ms": 149,
+          "pss_kib": 104480
+        },
+        {
+          "total_ms": 122,
+          "pss_kib": 105287
+        },
+        {
+          "total_ms": 140,
+          "pss_kib": 104845
+        },
+        {
+          "total_ms": 127,
+          "pss_kib": 104381
+        },
+        {
+          "total_ms": 134,
+          "pss_kib": 104952
+        },
+        {
+          "total_ms": 125,
+          "pss_kib": 104304
+        },
+        {
+          "total_ms": 127,
+          "pss_kib": 104715
+        },
+        {
+          "total_ms": 120,
+          "pss_kib": 104204
+        }
+      ],
+      "median_ms": 127,
+      "median_pss_kib": 104597.5
+    },
+    "Compose": {
+      "bytes": 1762394,
+      "launches": [
+        {
+          "total_ms": 143,
+          "pss_kib": 56685
+        },
+        {
+          "total_ms": 154,
+          "pss_kib": 56468
+        },
+        {
+          "total_ms": 129,
+          "pss_kib": 56137
+        },
+        {
+          "total_ms": 166,
+          "pss_kib": 56212
+        },
+        {
+          "total_ms": 135,
+          "pss_kib": 56122
+        },
+        {
+          "total_ms": 119,
+          "pss_kib": 56125
+        },
+        {
+          "total_ms": 125,
+          "pss_kib": 56216
+        },
+        {
+          "total_ms": 139,
+          "pss_kib": 55814
+        }
+      ],
+      "median_ms": 137,
+      "median_pss_kib": 56174.5
+    },
+    "Flutter": {
+      "bytes": 16486669,
+      "launches": [
+        {
+          "total_ms": 303,
+          "pss_kib": 134581
+        },
+        {
+          "total_ms": 197,
+          "pss_kib": 135252
+        },
+        {
+          "total_ms": 190,
+          "pss_kib": 127948
+        },
+        {
+          "total_ms": 200,
+          "pss_kib": 126233
+        },
+        {
+          "total_ms": 197,
+          "pss_kib": 126201
+        },
+        {
+          "total_ms": 211,
+          "pss_kib": 126683
+        },
+        {
+          "total_ms": 206,
+          "pss_kib": 125679
+        },
+        {
+          "total_ms": 220,
+          "pss_kib": 123006
+        }
+      ],
+      "median_ms": 203,
+      "median_pss_kib": 126458
+    },
+    "React Native": {
+      "bytes": 26042640,
+      "launches": [
+        {
+          "total_ms": 133,
+          "pss_kib": 92957
+        },
+        {
+          "total_ms": 128,
+          "pss_kib": 93217
+        },
+        {
+          "total_ms": 120,
+          "pss_kib": 92225
+        },
+        {
+          "total_ms": 150,
+          "pss_kib": 92953
+        },
+        {
+          "total_ms": 115,
+          "pss_kib": 92830
+        },
+        {
+          "total_ms": 145,
+          "pss_kib": 92656
+        },
+        {
+          "total_ms": 121,
+          "pss_kib": 90294
+        },
+        {
+          "total_ms": 124,
+          "pss_kib": 92669
+        }
+      ],
+      "median_ms": 126,
+      "median_pss_kib": 92749.5
+    }
+  }
+}

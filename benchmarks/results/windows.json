@@ -1,0 +1,113 @@
+{
+  "birlinn": {
+    "bytes": 40647168,
+    "launches": [
+      {
+        "visible_ms": 1328.56,
+        "private_bytes": 146554880,
+        "processes": 1
+      },
+      {
+        "visible_ms": 1362.87,
+        "private_bytes": 147230720,
+        "processes": 1
+      },
+      {
+        "visible_ms": 1353.38,
+        "private_bytes": 146853888,
+        "processes": 1
+      },
+      {
+        "visible_ms": 1366.42,
+        "private_bytes": 147750912,
+        "processes": 1
+      },
+      {
+        "visible_ms": 1372.71,
+        "private_bytes": 146345984,
+        "processes": 1
+      },
+      {
+        "visible_ms": 1321.95,
+        "private_bytes": 147066880,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 1358.125,
+    "median_private_bytes": 146960384
+  },
+  "electron": {
+    "bytes": 374952155,
+    "launches": [
+      {
+        "visible_ms": 523.26,
+        "private_bytes": 151498752,
+        "processes": 4
+      },
+      {
+        "visible_ms": 450.07,
+        "private_bytes": 149417984,
+        "processes": 4
+      },
+      {
+        "visible_ms": 500.46,
+        "private_bytes": 149417984,
+        "processes": 4
+      },
+      {
+        "visible_ms": 512.41,
+        "private_bytes": 148447232,
+        "processes": 4
+      },
+      {
+        "visible_ms": 497.69,
+        "private_bytes": 148447232,
+        "processes": 4
+      },
+      {
+        "visible_ms": 455.03,
+        "private_bytes": 152260608,
+        "processes": 4
+      }
+    ],
+    "median_visible_ms": 499.075,
+    "median_private_bytes": 149417984
+  },
+  "flutter": {
+    "bytes": 27369400,
+    "launches": [
+      {
+        "visible_ms": 761.66,
+        "private_bytes": 146509824,
+        "processes": 1
+      },
+      {
+        "visible_ms": 928.83,
+        "private_bytes": 148164608,
+        "processes": 1
+      },
+      {
+        "visible_ms": 720.92,
+        "private_bytes": 147578880,
+        "processes": 1
+      },
+      {
+        "visible_ms": 914.93,
+        "private_bytes": 147939328,
+        "processes": 1
+      },
+      {
+        "visible_ms": 899.8,
+        "private_bytes": 145977344,
+        "processes": 1
+      },
+      {
+        "visible_ms": 833.42,
+        "private_bytes": 147628032,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 866.6099999999999,
+    "median_private_bytes": 147603456
+  }
+}

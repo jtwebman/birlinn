@@ -12,6 +12,7 @@ export const docs = [
   ['rune', 'Rune integration', '../rune/README.md'],
   ['lab', 'Birlinn Lab', '../lab/README.md'],
   ['benchmarks', 'Accessibility and performance', '../lab/benchmarks.md'],
+  ['comparison', 'Reading list comparison', '../benchmarks/README.md'],
 ]
 export const escape = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')

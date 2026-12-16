@@ -21,11 +21,11 @@ WINDOW_NS = 500_000_000
 SETTLE_S = 3
 
 
-def cold_start(output):
+def cold_start(output, activity=ACTIVITY):
     fields = dict(re.findall(r"^(\w+):[ \t]*(.*)$", output, re.M))
-    if (fields.get("Activity") != ACTIVITY or fields.get("Status") != "ok"
+    if (fields.get("Activity") != activity or fields.get("Status") != "ok"
             or fields.get("LaunchState") != "COLD" or int(fields.get("TotalTime", 0)) <= 0):
-        raise ValueError("Android did not report a successful cold launch of Lab")
+        raise ValueError("Android did not report a successful cold launch of the requested activity")
     return int(fields["TotalTime"])
 
 
@@ -36,9 +36,9 @@ def memory_kib(output):
     return int(match[1])
 
 
-def surface(output):
+def surface(output, activity=ACTIVITY):
     # Android may wrap each name in RequestedLayerState{... parentId=...}.
-    pattern = r"[\w.]+ SurfaceView\[" + re.escape(ACTIVITY) + r"\]\(BLAST\)#\d+"
+    pattern = r"[\w.]+ SurfaceView\[" + re.escape(activity) + r"\]\(BLAST\)#\d+"
     layers = re.findall(pattern, output)
     if len(layers) != 1:
         raise ValueError("Expected one Lab SurfaceView BLAST layer")
@@ -105,7 +105,13 @@ def visible_tiles(nodes):
 
 
 class Device:
-    def __init__(self, serial):
+    def __init__(self, serial, activity=ACTIVITY):
+        self.activity = activity
+        self.package = activity.split("/")[0]
+        # Android may abbreviate package-relative activity names in dumpsys.
+        expanded = activity.replace("/.", "/" + self.package + ".")
+        patterns = " ".join("-e " + shlex.quote(" " + name) for name in sorted({activity, expanded}))
+        self.focus_check = "dumpsys window | grep mCurrentFocus | grep -qF " + patterns
         sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
         binary = "adb.exe" if os.name == "nt" else "adb"
         self.adb = shutil.which(binary) or (Path(sdk) / "platform-tools" / binary if sdk else binary)
@@ -126,8 +132,8 @@ class Device:
         return self.run("shell", command)
 
     def foreground(self):
-        if ACTIVITY not in self.shell("dumpsys window | grep mCurrentFocus"):
-            raise RuntimeError("Lab lost focus. Keep the test device awake and unlocked.")
+        if self.shell(self.focus_check + " && echo focused || echo missing") != "focused":
+            raise RuntimeError("App lost focus. Keep the test device awake and unlocked.")
 
     def inspect(self, *labels):
         for _ in range(3):
@@ -140,13 +146,13 @@ class Device:
 
     def gesture(self, command):
         # Recheck in the same shell, including after a bridge connection retry.
-        return self.shell(f"dumpsys window | grep mCurrentFocus | grep -qF '{ACTIVITY}' && {command}")
+        return self.shell(f"{self.focus_check} && {command}")
 
     def launch(self):
-        output = self.shell(f"am start -W -S -n {ACTIVITY}")
+        output = self.shell(f"am start -W -S -n {self.activity}")
         time.sleep(SETTLE_S)
         self.foreground()
-        return cold_start(output), memory_kib(self.shell(f"dumpsys meminfo {PACKAGE}"))
+        return cold_start(output, self.activity), memory_kib(self.shell(f"dumpsys meminfo {self.package}"))
 
     def scroll(self, count):
         # Match the actual Lab UI if Android overrides the system language per app.

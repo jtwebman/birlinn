@@ -152,6 +152,7 @@ const relmap = {
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',
   'lab/benchmarks.md': '/docs/benchmarks/',
+  'benchmarks/README.md': '/docs/comparison/',
   'rune/README.md': '/docs/rune/',
   rune: '/docs/rune/',
   'plan.md': '/roadmap/',

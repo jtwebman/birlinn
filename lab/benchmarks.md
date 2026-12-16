@@ -2,6 +2,8 @@
 
 [Birlinn Lab](README.md) uses public Birlinn and Rune APIs. These measurements cover one alpha build of a small app. Use them to track changes to Lab. Comparing frameworks would require equivalent workloads on the same hardware.
 
+For the same workload implemented in multiple frameworks, see the [reading-list comparison](../benchmarks/README.md).
+
 The baseline uses [commit 78b20e9](https://github.com/jtwebman/birlinn/commit/78b20e99256f13bcae43b597e832735ebc0e88ef), Rust 1.98.1 and default features on December 15, 2026. Run the commands below from the repository root.
 
 ## Accessibility checks

@@ -20,6 +20,19 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bench.memory_kib("TOTAL RSS: 150230")
 
+    def test_alternate_activity_requires_its_own_launch_and_layer(self):
+        activity = "dev.test.books/.MainActivity"
+        output = f"Status: ok\nActivity: {activity}\nLaunchState: COLD\nTotalTime: 152"
+        self.assertEqual(bench.cold_start(output, activity), 152)
+        with self.assertRaises(ValueError):
+            bench.cold_start(output)
+        device = bench.Device("test", activity)
+        self.assertIn(activity, device.focus_check)
+        full = "dev.test.books/dev.test.books.MainActivity"
+        self.assertIn(full, device.focus_check)
+        layer = f"123 SurfaceView[{full}](BLAST)#2"
+        self.assertEqual(bench.surface(layer, full), "'" + layer + "'")
+
     def test_exact_lab_layer(self):
         name = f"abc123 SurfaceView[{bench.ACTIVITY}](BLAST)#24"
         other = name.replace(bench.PACKAGE, "another.package")
