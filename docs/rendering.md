@@ -33,7 +33,11 @@ Rune chooses a renderer **per window**. You can request CPU painting for an edit
 
 Set `RUNE_GPU_LOG=1` for a diagnostic launch. Check for a GPU selection and the reason a frame needed it. Rune’s `marks::notes()` can identify `cpu_first.needs_gpu` and the keyed element. On Windows, look for `frame.first.cpu` and `gpu.window.handed` in `rune::marks::marks()`. A CPU-painted window can still use the OS compositor.
 
-See the pinned [Rune window policy](https://github.com/jtwebman/rune/blob/1cf0818029f319bd68e300ec8035908f4106e9f8/crates/rune/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/jtwebman/rune/blob/1cf0818029f319bd68e300ec8035908f4106e9f8/crates/rune/src/platform/android/prewarm.rs) for exceptions.
+See the pinned [Rune window policy](https://github.com/jtwebman/rune/blob/71a2c486e948dd7645dde1465dab36118a30c6f6/crates/rune/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/jtwebman/rune/blob/71a2c486e948dd7645dde1465dab36118a30c6f6/crates/rune/src/platform/android/prewarm.rs) for exceptions.
+
+## Keep the features your app uses
+
+Birlinn opts into Rune features explicitly. The app templates keep `retained-paint` and `partial-damage` for reuse between frames, `text-edit` for editable fields, and `accessibility` for platform assistive tools. Disabling those features can change behavior even when a project still compiles. The tray, file picker, sharing and secure storage integrations enable `desktop-shell` where needed. If you use Rune's native menus or other shell services directly, include `desktop-shell` on the Rune dependency for that target.
 
 ## Measure when to switch
 

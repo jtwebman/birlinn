@@ -1,5 +1,5 @@
 use super::*;
-use rune::accesskit::{Action, Invalid, Live, Node, Role, Toggled, TreeUpdate};
+use rune::rune_a11y::{Action, Invalid, Live, Node, Role, Toggled, TreeUpdate};
 
 fn named<'a>(tree: &'a TreeUpdate, name: &str) -> &'a Node {
     let mut matches = tree
