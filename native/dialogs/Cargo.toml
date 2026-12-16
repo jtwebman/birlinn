@@ -7,4 +7,4 @@ license = "MIT"
 description = "Desktop-only Rune file dialog support"
 
 [dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["native-file-dialog"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false, features = ["native-file-dialog"] }
