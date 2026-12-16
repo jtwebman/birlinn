@@ -17,6 +17,19 @@ fn label(s: impl Into<String>, size: f32, weight: f32, ink: &str) -> El {
         .color(color(ink))
 }
 
+// A filter change can visit every row ID. Format into a stack buffer and let
+// virtual_rows_key_with copy the short key before this call returns.
+fn book_key(id: usize, emit: &mut dyn FnMut(&str)) {
+    use std::io::Write;
+
+    const CAPACITY: usize = b"book-".len() + usize::MAX.ilog10() as usize + 1;
+    let mut bytes = [0; CAPACITY];
+    let mut rest = &mut bytes[..];
+    write!(rest, "book-{id}").expect("buffer fits every book ID");
+    let len = CAPACITY - rest.len();
+    emit(std::str::from_utf8(&bytes[..len]).expect("ASCII book key"));
+}
+
 fn book(state: &State, index: usize) -> El {
     let id = state.library.visible[index];
     let item = &state.library.books[id];
@@ -161,10 +174,10 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
         col()
             .w_full()
             .growth(rune::GrowthSpec::default())
-            .virtual_rows(
+            .virtual_rows_key_with(
                 library.visible.len(),
                 80.,
-                |s: &State, i| format!("book-{}", s.library.visible[i]).into(),
+                |s: &State, i, emit| book_key(s.library.visible[i], emit),
                 book,
             )
             .virtual_rows_version(library.revision)
@@ -179,4 +192,16 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
             .a11y_clip()
             .child(list),
     )
+}
+
+#[test]
+fn row_keys_match_the_original_ids() {
+    for id in (0..10_000).chain([10_000, usize::MAX]) {
+        let mut calls = 0;
+        book_key(id, &mut |value| {
+            assert_eq!(value, format!("book-{id}"));
+            calls += 1;
+        });
+        assert_eq!(calls, 1);
+    }
 }

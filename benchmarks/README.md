@@ -267,6 +267,51 @@ A separate [experimental Rune patch](https://github.com/jtwebman/rune/compare/f3
 
 Across eight alternating pairs of 51 preparations, median layout preparation time fell from 2.21 to 1.33 ms. Every pair favored the change. The cache can warm off the UI thread. In a separate launch comparison with Inter enabled, the executable grew by 512 bytes, first presentation changed from 63.41 to 61.69 ms and median private memory from 18.03 to 18.00 MiB. The launch and private memory ranges overlap. The isolated cache result is repeatable on this machine. A process-wide improvement remains uncertain.
 
+### Windows runtime size and row allocations
+
+On [Rune dev 2fec5e60f](https://github.com/anomalyco/rune/commit/2fec5e60fed9268a594fad2dac4eadf20538c7a8), the 36.52 MiB Windows reading list contains 28.80 MiB of executable code. The MSVC map attributes about 13.32 MiB to the `rune` archive, including 8.63 MiB associated with `rune::runtime`. The separate `rune-core` archive accounts for 0.44 MiB, with 325,440 of its 464,832 bytes associated with shape math. The map also attributes 4.50 MiB to `rune-text`. These groups include inlined types, generics, padding and unwind helpers. They estimate where to investigate. Removing a module can also change code generated elsewhere.
+
+[Repeat the comparison](build.md#compare-windows-runtime-builds) or inspect the [individual measurements](results/windows-runtime.json). Each row changes one thing in the same 10,000-book app with CPU rendering, text editing, accessibility and bundled Inter enabled. The table shows release file sizes, then medians from eight warm launches per instrumented build on Windows x64, Core i9-12900K, Rust 1.99.1 MSVC.
+
+| Build | Executable | First presentation | Input ready | Private memory at 3 s |
+| --- | ---: | ---: | ---: | ---: |
+| Reference | 36.52 MiB | 45.10 ms | 51.55 ms | 17.98 MiB |
+| Disable retained paint and partial damage | 35.40 MiB | 44.66 ms | 50.73 ms | 17.88 MiB |
+| Optimize `rune` and `rune-core` for size | 34.83 MiB | 48.78 ms | 55.60 ms | 18.20 MiB |
+| Format row keys on the stack | 36.50 MiB | 45.71 ms | 51.65 ms | 18.10 MiB |
+
+Keep the default paint features and compiler settings. Disabling both paint features saved 1.13 MiB but increased median scroll work by 25.1%, with 35 of 36 pairs slower. Using `opt-level = "s"` on just those two crates saved 1.70 MiB but increased median scroll work by 4.3% and resize work by 18.9%. All four builds passed the [UI Automation checks](accessibility_windows.ps1) and matched pixel hashes across 991 headless frames per build. Changes in scroll work are medians of paired percentage changes across nine cases and four rounds. Resize covers two cases and four rounds.
+
+#### Reading-list row keys
+
+The [template](../cli/reading-list/src/ui/mod.rs) now uses Rune's public `virtual_rows_key_with` callback to emit the same decimal `book-{id}` keys from a stack buffer. The first frame saves just 11 allocations. Changing the filter can visit thousands of keys. On the main thread, `procwatch` counted these allocation and reallocation requests in all five repetitions.
+
+| Transition | Original | Stack keys |
+| --- | ---: | ---: |
+| First frame | 3,436 | 3,425 |
+| All to Finished | 3,408 | 908 |
+| Finished to All | 11,274 | 1,266 |
+| All to Unread | 8,222 | 714 |
+| Unread to All | 10,648 | 640 |
+
+Going from Finished to All avoided 10,008 requests and 100,080 bytes of temporary allocations. All five images matched. Scroll time showed no consistent change. Headless work was within 0.1%. Live update plus encode work increased 13.3% in the first eight pairs, then fell 1.2% in a separate 24-pair comparison. Neither live comparison recorded a gap above 25 ms. This change targets filter allocations.
+
+#### First use of native Inter
+
+The [Rune patch](https://github.com/jtwebman/rune/compare/a180f9a0893779fdc76c3125c56f6e316966ecfd...ecc62268c0cae009c3c97ea9883dc4d1978fd6dd) uses the decoded length known at compile time to reserve each font's buffer on first use. The old estimate of twice the compressed length was just short for all three weights. When the output grew, the inflater doubled capacity. In a separate inflation check the final Regular, Medium and SemiBold buffers fell from 794,240, 811,336 and 814,512 bytes to 411,640, 417,300 and 419,744 bytes, respectively. Each decoded buffer matched the original file.
+
+With the original row keys, the first `Runtime::frame` after setup went from 5,007,595 to 3,405,867 bytes requested and from 3,310,921 to 1,709,193 bytes freed. Two fewer reallocations removed 1.53 MiB of allocation traffic. Net growth stayed at 1,696,674 bytes. The five screen hashes matched. Both 38,299,136-byte executables contained one copy of each packed face and no complete raw face. Eight alternating launch pairs measured 45.08 vs 44.38 ms to first presentation and 18.02 vs 18.09 MiB private at three seconds. Those samples do not establish a startup or steady-state memory benefit.
+
+#### Changes between two Rune dev revisions
+
+[The next 26 upstream commits](https://github.com/anomalyco/rune/compare/2fec5e60fed9268a594fad2dac4eadf20538c7a8...a180f9a0893779fdc76c3125c56f6e316966ecfd) include changes to runtime sorting, host hooks, layout and shader features. With the same manifest and original keys, the release executable went from 38,299,136 to 36,719,616 bytes (35.02 MiB). The map attributed 125.5 KiB less to `rune::runtime` and 7.6 KiB less to `rune-core`. Most of the reduction was in read-only data, which shrank by 1,213.5 KiB.
+
+Birlinn sets `default-features = false`. With [Rune's new shader feature](https://github.com/anomalyco/rune/pull/8716), that now excludes the 624,384-byte `uber_dx12.dxbc` archive. Enabling `uber-shaders` on that same revision brought the release back to 36.40 MiB. That leaves a 125.5 KiB saving relative to the original build with full shaders. The 1.38 MiB difference between the two newer builds includes other code and data linked by the feature. Recheck GPU-rendered images, SVG, text and shadows before changing dependencies in an app. These runs exercised the CPU path.
+
+In a separate headless run with two rounds, both revisions matched across 991 frames. Median paired scroll work fell 0.2% over 18 pairs. Resize work rose 1.1% over four pairs. We excluded an earlier run using different scroll drivers and repeated with the same `update_if` path on both revisions.
+
+The direction of the startup result reversed across two independent sets of eight paired launches. Median first presentation went from 53.19 to 44.55 ms in the first set and from 45.59 to 49.32 ms in the second. The newer build presented sooner in 9 of 16 pairs. Median private memory across both sets went from 18.09 to 18.11 MiB. Neither result supports a reliable improvement. The newer revision also passed the UI Automation checks. The results use disposable Cargo overrides. Birlinn's pinned dependency is unchanged.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

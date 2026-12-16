@@ -290,6 +290,76 @@ Get-FileHash $env:PROFILE_OUTPUT
 
 Keep the active keyboard layout unchanged between runs. The test warms it once, rebuilds it 51 times and reports live Rust heap growth before dropping each result. Compare the digests of the sorted modifier and number-pad mappings and the reported AltGr flag. Time includes allocation counting. For the reported pairs, save each test executable printed by Cargo, prime each one, then alternate them for eight rounds with the same test filter and a separate output path for each build. Windows can warm this cache in a background thread, so a shorter build time does not imply an earlier frame.
 
+## Compare Windows runtime builds
+
+Use the [Windows footprint setup](#compare-windows-footprint-and-startup) with Rust 1.99.1 MSVC and Python 3.10+ with `psutil==7.2.2`. Use the CLI from this checkout, a fresh `target/paintbooks` reading list, and both local Rune patch entries from the [window setup](#compare-live-windows-paint-times). Skip the thread-limit patch. Set Windows scaling to 100% and leave the test windows visible. Install `rustfilt` to estimate code by module.
+
+```powershell
+cargo install rustfilt --version 0.2.2 --root target/runtime-tools
+git -C target/paint-rune checkout --detach 2fec5e60fed9268a594fad2dac4eadf20538c7a8
+Add-Content -LiteralPath target/paintbooks/Cargo.toml -Encoding ascii -Value @('', '[dependencies.procwatch]', 'path = "../paint-rune/crates/procwatch"')
+foreach ($bin in 'profile','runtime_heap','paint_stages') {
+    Copy-Item "benchmarks/$bin.rs" "target/paintbooks/src/bin/$bin.rs"
+}
+# Use the same uninstrumented live scroll driver as the recorded runs.
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/jtwebman/birlinn/ff609d48193ec519483ed1cb6ab4c5ce766edfa6/benchmarks/paint_window.rs -OutFile target/paintbooks/src/bin/paint_window.rs
+Copy-Item target/paintbooks/src/ui/mod.rs target/keys.rs
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/jtwebman/birlinn/342c4deebea33b519aac3e28d65f3863df14bc68/cli/reading-list/src/ui/mod.rs -OutFile target/base.rs
+Copy-Item target/base.rs target/paintbooks/src/ui/mod.rs
+Copy-Item target/paintbooks/Cargo.toml target/base.toml
+```
+
+Use `procwatch` only in the benchmark project. Start each variant from `base.rs` and `base.toml`. Keep the same release profile, sample data and local Rune revision except where indicated.
+
+| Directory | Change from base |
+| --- | --- |
+| `base` | Original `virtual_rows` key callback |
+| `direct` | Remove `"partial-damage"` and `"retained-paint"` from the shared Rune features |
+| `small` | Set `opt-level = "s"` in both `[profile.release.package.rune]` and `[profile.release.package.rune-core]` |
+| `keys` | Copy `target/keys.rs` back to `target/paintbooks/src/ui/mod.rs` |
+| `fonts` | Apply the [Inter change](https://github.com/jtwebman/rune/compare/a180f9a0893779fdc76c3125c56f6e316966ecfd...ecc62268c0cae009c3c97ea9883dc4d1978fd6dd) on top of base using `git -C target/paint-rune cherry-pick ecc62268c0cae009c3c97ea9883dc4d1978fd6dd` |
+| `latest` | Check out Rune `a180f9a0893779fdc76c3125c56f6e316966ecfd` with no patch to the font code |
+| `full` | Use the same Rune revision as `latest` and add `"uber-shaders"` to the shared Rune features. Only file size was measured |
+
+For each build change `$name` and use a separate, empty Cargo target directory. Cargo can reuse stale binaries if projects share a package name and target directory. The runner records SHA-256 hashes and warns about duplicate files. Use the same `paint_stages.rs` in every directory. Check that its scroll path calls `update_if` and returns `false`. An older driver calls `update`, which rebuilds the view during scroll while producing the same images.
+
+```powershell
+$name = "base"
+$dest = Join-Path $PWD "target/$name"
+New-Item -ItemType Directory $dest
+cargo rustc --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paintbooks --target-dir $dest -- -C "link-arg=/MAP:$dest/app.map"
+Copy-Item "$dest/release/paintbooks.exe" "$dest/currentbooks.exe"
+cargo build --release --locked --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin profile --bin runtime_heap --bin paint_stages --bin paint_window --target-dir $dest
+foreach ($bin in 'profile','runtime_heap','paint_stages','paint_window') {
+    Copy-Item "$dest/release/$bin.exe" $dest
+}
+```
+
+Use fresh JSON output paths. For paired launch runs, `footprint_windows.py` primes each executable once and alternates eight pairs. For a larger comparison, `runtime_windows.py` rotates build order. Keep the mouse away from the list during live checks.
+
+```powershell
+$builds = @('target/base','target/direct','target/small','target/keys')
+$demangler = "target/runtime-tools/bin/rustfilt.exe"
+python -B benchmarks/runtime_windows.py code target/code.jsonl @builds target/fonts --rustfilt $demangler
+python -B benchmarks/runtime_windows.py heap target/heap.jsonl @builds target/fonts
+foreach ($mode in 'launch','paint','live') {
+    python -B benchmarks/runtime_windows.py $mode "target/$mode.jsonl" @builds
+}
+python -B benchmarks/paint_stages.py target/base/paint_window.exe target/keys/paint_window.exe target/retest.jsonl --windowed --fixed-size --rounds 6
+python -B benchmarks/runtime_windows.py code target/shaders.jsonl target/latest target/full --rustfilt $demangler
+foreach ($variant in 'fonts','latest') {
+    python -B benchmarks/footprint_windows.py target/base "target/$variant" "target/$variant-pairs.json"
+}
+python -B benchmarks/footprint_windows.py target/base target/latest target/repeat-pairs.json
+foreach ($mode in 'code','heap','paint') {
+    python -B benchmarks/runtime_windows.py $mode "target/dev-$mode.jsonl" target/base target/latest --rustfilt $demangler
+}
+```
+
+`code` reads the release executable and its MSVC map. `--rustfilt` also works with `sizes.py --windows ... --release-map ...`. Module estimates assign each span in the `rune` and `rune_core` archives to its first matching demangled path, including type references and unwind helpers. Inlining and folded symbols make the boundaries approximate.
+
+`heap` measures successful allocations and reallocations on the calling thread. Start after creating the runtime and attaching text. Measure `frame` alone initially, then each filter update through the end of its frame. A reallocation counts its full new size as allocated and its old size as freed. The CPU painter and image hash run after each measurement. `launch` measures the instrumented window separately. For `paint` compare the same viewport, step and repeat across builds. The verification pass hashes every frame. Timed passes hash the beginning, midpoint and end. `live` measures update plus encode time for 60 frames per step and counts gaps above 25 ms.
+
 ## Profile Windows motion
 
 Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.

@@ -4,6 +4,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import struct
+import subprocess
 import zipfile
 
 
@@ -28,7 +29,7 @@ def sections(path):
     return dict(bytes=len(data), file_sections=sizes), text_length
 
 
-def code_estimate(path, text_length):
+def code_estimate(path, text_length, demangler=None):
     # MSVC lists public and static symbols separately. Fold aliases at a given
     # address and assign padding up to the next address to the first object.
     symbols = {}
@@ -44,16 +45,44 @@ def code_estimate(path, text_length):
             elif " f " in line:
                 archive = fields[-1].split(":")[0].removeprefix("lib")
                 crate = archive.split("-")[0].split(".")[0]
-                symbols.setdefault(offset, crate)
+                symbols.setdefault(offset, (crate, fields[1] if demangler else None))
     if not symbols or section_end != text_length or max(symbols) >= text_length:
         raise ValueError("Expected the MSVC map from this exact release executable")
     totals = Counter()
+    selected = []
     offsets = sorted(symbols)
     for start, end in zip(offsets, offsets[1:] + [text_length]):
-        totals[symbols[start]] += end - start
-    return dict(rune_family=sum(size for name, size in totals.items()
-                                if name == "rune" or name.startswith("rune_")),
-                largest_objects=dict(totals.most_common(12)))
+        crate, symbol = symbols[start]
+        totals[crate] += end - start
+        if demangler and crate in ("rune", "rune_core"):
+            selected.append((end - start, crate, symbol))
+    family = sum(size for name, size in totals.items() if name == "rune" or name.startswith("rune_"))
+    result = dict(rune_family=family, largest_objects=dict(totals.most_common(12)))
+    if demangler:
+        result["rune_symbol_groups"] = rune_symbols(selected, demangler)
+    return result
+
+
+def rune_symbols(spans, demangler):
+    # Rust v0 mangling can use backreferences for module paths. Match on demangled
+    # names and restrict each group to its own archive to limit false positives.
+    groups = {
+        "rune": ("rune::runtime::", "rune::window::", "rune::render::", "rune::a11y::"),
+        "rune_core": ("rune_core::shape::",),
+    }
+    selected = [(size, crate, name.split(".llvm.")[0]) for size, crate, name in spans]
+    if not selected:
+        raise ValueError("No Rune archives in the map. Use a release without cross-crate LTO.")
+    payload = "".join(name + "\n" for _, _, name in selected)
+    lines = subprocess.check_output([demangler], input=payload.encode("utf-8")).decode("utf-8")
+    totals = Counter()
+    for (size, crate, _), symbol in zip(selected, lines.splitlines(), strict=True):
+        group = next((prefix[:-2] for prefix in groups[crate] if prefix in symbol),
+                     f"{crate} (other)")
+        totals[group] += size
+    if not totals["rune::runtime"]:
+        raise ValueError("Cannot identify Rune runtime symbols. Check rustfilt and the MSVC map.")
+    return dict(totals.most_common())
 
 
 def apk(path):
@@ -71,7 +100,10 @@ def main():
     parser.add_argument("--windows", nargs=2, type=Path, metavar=("RELEASE_EXE", "COMPACT_EXE"))
     parser.add_argument("--android", nargs=2, type=Path, metavar=("RELEASE_APK", "COMPACT_APK"))
     parser.add_argument("--release-map", type=Path, help="Optional MSVC link map for RELEASE_EXE")
+    parser.add_argument("--rustfilt", type=Path, help="Path to rustfilt for a Rune module breakdown")
     args = parser.parse_args()
+    if args.rustfilt and not args.release_map:
+        parser.error("--rustfilt needs --release-map")
     if not args.windows and not args.android:
         parser.error("Provide at least one pair of builds")
     if args.release_map and not args.windows:
@@ -81,7 +113,7 @@ def main():
         release, text_length = sections(args.windows[0])
         compact, _ = sections(args.windows[1])
         if args.release_map:
-            release["estimated_code_bytes"] = code_estimate(args.release_map, text_length)
+            release["estimated_code_bytes"] = code_estimate(args.release_map, text_length, args.rustfilt)
         results["windows"] = dict(release=release, compact=compact)
     if args.android:
         results["android"] = dict(release=apk(args.android[0]), compact=apk(args.android[1]))
