@@ -1,0 +1,49 @@
+Run 1
+windows 390x844 1x
+State + first headless frame (n=31) p50 12.305 ms, p95 14.916 ms, max 15.248 ms
+Grid loaded 100 -> 300 items
+Wheel + headless frame (n=300) p50 0.152 ms, p95 0.510 ms, max 1.122 ms
+windows 1440x900 1x
+State + first headless frame (n=31) p50 14.368 ms, p95 16.984 ms, max 17.441 ms
+Grid loaded 200 -> 1000 items
+Wheel + headless frame (n=300) p50 0.612 ms, p95 1.473 ms, max 5.010 ms
+
+Run 2
+windows 390x844 1x
+State + first headless frame (n=31) p50 11.262 ms, p95 14.642 ms, max 14.731 ms
+Grid loaded 100 -> 300 items
+Wheel + headless frame (n=300) p50 0.101 ms, p95 0.425 ms, max 1.092 ms
+windows 1440x900 1x
+State + first headless frame (n=31) p50 10.072 ms, p95 15.234 ms, max 15.261 ms
+Grid loaded 200 -> 1000 items
+Wheel + headless frame (n=300) p50 0.552 ms, p95 1.540 ms, max 4.559 ms
+
+Run 3
+windows 390x844 1x
+State + first headless frame (n=31) p50 11.470 ms, p95 15.189 ms, max 15.578 ms
+Grid loaded 100 -> 300 items
+Wheel + headless frame (n=300) p50 0.154 ms, p95 0.518 ms, max 1.045 ms
+windows 1440x900 1x
+State + first headless frame (n=31) p50 12.452 ms, p95 15.787 ms, max 15.883 ms
+Grid loaded 200 -> 1000 items
+Wheel + headless frame (n=300) p50 0.746 ms, p95 1.490 ms, max 7.096 ms
+
+Run 4
+windows 390x844 1x
+State + first headless frame (n=31) p50 12.316 ms, p95 15.595 ms, max 15.982 ms
+Grid loaded 100 -> 300 items
+Wheel + headless frame (n=300) p50 0.163 ms, p95 0.533 ms, max 1.179 ms
+windows 1440x900 1x
+State + first headless frame (n=31) p50 10.845 ms, p95 14.945 ms, max 15.089 ms
+Grid loaded 200 -> 1000 items
+Wheel + headless frame (n=300) p50 0.477 ms, p95 1.419 ms, max 4.609 ms
+
+Run 5
+windows 390x844 1x
+State + first headless frame (n=31) p50 10.510 ms, p95 14.047 ms, max 14.146 ms
+Grid loaded 100 -> 300 items
+Wheel + headless frame (n=300) p50 0.124 ms, p95 0.504 ms, max 1.128 ms
+windows 1440x900 1x
+State + first headless frame (n=31) p50 11.725 ms, p95 15.397 ms, max 15.559 ms
+Grid loaded 200 -> 1000 items
+Wheel + headless frame (n=300) p50 0.620 ms, p95 0.900 ms, max 4.637 ms

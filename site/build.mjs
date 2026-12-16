@@ -151,6 +151,7 @@ const relmap = {
   'docs/plugins.md': '/docs/plugins/',
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',
+  'lab/benchmarks.md': '/docs/benchmarks/',
   'rune/README.md': '/docs/rune/',
   rune: '/docs/rune/',
   'plan.md': '/roadmap/',

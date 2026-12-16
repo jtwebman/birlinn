@@ -55,6 +55,8 @@ cargo doc --open --all-features --no-deps
 provider selection, the clipboard and virtual scrolling through 10,000 items.
 On Android you can include a camera preview and an approximate location check
 independently. The default APK requests no permissions.
+See [Lab accessibility tests and performance measurements](lab/benchmarks.md)
+for the Pixel and Windows results and instructions to reproduce them.
 
 ## Try the platform integrations
 

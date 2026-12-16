@@ -70,6 +70,9 @@ cargo +stable run --locked --features tooling -- --scene forms --size 390x844 --
 The keyboard hints and validation demonstrate input behavior. The sample
 email check is deliberately small. This app does not authenticate users.
 
+See [Accessibility and performance](benchmarks.md) for the keyboard and screen reader
+checklist, automated tests, Pixel results and repeatable grid benchmarks.
+
 ## Android
 
 The development ID is `dev.birlinn.lab.dev`. Follow [Android setup](../cli/README.md#android) and run from `lab/`. Specify a serial if multiple devices are connected.

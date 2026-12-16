@@ -11,6 +11,7 @@ export const docs = [
   ['grid', 'Virtual lists and grids', 'content/grid.md'],
   ['rune', 'Rune integration', '../rune/README.md'],
   ['lab', 'Birlinn Lab', '../lab/README.md'],
+  ['benchmarks', 'Accessibility and performance', '../lab/benchmarks.md'],
 ]
 export const escape = (s) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')

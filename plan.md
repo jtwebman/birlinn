@@ -247,6 +247,9 @@ This is a proposal. No remote runner or push service is required to use the Lab.
 Track cold startup, input latency, frame times, idle CPU, memory, energy use,
 and package size. Compare release builds on the same hardware and workloads.
 Publish the method and results alongside any performance claim.
+The [first Lab measurements](lab/benchmarks.md) cover Android activity
+startup, process memory, grid presentation intervals, package size and
+headless CPU timings. Input latency, idle CPU and energy remain open.
 
 Before the first release, decide which targets meet the support criteria,
 which contracts are stable, and how long deprecated interfaces will be
