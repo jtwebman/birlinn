@@ -1,0 +1,128 @@
+{
+  "model": "sdk_gphone64_x86_64",
+  "api": 36,
+  "abi": "x86_64",
+  "settle_s": 3,
+  "blocks": [
+    {
+      "mode": "normal",
+      "runs": [
+        {
+          "total_ms": 616,
+          "pss_kib": 105909,
+          "native_heap_kib": 70576
+        },
+        {
+          "total_ms": 645,
+          "pss_kib": 106154,
+          "native_heap_kib": 70752
+        },
+        {
+          "total_ms": 682,
+          "pss_kib": 102044,
+          "native_heap_kib": 66624
+        },
+        {
+          "total_ms": 773,
+          "pss_kib": 101984,
+          "native_heap_kib": 66576
+        },
+        {
+          "total_ms": 708,
+          "pss_kib": 106186,
+          "native_heap_kib": 70740
+        }
+      ]
+    },
+    {
+      "mode": "skip",
+      "runs": [
+        {
+          "total_ms": 727,
+          "pss_kib": 101991,
+          "native_heap_kib": 66568
+        },
+        {
+          "total_ms": 784,
+          "pss_kib": 106599,
+          "native_heap_kib": 70804
+        },
+        {
+          "total_ms": 696,
+          "pss_kib": 102038,
+          "native_heap_kib": 66648
+        },
+        {
+          "total_ms": 780,
+          "pss_kib": 101988,
+          "native_heap_kib": 66648
+        },
+        {
+          "total_ms": 709,
+          "pss_kib": 102046,
+          "native_heap_kib": 66676
+        }
+      ]
+    },
+    {
+      "mode": "skip",
+      "runs": [
+        {
+          "total_ms": 738,
+          "pss_kib": 98231,
+          "native_heap_kib": 62616
+        },
+        {
+          "total_ms": 920,
+          "pss_kib": 97278,
+          "native_heap_kib": 61712
+        },
+        {
+          "total_ms": 787,
+          "pss_kib": 102108,
+          "native_heap_kib": 66740
+        },
+        {
+          "total_ms": 692,
+          "pss_kib": 102202,
+          "native_heap_kib": 66880
+        },
+        {
+          "total_ms": 724,
+          "pss_kib": 102489,
+          "native_heap_kib": 66908
+        }
+      ]
+    },
+    {
+      "mode": "normal",
+      "runs": [
+        {
+          "total_ms": 675,
+          "pss_kib": 105320,
+          "native_heap_kib": 70728
+        },
+        {
+          "total_ms": 734,
+          "pss_kib": 101234,
+          "native_heap_kib": 66640
+        },
+        {
+          "total_ms": 751,
+          "pss_kib": 103951,
+          "native_heap_kib": 69384
+        },
+        {
+          "total_ms": 797,
+          "pss_kib": 105272,
+          "native_heap_kib": 70740
+        },
+        {
+          "total_ms": 685,
+          "pss_kib": 109608,
+          "native_heap_kib": 74724
+        }
+      ]
+    }
+  ]
+}

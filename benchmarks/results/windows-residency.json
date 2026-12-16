@@ -1,0 +1,140 @@
+{
+  "default": {
+    "initial_private_bytes": 19300352,
+    "records_and_indices_bytes": 480000,
+    "cycles": [
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 428544,
+        "cpu_atlas_used_bytes": 235620,
+        "gpu_texture_bytes": 0,
+        "gpu_buffer_bytes": 0,
+        "private_bytes": 28295168
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 428544,
+        "cpu_atlas_used_bytes": 235620,
+        "gpu_texture_bytes": 0,
+        "gpu_buffer_bytes": 0,
+        "private_bytes": 28209152
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 428544,
+        "cpu_atlas_used_bytes": 235620,
+        "gpu_texture_bytes": 0,
+        "gpu_buffer_bytes": 0,
+        "private_bytes": 28332032
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 428544,
+        "cpu_atlas_used_bytes": 235620,
+        "gpu_texture_bytes": 0,
+        "gpu_buffer_bytes": 0,
+        "private_bytes": 28635136
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 428544,
+        "cpu_atlas_used_bytes": 235620,
+        "gpu_texture_bytes": 0,
+        "gpu_buffer_bytes": 0,
+        "private_bytes": 28864512
+      }
+    ]
+  },
+  "auto": {
+    "initial_private_bytes": 167378944,
+    "records_and_indices_bytes": 480000,
+    "cycles": [
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 27437,
+        "cpu_atlas_used_bytes": 26885,
+        "gpu_texture_bytes": 4920836,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 164966400
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 27437,
+        "cpu_atlas_used_bytes": 26885,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 165658624
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 27437,
+        "cpu_atlas_used_bytes": 26885,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 165666816
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 27437,
+        "cpu_atlas_used_bytes": 26885,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 166428672
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 27437,
+        "cpu_atlas_used_bytes": 26885,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 166768640
+      }
+    ]
+  },
+  "off": {
+    "initial_private_bytes": 146866176,
+    "records_and_indices_bytes": 480000,
+    "cycles": [
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 0,
+        "cpu_atlas_used_bytes": 0,
+        "gpu_texture_bytes": 4920836,
+        "gpu_buffer_bytes": 373008,
+        "private_bytes": 160702464
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 0,
+        "cpu_atlas_used_bytes": 0,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 160878592
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 0,
+        "cpu_atlas_used_bytes": 0,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 161050624
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 0,
+        "cpu_atlas_used_bytes": 0,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 160829440
+      },
+      {
+        "peak_offset_px": 12000,
+        "cpu_atlas_bytes": 0,
+        "cpu_atlas_used_bytes": 0,
+        "gpu_texture_bytes": 4724228,
+        "gpu_buffer_bytes": 348432,
+        "private_bytes": 161038336
+      }
+    ]
+  }
+}

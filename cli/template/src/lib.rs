@@ -16,6 +16,8 @@ pub fn run() {
     spec.setup = Some(app::State::setup);
     spec.poll = Some(|state, _, _| state.poll());
     let app = rune::App::new(spec);
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+    let app = app.cpu_first(rune::CpuFirst::Only);
     #[cfg(target_arch = "wasm32")]
     let app = app.canvas_id("birlinn");
     app.run();

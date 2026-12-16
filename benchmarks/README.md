@@ -23,6 +23,17 @@ All four apps were near the display interval. Birlinn had one interval over 25 m
 
 **Size.** The APK column measures each signed single-ABI file. The release toolchains have different default shrinking, bundled fonts, launch resources and runtimes. Compose had the smallest APK and lowest Android memory use. Birlinn had the largest APK. These file sizes do not predict store downloads.
 
+### Android GPU prewarming
+
+A separate [emulator check](results/android-prewarm.json) compared Rune’s default Android startup with `CpuFirst::Only`. Both loaded Vulkan and displayed the 10,000-book list. In the last launch of each block, the process log showed Vulkan initialization on a worker thread with the default and on the main thread with `Only`. The [Android host](https://github.com/jtwebman/rune/blob/3b71da00885acd84768d15678e0b613edb5ddf0a/crates/rune/src/platform/android/prewarm.rs) uses this switch to skip prewarming. Android keeps its GPU renderer.
+
+| API 36 x86_64 emulator | Median launch | Median process PSS |
+| --- | --- | --- |
+| Default | 696.5 ms | 102.8 MiB |
+| Skip prewarming | 732.5 ms | 99.7 MiB |
+
+We built two release APKs with the same source and features, changing only `rune::App::new(spec)` to `rune::App::new(spec).cpu_first(rune::CpuFirst::Only)` for the second. Each of four fresh installations had one warmup and five process-cold launches, in default, skip, skip, default order. We sampled PSS three seconds after `am start -W -S` and checked the first row before and after each block. The ranges overlap. Repeat on physical phones before drawing conclusions on startup or memory.
+
 ## Windows
 
 On an Intel Core i9-12900K with an NVIDIA GeForce RTX 3060, the Windows x64 [runner](windows.py) primed each of the six builds once, then rotated the order across 12 launches per build. Times and memory are medians. [See all 72 samples](results/windows.json).
@@ -30,9 +41,9 @@ On an Intel Core i9-12900K with an NVIDIA GeForce RTX 3060, the Windows x64 [run
 | App | List detected | Private memory | Unpacked files |
 | --- | --- | --- | --- |
 | C++ Win32 | 75 ms | 2.1 MiB | 0.13 MiB |
-| Birlinn | 106 ms | 142.6 MiB | 39.43 MiB |
+| Birlinn with automatic handoff | 106 ms | 142.6 MiB | 39.43 MiB |
 | Electron | 478 ms | 142.3 MiB | 357.58 MiB |
-| Birlinn before the change | 602 ms | 140.5 MiB | 38.76 MiB |
+| Birlinn with GPU startup | 602 ms | 140.5 MiB | 38.76 MiB |
 | C# WPF | 701 ms | 65.0 MiB | 0.17 MiB |
 | Flutter | 869 ms | 140.5 MiB | 26.10 MiB |
 
@@ -59,13 +70,23 @@ A second experiment isolated the renderer choice. We enabled Rune’s `cpu-boot`
 
 On the GPU-first path, setup from `gpu.begin` to `gpu.surface` took 270 ms. Another 262 ms elapsed between `window.created` and entry into the app’s view. The timestamps locate that wait but don’t identify every cause. Creating the 10,000-book state, registering services and building the first view each took less than 0.2 ms at the median. Layout and painting happen separately.
 
-Birlinn’s Windows templates, Lab and the website starter now let Rune paint supported views on the CPU while the GPU starts. In the idle automatic runs the GPU took over at a median 1,349 ms. In three separate interaction checks we selected **To read** before handoff, verified that the active tab and first unread book stayed in place after handoff, then switched back to **All**. The input-ready mark indicates when Rune reports readiness. It doesn’t measure the time from a physical click to a response. [Repeat the profile](build.md#profile-windows-startup).
+The Windows comparison above used automatic handoff. In the idle automatic runs the GPU took over at a median 1,349 ms. In three separate interaction checks we selected **To read** before handoff, verified that the active tab and first unread book stayed in place after handoff, then switched back to **All**. The input-ready mark indicates when Rune reports readiness. It doesn’t measure the time from a physical click to a response. [Repeat the profile](build.md#profile-windows-startup).
 
 ### Where memory increased
 
 A [separate memory profile](results/windows-memory.json) kept the same instrumented executable and data. Across six launches per mode, median private committed memory three seconds after launch was **17.9 MiB** when the list stayed on the CPU and **141.3 MiB** with automatic GPU handoff. Both modes displayed the list. The 123.4 MiB difference includes everything that changed with the rendering path. These counters cannot isolate driver allocations or measure graphics memory.
 
-Automatic handoff remains the Windows default. Use `RUNE_CPU_FIRST=only` to try skipping idle GPU startup or set `.cpu_first(rune::CpuFirst::Only)` on a Windows app. The executable still contains both renderers. A view requiring the GPU can trigger a switch.
+New desktop projects, Lab, Signal and the website starter now **stay on the CPU for ordinary windows**. The executable still contains both renderers. See [Choosing a renderer](../docs/rendering.md) for GPU-only views, exceptions and launch overrides.
+
+In a [follow-up run](results/windows-residency.json) we moved the same list down 12,000 pixels and back five times. Windows private committed memory after each return includes a two-second settling period. Each row is one process.
+
+| Policy | Initial | After 1 trip | After 5 trips |
+| --- | --- | --- | --- |
+| CPU default | 18.4 MiB | 27.0 MiB | 27.5 MiB |
+| Automatic handoff | 159.6 MiB | 157.3 MiB | 159.0 MiB |
+| Direct GPU | 140.1 MiB | 153.3 MiB | 153.6 MiB |
+
+The 10,000 book records and visible-index vector occupied 480,000 bytes of capacity. Titles and authors borrow static strings. The tracked CPU glyph cache on the default path held steady at 428,544 bytes across the five trips. The two GPU modes each reported 4.84 MiB of logical textures and buffers on the last return. These figures cover specific allocations and cannot explain the entire process total. Most CPU growth came on the first trip. Five trips cannot establish long-term stability. [Repeat the memory test](build.md#profile-windows-memory).
 
 ### Scrolling and animation on Windows
 

@@ -197,9 +197,10 @@ fn templates_are_discoverable_and_invalid_choices_write_nothing() {
     let manifest = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
     let manifest = manifest.parse::<toml_edit::DocumentMut>().unwrap();
     assert!(manifest["features"].get("sample-library").is_some());
-    let windows = &manifest["target"][r#"cfg(target_os = "windows")"#]["dependencies"];
+    let desktop = &manifest["target"][r#"cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))"#]
+        ["dependencies"];
     assert!(
-        windows["rune"]["features"]
+        desktop["rune"]["features"]
             .as_array()
             .unwrap()
             .iter()
@@ -210,6 +211,8 @@ fn templates_are_discoverable_and_invalid_choices_write_nothing() {
             .unwrap()
             .contains("virtual_rows")
     );
+    let entry = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
+    assert!(entry.contains("app.cpu_first(rune::CpuFirst::Only)"));
     assert!(!dir.join("i18n/add.en.txt").exists());
     assert!(dir.join("src/services/mod.rs").is_file());
     assert!(!dir.join("src/services/native.rs").exists());
@@ -312,6 +315,7 @@ icon="icon.png"
             assert!(!cfg!(debug_assertions));
             assert!(cfg!(feature="sample"));
             assert_eq!(env!("BIRLINN_APP_ID"), "dev.birlinn.compact.dev");
+            assert_eq!(std::env::var("RUNE_CPU_FIRST").unwrap(), "only");
             println!("compact-ok");
         }"#,
     )
@@ -328,7 +332,16 @@ icon="icon.png"
         .current_dir(&dir)
         .env("CARGO_NET_OFFLINE", "true")
         .env("CARGO_TARGET_DIR", dir.join("out"))
-        .args(["run", "desktop", "--compact", "--features", "sample"])
+        .env("RUNE_CPU_FIRST", "off")
+        .args([
+            "run",
+            "desktop",
+            "--compact",
+            "--features",
+            "sample",
+            "--renderer",
+            "cpu",
+        ])
         .output()
         .unwrap();
     assert!(result.status.success(), "{result:?}");
@@ -336,4 +349,22 @@ icon="icon.png"
     assert!(dir.join("out/compact").is_dir());
     assert!(!dir.join("out/release").exists());
     fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn renderer_is_only_a_desktop_launch_option() {
+    for (command, target) in [
+        ("build", "desktop"),
+        ("check", "desktop"),
+        ("run", "android"),
+        ("dev", "web"),
+        ("run", "ios"),
+    ] {
+        let output = cli()
+            .args([command, target, "--renderer", "cpu"])
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("--renderer is a launch option"));
+    }
 }

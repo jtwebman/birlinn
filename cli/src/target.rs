@@ -32,6 +32,9 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     if !desktop && !matches!(platform, "ios" | "android" | "web") {
         return Err(format!("run {platform} builds on a {platform} host"));
     }
+    if opt.cpu_first.is_some() && !(desktop && matches!(cmd, "run" | "dev")) {
+        return Err("--renderer is a launch option for desktop run or dev".into());
+    }
     if opt.compact && !matches!(cmd, "build" | "run" | "dev" | "check") {
         return Err("--compact needs build, run, dev or check".into());
     }
@@ -135,7 +138,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
     }
     if opt.hot {
         let mut rune = Command::new("rune");
-        p.configure(&mut rune);
+        p.configure_launch(&mut rune);
         rune.args(["dev", "--mode", "hot"]);
         if !p.opt.features.is_empty() {
             rune.arg("--features").arg(p.opt.features.join(","));
@@ -225,7 +228,7 @@ fn desktop_build(p: &Project, cmd: &str, child: &mut Option<Child>) -> Result<()
         exe
     };
     let mut app = Command::new(exe);
-    p.configure(&mut app);
+    p.configure_launch(&mut app);
     app.args(&p.opt.args);
     if cmd == "dev" {
         if env::var_os("RUST_BACKTRACE").is_none() {

@@ -35,7 +35,10 @@ impl Signal {
 pub fn app() -> App<Signal> {
     let mut spec = AppSpec::new("Birlinn Signal", (550., 300.), Signal::default, view);
     spec.min_size = Some((284., 300.));
-    App::new(spec)
+    let app = App::new(spec);
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+    let app = app.cpu_first(rune::CpuFirst::Only);
+    app
 }
 
 fn color(value: &str) -> Color {

@@ -149,6 +149,7 @@ const relmap = {
   native: '/docs/native/',
   'native/README.md': '/docs/native/',
   'docs/plugins.md': '/docs/plugins/',
+  'docs/rendering.md': '/docs/rendering/',
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',
   'lab/benchmarks.md': '/docs/benchmarks/',

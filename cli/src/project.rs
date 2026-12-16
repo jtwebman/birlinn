@@ -21,6 +21,7 @@ pub struct Options {
     pub compact: bool,
     pub physical: bool,
     pub hot: bool,
+    pub cpu_first: Option<&'static str>,
     pub args: Vec<String>,
 }
 impl Options {
@@ -52,6 +53,14 @@ impl Options {
                 }
                 "--physical" => opt.physical = true,
                 "--hot" => opt.hot = true,
+                "--renderer" => {
+                    opt.cpu_first = Some(match value()?.as_str() {
+                        "cpu" => "only",
+                        "auto" => "auto",
+                        "gpu" => "off",
+                        _ => return Err("--renderer expects cpu, auto or gpu".into()),
+                    });
+                }
                 "--locked" => {}
                 "--" => {
                     opt.args = args.cloned().collect();
@@ -230,6 +239,12 @@ impl Project {
             .env("BIRLINN_API", &self.api)
             .env("BIRLINN_APP_NAME", &self.name);
     }
+    pub fn configure_launch(&self, command: &mut Command) {
+        self.configure(command);
+        if let Some(mode) = self.opt.cpu_first {
+            command.env("RUNE_CPU_FIRST", mode);
+        }
+    }
     pub fn cargo(&self, verb: &str, target: Option<&str>) -> Command {
         let mut c = Command::new("cargo");
         c.arg(verb).arg("--locked");
@@ -321,6 +336,15 @@ impl Metadata {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn renderer_overrides() {
+        for (renderer, expected) in [("cpu", "only"), ("auto", "auto"), ("gpu", "off")] {
+            let options = Options::parse(&["--renderer", renderer].map(str::to_owned)).unwrap();
+            assert_eq!(options.cpu_first, Some(expected));
+        }
+        assert_eq!(Options::parse(&[]).unwrap().cpu_first, None);
+        assert!(Options::parse(&["--renderer", "unknown"].map(str::to_owned)).is_err());
+    }
     #[test]
     fn arguments() {
         let opts = Options::parse(

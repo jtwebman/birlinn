@@ -9,6 +9,7 @@ export const docs = [
   ['plugins', 'Public plugins', '../docs/plugins.md'],
   ['native', 'Native providers', '../native/README.md'],
   ['grid', 'Virtual lists and grids', 'content/grid.md'],
+  ['rendering', 'Choosing a renderer', '../docs/rendering.md'],
   ['rune', 'Rune integration', '../rune/README.md'],
   ['lab', 'Birlinn Lab', '../lab/README.md'],
   ['benchmarks', 'Accessibility and performance', '../lab/benchmarks.md'],

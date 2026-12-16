@@ -109,7 +109,7 @@ cargo tree --locked --features sample-library --target aarch64-linux-android -e 
 
 ## Profile Windows startup
 
-Keep the normal reading-list build for the cross-framework run. To compare against the previous template, build a second copy with just the Windows `rune` dependency containing `cpu-boot` removed. Keep the shared dependency and lockfile unchanged. Copy that release executable to its own folder for `--birlinn-before`.
+The published cross-framework run used automatic handoff. To reproduce it, remove the desktop-only `let app = app.cpu_first(...)` line and its `#[cfg(...)]` attribute from the disposable project’s `src/lib.rs`. For the original GPU-first baseline, build a second copy that also omits the desktop `rune` dependency containing `cpu-boot`. Keep the shared dependency and lockfile unchanged. Copy that baseline executable to its own folder for `--birlinn-before`. Leave `RUNE_CPU_FIRST` unset. New projects default to CPU painting.
 
 For an independent check of the two rendering paths, generate a separate project with the current CLI. Replace only the desktop entry point in this disposable project with [profile.rs](profile.rs).
 
@@ -145,6 +145,23 @@ python -B benchmarks/motion_windows.py target/motionbooks/target/release/motionb
 The [motion app](motion.rs) reports drawn frames and the positions of the actual scroll viewport and animated indicator. The [runner](motion_windows.py) checks these and whether Rune switched to the hardware GPU. It writes trial summaries to `target/comparison-motion.json` and local frame logs to `target/motion-*.txt`. If a screen lock or another app covers the window during the test, repeat it.
 
 Power sensors are optional. On a compatible machine, append `--cpu-package RAPL_Package0_PKG --gpu-pci 0000:06:00.0` to the Python command, substituting the local [Energy Meter](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) channel and the GPU address Rune prints on startup. Find channels with `(Get-Counter -ListSet 'Energy Meter').PathsWithInstances`. The [sensor reader](power_windows.py) converts the Windows counter’s picowatt-hour difference over the interval to average watts. The [NVIDIA NVML power query](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html) provides one-second average board readings on the tested RTX 3060. The runner averages five samples. Both readings include unrelated activity.
+
+## Profile Windows memory
+
+Use the same Windows setup as the motion test, with a hardware GPU, 100% display scaling and Python’s `psutil`. From the repository root run the following in PowerShell.
+
+```powershell
+birlinn new target/membooks --template reading-list
+Copy-Item benchmarks/residency.rs target/membooks/src/main.rs
+Push-Location target/membooks
+birlinn build desktop --release --features sample-library
+Pop-Location
+python -B benchmarks/residency_windows.py target/membooks/target/release/membooks.exe
+```
+
+Pass the printed executable path if using a shared target directory. The [runner](residency_windows.py) launches the [instrumented app](residency.rs) once per policy. It clears the renderer override for the default run, then tests automatic handoff and direct GPU startup. It checks the first rows, requests five scrolls to 12,000 pixels and back, and verifies the peak offset and return to the top. Keep the test window visible.
+
+Rune samples the CPU glyph cache and logical GPU resources on the return frame. The runner waits two seconds before sampling Windows private committed bytes. It saves `target/windows-residency.json`. The two data vectors count allocated capacity only. Other app state, the renderer, allocator and drivers have separate costs. See [the results](README.md#where-memory-increased).
 
 ## Verify the workload
 

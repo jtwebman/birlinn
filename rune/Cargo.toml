@@ -40,6 +40,9 @@ rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15
 wasm-bindgen = { version = "=0.2.130", optional = true }
 web-sys = { version = "0.3", optional = true, features = ["Window", "Document", "Element", "HtmlCanvasElement", "FormData", "HtmlFormElement", "Event", "EventTarget"] }
 
+[target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dev-dependencies]
+rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["cpu-boot"] }
+
 # PNG decoding is only needed by the native example's app and tray icons.
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["png"] }

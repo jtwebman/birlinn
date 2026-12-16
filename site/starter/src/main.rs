@@ -59,13 +59,15 @@ fn view(state: &AppState, _: &mut Cx<AppState>) -> El {
 }
 
 fn main() {
-    App::new(AppSpec::new(
+    let app = App::new(AppSpec::new(
         "First Birlinn app",
         (480., 360.),
         AppState::default,
         view,
-    ))
-    .run();
+    ));
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+    let app = app.cpu_first(rune::CpuFirst::Only);
+    app.run();
 }
 
 #[test]

@@ -26,7 +26,7 @@ fn main() {
     );
     spec.setup = Some(app::State::setup);
     spec.poll = Some(|state, _, _| state.poll());
-    rune::App::new(spec).run();
+    rune::App::new(spec).cpu_first(rune::CpuFirst::Only).run();
 
     // Report only after the window closes so console I/O doesn't delay startup.
     println!("main {:.3}", age.as_secs_f64() * 1000.);

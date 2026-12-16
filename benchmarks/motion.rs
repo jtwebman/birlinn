@@ -113,6 +113,7 @@ fn main() {
         static NO_DRAW: RefCell<Vec<(f64, FrameOutcome)>> = const { RefCell::new(Vec::new()) };
     }
     App::new(spec)
+        .cpu_first(rune::CpuFirst::Only)
         .on_frame_drawn(|rt| {
             let Some(run) = RUN.get() else { return };
             let t = run.start.elapsed().as_secs_f64();

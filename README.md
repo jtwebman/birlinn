@@ -25,6 +25,8 @@ The v0.1 downloads still ship the original desktop CLI.
 Try `birlinn new my-shelf --template reading-list` with the development CLI.
 See the [reading-list comparison](benchmarks/) for Android and Windows
 measurements with Compose, Flutter, React Native and Electron.
+New desktop apps prefer CPU rendering. See [Choosing a renderer](docs/rendering.md)
+to compare frame timing, memory and visual results with the GPU.
 
 ## Try the core
 

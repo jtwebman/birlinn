@@ -65,19 +65,26 @@ impl Default for Library {
     }
 }
 
+// Keep ASCII case folding local to the comparison so each row can borrow its text.
+fn contains_query(text: &str, query: &str) -> bool {
+    query.is_empty()
+        || text
+            .as_bytes()
+            .windows(query.len())
+            .any(|part| part.eq_ignore_ascii_case(query.as_bytes()))
+}
+
 impl Library {
     pub fn search(&mut self, query: &str, filter: Filter) {
         self.filter = filter;
-        let q = query.trim().to_ascii_lowercase();
+        let q = query.trim();
         self.visible.clear();
         for (i, book) in self.books.iter().enumerate() {
             if match filter {
                 Filter::All => true,
                 Filter::Unread => !book.read,
                 Filter::Finished => book.read,
-            } && (q.is_empty()
-                || book.title.to_ascii_lowercase().contains(&q)
-                || book.author.to_ascii_lowercase().contains(&q))
+            } && (contains_query(book.title, q) || contains_query(book.author, q))
             {
                 self.visible.push(i);
             }

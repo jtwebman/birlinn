@@ -17,6 +17,23 @@ fn filters_follow_completion() {
 }
 
 #[test]
+fn search_matches_ascii_case_and_preserves_other_characters() {
+    let mut library = Library::default();
+    library.books[1].title = "Café Mòr";
+    library.books[1].author = "李 Ming";
+    for query in [" afé m ", "李 mI", "mòR"] {
+        library.search(query, Filter::All);
+        assert_eq!(library.visible, [1]);
+    }
+    for query in ["CAFÉ", "longer than any title or author in this library"] {
+        library.search(query, Filter::All);
+        assert!(library.visible.is_empty());
+    }
+    library.search("  ", Filter::All);
+    assert_eq!(library.visible.len(), library.books.len());
+}
+
+#[test]
 fn search_and_toggle() {
     let mut ui = Runtime::new(State::default(), view, (390., 844.), Env::new(false, 1.));
     ui.frame(0.);
