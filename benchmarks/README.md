@@ -160,7 +160,7 @@ On the Pixel 6a, both variants started at book one and reached book 34 after fiv
 
 ## Testing Rune dev
 
-The earlier comparison tables describe the builds measured at the time. The integration branch first moved to [1cf081802](https://github.com/anomalyco/rune/commit/1cf0818029f319bd68e300ec8035908f4106e9f8) and removed the retired vendor patches. That revision includes the [Windows jump-list dependency fix](https://github.com/anomalyco/rune/issues/8155). The app and templates now pin [71a2c486e](https://github.com/anomalyco/rune/commit/71a2c486e948dd7645dde1465dab36118a30c6f6), including Rune's [Windows bitmap change](https://github.com/anomalyco/rune/pull/8163). The [original proposal](https://github.com/anomalyco/rune/issues/8157) saved 6.68 MiB of resident bitmap pages for a 680 × 760 client in a 3840-wide buffer. That specific allocation can grow when a window is enlarged.
+The earlier comparison tables describe the builds measured at the time. The integration branch first moved to [1cf081802](https://github.com/anomalyco/rune/commit/1cf0818029f319bd68e300ec8035908f4106e9f8) and removed the retired vendor patches. That revision includes the [Windows jump-list dependency fix](https://github.com/anomalyco/rune/issues/8155). The next comparison used [71a2c486e](https://github.com/anomalyco/rune/commit/71a2c486e948dd7645dde1465dab36118a30c6f6), including Rune's [Windows bitmap change](https://github.com/anomalyco/rune/pull/8163). The [original proposal](https://github.com/anomalyco/rune/issues/8157) saved 6.68 MiB of resident bitmap pages for a 680 × 760 client in a 3840-wide buffer. That specific allocation can grow when a window is enlarged.
 
 We compared the same 10,000-book release app on Windows x64 using Rust 1.99.1. Both builds kept editing, accessibility, retained painting and partial damage available. We primed both apps and rotated four measured launches per build. The [release measurements](results/windows-rune-update.json) compare `birlinn_before` (1cf081802) with `birlinn` (71a2c486e). The executable shrank 3.6%. Private bytes increased slightly. The time ranges overlap, so more samples would be needed to claim a startup improvement.
 
@@ -200,6 +200,30 @@ The [experimental Rune diff](https://github.com/jtwebman/rune/compare/71a2c486e9
 | 2560 × 1440 | −6.4% | 14.4% | 2.9% | 5/6 |
 
 Negative reductions indicate slower frames. The [paired results](results/windows-rune-worker-wake.json) show a median saving of 0.010 ms across the 30 live pairs. This change alone does not explain the larger gains from changing thread counts. It remains a separate experiment. Reproduce it by building the [two fixtures](build.md#compare-cpu-painter-thread-counts) at each linked revision with the same diagnostics, then running the same cases with the 12-thread reference in both builds. In the JSON, `trial` is unmodified scheduling and `wake` is the worker-specific change.
+
+### Small vertical scroll copies on Rune dev
+
+The integration branch now pins [Rune dev ccadc3955](https://github.com/anomalyco/rune/commit/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3). We compared that build with [an experimental change to vertical copying](https://github.com/jtwebman/rune/compare/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3...2a6e75f108c0c200345d89ff4587a463dc61fb26) on a Windows x64 Core i9-12900K. The app, CLI and Lab keep upstream scheduling. See the [reproduction steps](build.md#compare-scroll-copies-and-full-repaints) and [measurements](results/windows-rune-scroll.json).
+
+Rune copies vertically shifted pixels in batches of disjoint rows. Each batch finishes before the next starts. With a 64 px shift, one frame can need many rounds of worker synchronization. The experiment keeps an existing sequential path for Windows when the client is under 8 MiB of visible RGBA pixels and even the widest batch has less than 80 KiB per participating thread. Larger copies keep the original policy. These are trial thresholds chosen from one machine.
+
+Six alternating pairs per case on a 12-thread pool gave the following median frame-time reductions. A negative number indicates a slowdown. Live results measure Rune update plus encode time in a real window on a 60 Hz desktop. The two largest live clients extended beyond the usable display area.
+
+| Client and scroll step | Headless | Live | Live p95 | Faster live pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 680 × 760, 64 px | 19.5% | 31.2% | 26.1% | 6/6 |
+| 1366 × 900, 64 px | 19.8% | 38.8% | 47.2% | 6/6 |
+| 1366 × 900, 160 px | 13.4% | −0.2% | −1.5% | 3/6 |
+| 1920 × 1080, 96 px | 20.5% | 19.9% | 10.8% | 6/6 |
+| 2560 × 1440, 64 px, unchanged path | 1.7% | 19.1% | 18.0% | 4/6 |
+
+The live control varied substantially despite using the same copy path. We repeated six pairs at a fixed 1366 × 900, rotating four scroll steps in each process. The changed 64 px and 160 px paths won all 12 pairs, saving 43.6% and 21.5% respectively. The 27 px control improved by 0.6%. The 192 px control was 2.4% slower in the median and lost all six pairs. The varying 160 px result warrants further testing. None of the 6,480 live frames had an in-run draw interval above 25 ms. These work-time measurements do not establish a higher display frame rate.
+
+The five targeted headless cases, including 680 × 760 at 160 px, were faster in 29 of 30 pairs with a median 17.1% reduction. The median time spent copying pixels at 1366 × 900 with 64 px steps fell from 0.452 to 0.117 ms. The largest remaining stages were updating the app and runtime (0.694 ms) and planning the scroll (0.399 ms). Full resize repaints changed by 0.1% across 12 pairs. The unchanged 3840 × 2160 case changed by 0.3%.
+
+Limiting both processes to four logical CPUs and a four-thread pool on this same PC reduced median frame time by 8.2% at 680 × 760 with 64 px steps (4/4 pairs). This was the only case expected to switch paths with four threads. The 1366 × 900 control at the same step measured 5.0% slower. More hardware and refresh rates are needed to validate the thresholds.
+
+The experimental executable grew by 512 bytes. The median visible launch time went from 88.9 to 95.7 ms and private memory at three seconds went from 18.18 to 18.34 MiB. These four-launch samples overlap. There is no evidence of a launch or memory improvement.
 
 ## Repeat the experiment
 

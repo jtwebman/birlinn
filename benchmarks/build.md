@@ -198,6 +198,8 @@ python -B benchmarks/paint_stages.py target/reference/release/paint_window.exe t
 
 Use fresh output paths. The live run needs `psutil==7.2.2` and the same desktop conditions as [the pool test](#compare-live-windows-paint-times). It uses Rune's default pool size and alternates which build runs first. Every case scrolls 30 steps down and 30 back. The controller verifies each position and compares the entire client image at the top within and across runs.
 
+Append `--fixed-size` to the live command with a new output file to hold the client at 1366 × 900 and rotate the order of 27, 64, 160 and 192 px steps each round. This puts control and experimental paths in the same process.
+
 The headless run uses 12 threads by default. Set `--reference-threads 4 --candidate-threads 4` for a smaller pool. CPU affinity is separate from the pool size. The runner checks every pixel in a 17-frame verification pass and compares the first, middle and last images in the timed pass. Each scroll case times 100 frames. A zero step alternates between the stated client size and seven eighths of each dimension for 40 frames. The changed stride invalidates the buffer and the fixture asserts that every tile was dirty.
 
 The headless file reports nanoseconds. `first` measures initialization through the first paint in a fresh process. `total` and `p95` exclude that initial frame. The other times are individual stage medians. `update` covers the state change and Rune frame update, `masks` covers glyph mask filling, `bin` groups the scene into tiles, `hash` excludes planning and moving, `plan` identifies reusable regions, `move` copies pixels and `raster` paints dirty tiles. The stage medians need not sum to total frame time.

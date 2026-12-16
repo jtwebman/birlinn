@@ -29,12 +29,15 @@ def compare_windows(args):
 
     cases = [(680, 760, 64), (1366, 900, 64), (1366, 900, 160),
              (1920, 1080, 96), (2560, 1440, 64)]
+    if args.fixed_size:
+        cases = [(1366, 900, px) for px in (27, 64, 160, 192)]
     builds = [("base", args.reference.resolve()), ("trial", args.candidate.resolve())]
     hashes = {}
     with args.output.open("x", encoding="utf8") as f:
         for r in range(args.rounds):
             for name, exe in (builds if r % 2 == 0 else builds[::-1]):
-                for result in trial(exe, None, cases):
+                order = cases[r % len(cases):] + cases[:r % len(cases)] if args.fixed_size else cases
+                for result in trial(exe, None, order):
                     size = (result["width"], result["height"])
                     if hashes.setdefault(size, result["after"]) != result["after"]:
                         raise RuntimeError(f"Pixels differ between builds at {size}")
@@ -50,7 +53,10 @@ def main():
     cli.add_argument("--candidate-threads", type=int, default=12)
     cli.add_argument("--rounds", type=int, default=6)
     cli.add_argument("--windowed", action="store_true", help="compare two builds with the default Windows pool using paint_window executables")
+    cli.add_argument("--fixed-size", action="store_true", help="rotate four scroll steps in a 1366 x 900 window")
     args = cli.parse_args()
+    if args.fixed_size and not args.windowed:
+        cli.error("--fixed-size requires --windowed")
     if args.rounds < 1:
         cli.error("Use a positive number of rounds")
     if args.windowed:

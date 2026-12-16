@@ -1,0 +1,5950 @@
+{
+  "platform": "Windows x64, Core i9-12900K, 1920 x 1080 at 100% scale, Rust 1.99.1 release",
+  "base": "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3",
+  "trial": "2a6e75f108c0c200345d89ff4587a463dc61fb26",
+  "notes": [
+    "case is [client width, height, pixels per step]. A 0 step alternates the viewport and forces full repaints.",
+    "Frame and stage times are nanoseconds. Each pair alternates which binary runs first. All windowed runs use the default thread limit.",
+    "Live total is the median of update + encode. Gap is the median draw interval. Late counts draw gaps over 25 ms.",
+    "Headless total measures frame update through CPU paint. First includes setup through the first paint. The 4-thread test used process affinity [0,2,4,6] on the same machine.",
+    "Startup results use the Windows runner. birlinn_before is the base and birlinn is the trial."
+  ],
+  "headless12": [
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "verify": "ee415d2c24a1dc4f",
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14467300,
+        "p95": 1213200,
+        "total": 967750.0,
+        "update": 499500.0,
+        "masks": 100.0,
+        "bin": 26800.0,
+        "hash": 11300.0,
+        "plan": 299650.0,
+        "move": 38900.0,
+        "raster": 41100.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14221400,
+        "p95": 1261800,
+        "total": 967250.0,
+        "update": 505750.0,
+        "masks": 100.0,
+        "bin": 26800.0,
+        "hash": 11300.0,
+        "plan": 294900.0,
+        "move": 38500.0,
+        "raster": 42100.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "verify": "ee415d2c24a1dc4f",
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 13967000,
+        "p95": 1190000,
+        "total": 925250.0,
+        "update": 496850.0,
+        "masks": 100.0,
+        "bin": 26500.0,
+        "hash": 11400.0,
+        "plan": 287850.0,
+        "move": 38000.0,
+        "raster": 42850.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 13999000,
+        "p95": 1209400,
+        "total": 935650.0,
+        "update": 496850.0,
+        "masks": 100.0,
+        "bin": 26550.0,
+        "hash": 11300.0,
+        "plan": 284800.0,
+        "move": 38100.0,
+        "raster": 41750.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "verify": "ee415d2c24a1dc4f",
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14962100,
+        "p95": 1162600,
+        "total": 938500.0,
+        "update": 506450.0,
+        "masks": 100.0,
+        "bin": 27050.0,
+        "hash": 11500.0,
+        "plan": 285500.0,
+        "move": 39050.0,
+        "raster": 40850.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14118700,
+        "p95": 1235000,
+        "total": 978350.0,
+        "update": 515850.0,
+        "masks": 100.0,
+        "bin": 26700.0,
+        "hash": 11500.0,
+        "plan": 294450.0,
+        "move": 38850.0,
+        "raster": 41700.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "verify": "ee415d2c24a1dc4f",
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14105800,
+        "p95": 1242300,
+        "total": 927500.0,
+        "update": 504150.0,
+        "masks": 100.0,
+        "bin": 26350.0,
+        "hash": 11400.0,
+        "plan": 286150.0,
+        "move": 37050.0,
+        "raster": 41350.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14116600,
+        "p95": 1207900,
+        "total": 934400.0,
+        "update": 503000.0,
+        "masks": 100.0,
+        "bin": 27150.0,
+        "hash": 11500.0,
+        "plan": 285400.0,
+        "move": 38900.0,
+        "raster": 43450.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 4,
+      "verify": "ee415d2c24a1dc4f",
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14086200,
+        "p95": 1409200,
+        "total": 979150.0,
+        "update": 519550.0,
+        "masks": 100.0,
+        "bin": 28200.0,
+        "hash": 11500.0,
+        "plan": 301900.0,
+        "move": 42850.0,
+        "raster": 42150.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14011900,
+        "p95": 1305300,
+        "total": 993500.0,
+        "update": 505200.0,
+        "masks": 100.0,
+        "bin": 26600.0,
+        "hash": 11500.0,
+        "plan": 310650.0,
+        "move": 38800.0,
+        "raster": 41550.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 5,
+      "verify": "ee415d2c24a1dc4f",
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 13830200,
+        "p95": 1258200,
+        "total": 969900.0,
+        "update": 505150.0,
+        "masks": 100.0,
+        "bin": 26400.0,
+        "hash": 11500.0,
+        "plan": 304750.0,
+        "move": 38800.0,
+        "raster": 41150.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14193300,
+        "p95": 1328200,
+        "total": 975400.0,
+        "update": 499850.0,
+        "masks": 100.0,
+        "bin": 26850.0,
+        "hash": 11300.0,
+        "plan": 306550.0,
+        "move": 38600.0,
+        "raster": 41000.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "verify": "284fb541903a23de",
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14056000,
+        "p95": 1913700,
+        "total": 1446050.0,
+        "update": 629900.0,
+        "masks": 100.0,
+        "bin": 82250.0,
+        "hash": 11600.0,
+        "plan": 349150.0,
+        "move": 276200.0,
+        "raster": 55600.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14328100,
+        "p95": 1543700,
+        "total": 1173350.0,
+        "update": 612200.0,
+        "masks": 100.0,
+        "bin": 72900.0,
+        "hash": 11600.0,
+        "plan": 323000.0,
+        "move": 36100.0,
+        "raster": 54500.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "verify": "284fb541903a23de",
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14546800,
+        "p95": 1459700,
+        "total": 1192300.0,
+        "update": 623400.0,
+        "masks": 100.0,
+        "bin": 81700.0,
+        "hash": 11700.0,
+        "plan": 325550.0,
+        "move": 37900.0,
+        "raster": 54400.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14315900,
+        "p95": 1948000,
+        "total": 1468300.0,
+        "update": 630000.0,
+        "masks": 200.0,
+        "bin": 70500.0,
+        "hash": 11800.0,
+        "plan": 338000.0,
+        "move": 234600.0,
+        "raster": 56150.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "verify": "284fb541903a23de",
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 13899900,
+        "p95": 1865700,
+        "total": 1415950.0,
+        "update": 615700.0,
+        "masks": 100.0,
+        "bin": 86250.0,
+        "hash": 11700.0,
+        "plan": 359900.0,
+        "move": 180500.0,
+        "raster": 55450.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14242600,
+        "p95": 1426100,
+        "total": 1171400.0,
+        "update": 620950.0,
+        "masks": 100.0,
+        "bin": 72350.0,
+        "hash": 11600.0,
+        "plan": 312000.0,
+        "move": 36250.0,
+        "raster": 53800.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "verify": "284fb541903a23de",
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14338900,
+        "p95": 1382600,
+        "total": 1153400.0,
+        "update": 610600.0,
+        "masks": 100.0,
+        "bin": 74750.0,
+        "hash": 11700.0,
+        "plan": 314600.0,
+        "move": 37050.0,
+        "raster": 53650.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14369100,
+        "p95": 2124400,
+        "total": 1479500.0,
+        "update": 638350.0,
+        "masks": 100.0,
+        "bin": 86300.0,
+        "hash": 11600.0,
+        "plan": 339550.0,
+        "move": 244600.0,
+        "raster": 56350.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 4,
+      "verify": "284fb541903a23de",
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14190500,
+        "p95": 2205200,
+        "total": 1499600.0,
+        "update": 627300.0,
+        "masks": 100.0,
+        "bin": 85050.0,
+        "hash": 11700.0,
+        "plan": 358700.0,
+        "move": 306900.0,
+        "raster": 56700.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14040600,
+        "p95": 1467300,
+        "total": 1193600.0,
+        "update": 608050.0,
+        "masks": 100.0,
+        "bin": 91050.0,
+        "hash": 11700.0,
+        "plan": 333750.0,
+        "move": 36500.0,
+        "raster": 54550.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 5,
+      "verify": "284fb541903a23de",
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14267400,
+        "p95": 1438600,
+        "total": 1164800.0,
+        "update": 615900.0,
+        "masks": 100.0,
+        "bin": 74250.0,
+        "hash": 11600.0,
+        "plan": 312000.0,
+        "move": 37800.0,
+        "raster": 53350.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 13776400,
+        "p95": 2032600,
+        "total": 1458650.0,
+        "update": 629350.0,
+        "masks": 100.0,
+        "bin": 84250.0,
+        "hash": 11700.0,
+        "plan": 367300.0,
+        "move": 255400.0,
+        "raster": 57050.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "verify": "8c6b3b2e6a1132b8",
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14482100,
+        "p95": 2127000,
+        "total": 1571300.0,
+        "update": 769050.0,
+        "masks": 200.0,
+        "bin": 88550.0,
+        "hash": 12000.0,
+        "plan": 353250.0,
+        "move": 97850.0,
+        "raster": 83600.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14452400,
+        "p95": 1818600,
+        "total": 1385150.0,
+        "update": 721550.0,
+        "masks": 100.0,
+        "bin": 99800.0,
+        "hash": 11700.0,
+        "plan": 358850.0,
+        "move": 38850.0,
+        "raster": 78250.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "verify": "8c6b3b2e6a1132b8",
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14067600,
+        "p95": 1737000,
+        "total": 1421650.0,
+        "update": 685950.0,
+        "masks": 100.0,
+        "bin": 88200.0,
+        "hash": 11800.0,
+        "plan": 345650.0,
+        "move": 41850.0,
+        "raster": 79650.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14003200,
+        "p95": 1488900,
+        "total": 1177350.0,
+        "update": 654300.0,
+        "masks": 100.0,
+        "bin": 73500.0,
+        "hash": 11500.0,
+        "plan": 277650.0,
+        "move": 80900.0,
+        "raster": 72600.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "verify": "8c6b3b2e6a1132b8",
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14140500,
+        "p95": 1503700,
+        "total": 1225700.0,
+        "update": 674150.0,
+        "masks": 100.0,
+        "bin": 64350.0,
+        "hash": 11550.0,
+        "plan": 280250.0,
+        "move": 88950.0,
+        "raster": 80300.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14086100,
+        "p95": 1458600,
+        "total": 1135250.0,
+        "update": 666800.0,
+        "masks": 100.0,
+        "bin": 74400.0,
+        "hash": 11500.0,
+        "plan": 278750.0,
+        "move": 34800.0,
+        "raster": 67250.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "verify": "8c6b3b2e6a1132b8",
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14093900,
+        "p95": 1413900,
+        "total": 1102900.0,
+        "update": 652300.0,
+        "masks": 100.0,
+        "bin": 52700.0,
+        "hash": 11700.0,
+        "plan": 269250.0,
+        "move": 32100.0,
+        "raster": 77150.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14384900,
+        "p95": 1518500,
+        "total": 1171650.0,
+        "update": 664650.0,
+        "masks": 100.0,
+        "bin": 57250.0,
+        "hash": 11400.0,
+        "plan": 278850.0,
+        "move": 92700.0,
+        "raster": 81450.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 4,
+      "verify": "8c6b3b2e6a1132b8",
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14008600,
+        "p95": 1504800,
+        "total": 1201100.0,
+        "update": 667000.0,
+        "masks": 100.0,
+        "bin": 53950.0,
+        "hash": 11500.0,
+        "plan": 279150.0,
+        "move": 90950.0,
+        "raster": 82000.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14151000,
+        "p95": 1442900,
+        "total": 1115800.0,
+        "update": 667950.0,
+        "masks": 100.0,
+        "bin": 50900.0,
+        "hash": 11600.0,
+        "plan": 272350.0,
+        "move": 32100.0,
+        "raster": 79750.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 5,
+      "verify": "8c6b3b2e6a1132b8",
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14756000,
+        "p95": 1486200,
+        "total": 1158500.0,
+        "update": 680900.0,
+        "masks": 100.0,
+        "bin": 50400.0,
+        "hash": 11600.0,
+        "plan": 272050.0,
+        "move": 34250.0,
+        "raster": 79250.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14251900,
+        "p95": 1712100,
+        "total": 1311250.0,
+        "update": 782100.0,
+        "masks": 100.0,
+        "bin": 78600.0,
+        "hash": 11500.0,
+        "plan": 272700.0,
+        "move": 84000.0,
+        "raster": 74650.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "verify": "c7dfad5748e64e25",
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14668500,
+        "p95": 1622600,
+        "total": 1475850.0,
+        "update": 661200.0,
+        "masks": 100.0,
+        "bin": 87550.0,
+        "hash": 17100.0,
+        "plan": 415300.0,
+        "move": 239100.0,
+        "raster": 50600.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14566400,
+        "p95": 1705000,
+        "total": 1392750.0,
+        "update": 671700.0,
+        "masks": 100.0,
+        "bin": 89200.0,
+        "hash": 17300.0,
+        "plan": 418100.0,
+        "move": 124700.0,
+        "raster": 49100.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "verify": "c7dfad5748e64e25",
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14642300,
+        "p95": 1473000,
+        "total": 1345400.0,
+        "update": 691350.0,
+        "masks": 100.0,
+        "bin": 60450.0,
+        "hash": 17100.0,
+        "plan": 390900.0,
+        "move": 115650.0,
+        "raster": 50050.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14652300,
+        "p95": 1897400,
+        "total": 1638350.0,
+        "update": 685300.0,
+        "masks": 100.0,
+        "bin": 63150.0,
+        "hash": 17300.0,
+        "plan": 393250.0,
+        "move": 430850.0,
+        "raster": 52050.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "verify": "c7dfad5748e64e25",
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14705000,
+        "p95": 1936400,
+        "total": 1668050.0,
+        "update": 692150.0,
+        "masks": 100.0,
+        "bin": 66950.0,
+        "hash": 17200.0,
+        "plan": 394700.0,
+        "move": 434200.0,
+        "raster": 52200.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14448900,
+        "p95": 1501100,
+        "total": 1360550.0,
+        "update": 697050.0,
+        "masks": 100.0,
+        "bin": 62800.0,
+        "hash": 17250.0,
+        "plan": 392600.0,
+        "move": 114800.0,
+        "raster": 50600.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "verify": "c7dfad5748e64e25",
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 15173900,
+        "p95": 1565900,
+        "total": 1378100.0,
+        "update": 692350.0,
+        "masks": 100.0,
+        "bin": 69300.0,
+        "hash": 17300.0,
+        "plan": 397200.0,
+        "move": 118150.0,
+        "raster": 49050.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14626900,
+        "p95": 2121000,
+        "total": 1747250.0,
+        "update": 704200.0,
+        "masks": 100.0,
+        "bin": 70250.0,
+        "hash": 17450.0,
+        "plan": 408000.0,
+        "move": 470550.0,
+        "raster": 52650.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 4,
+      "verify": "c7dfad5748e64e25",
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14563100,
+        "p95": 2077100,
+        "total": 1781200.0,
+        "update": 687700.0,
+        "masks": 100.0,
+        "bin": 77100.0,
+        "hash": 17200.0,
+        "plan": 403450.0,
+        "move": 531100.0,
+        "raster": 52300.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 15147100,
+        "p95": 1578700,
+        "total": 1400450.0,
+        "update": 699600.0,
+        "masks": 100.0,
+        "bin": 79500.0,
+        "hash": 17200.0,
+        "plan": 405800.0,
+        "move": 117700.0,
+        "raster": 49950.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 5,
+      "verify": "c7dfad5748e64e25",
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14755600,
+        "p95": 1491500,
+        "total": 1379750.0,
+        "update": 695800.0,
+        "masks": 100.0,
+        "bin": 63750.0,
+        "hash": 17300.0,
+        "plan": 401100.0,
+        "move": 115750.0,
+        "raster": 49800.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14748500,
+        "p95": 2258500,
+        "total": 1818650.0,
+        "update": 701000.0,
+        "masks": 100.0,
+        "bin": 70550.0,
+        "hash": 17200.0,
+        "plan": 413800.0,
+        "move": 509850.0,
+        "raster": 51900.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "verify": "d62a7cac26a92711",
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14876200,
+        "p95": 2097900,
+        "total": 1747450.0,
+        "update": 734600.0,
+        "masks": 100.0,
+        "bin": 87950.0,
+        "hash": 17200.0,
+        "plan": 436950.0,
+        "move": 267400.0,
+        "raster": 73700.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14664500,
+        "p95": 1848700,
+        "total": 1510600.0,
+        "update": 713250.0,
+        "masks": 100.0,
+        "bin": 82850.0,
+        "hash": 17250.0,
+        "plan": 395650.0,
+        "move": 134550.0,
+        "raster": 76700.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "verify": "d62a7cac26a92711",
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14857600,
+        "p95": 1905000,
+        "total": 1544200.0,
+        "update": 757450.0,
+        "masks": 100.0,
+        "bin": 89250.0,
+        "hash": 17200.0,
+        "plan": 400000.0,
+        "move": 134700.0,
+        "raster": 76650.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14709000,
+        "p95": 2102300,
+        "total": 1697100.0,
+        "update": 756750.0,
+        "masks": 100.0,
+        "bin": 78950.0,
+        "hash": 17300.0,
+        "plan": 398400.0,
+        "move": 249400.0,
+        "raster": 79050.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "verify": "d62a7cac26a92711",
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 15277000,
+        "p95": 2284900,
+        "total": 1811550.0,
+        "update": 802450.0,
+        "masks": 100.0,
+        "bin": 92900.0,
+        "hash": 17400.0,
+        "plan": 414400.0,
+        "move": 264200.0,
+        "raster": 77950.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14865000,
+        "p95": 1949100,
+        "total": 1546350.0,
+        "update": 745100.0,
+        "masks": 100.0,
+        "bin": 82350.0,
+        "hash": 17400.0,
+        "plan": 412900.0,
+        "move": 135850.0,
+        "raster": 73200.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "verify": "d62a7cac26a92711",
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14985500,
+        "p95": 1975100,
+        "total": 1590750.0,
+        "update": 716800.0,
+        "masks": 100.0,
+        "bin": 100300.0,
+        "hash": 17300.0,
+        "plan": 404800.0,
+        "move": 134400.0,
+        "raster": 75300.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14678200,
+        "p95": 2342100,
+        "total": 1833800.0,
+        "update": 743350.0,
+        "masks": 100.0,
+        "bin": 106450.0,
+        "hash": 17500.0,
+        "plan": 409250.0,
+        "move": 316000.0,
+        "raster": 77800.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 4,
+      "verify": "d62a7cac26a92711",
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 15206400,
+        "p95": 2360800,
+        "total": 1983000.0,
+        "update": 778750.0,
+        "masks": 100.0,
+        "bin": 134450.0,
+        "hash": 17400.0,
+        "plan": 400400.0,
+        "move": 412500.0,
+        "raster": 77400.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 15187300,
+        "p95": 1976000,
+        "total": 1608100.0,
+        "update": 760500.0,
+        "masks": 100.0,
+        "bin": 95000.0,
+        "hash": 17300.0,
+        "plan": 400050.0,
+        "move": 136450.0,
+        "raster": 76150.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 5,
+      "verify": "d62a7cac26a92711",
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14758100,
+        "p95": 1973700,
+        "total": 1579950.0,
+        "update": 758350.0,
+        "masks": 100.0,
+        "bin": 87900.0,
+        "hash": 17400.0,
+        "plan": 402850.0,
+        "move": 139250.0,
+        "raster": 76450.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14542200,
+        "p95": 2257000,
+        "total": 1803350.0,
+        "update": 752300.0,
+        "masks": 150.0,
+        "bin": 93400.0,
+        "hash": 17300.0,
+        "plan": 413400.0,
+        "move": 373600.0,
+        "raster": 80850.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "verify": "eaa505799fc398ce",
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 16136000,
+        "p95": 3129100,
+        "total": 2375100.0,
+        "update": 867500.0,
+        "masks": 100.0,
+        "bin": 159300.0,
+        "hash": 23300.0,
+        "plan": 566200.0,
+        "move": 665400.0,
+        "raster": 64550.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15366100,
+        "p95": 2327100,
+        "total": 1973150.0,
+        "update": 858600.0,
+        "masks": 200.0,
+        "bin": 149100.0,
+        "hash": 23400.0,
+        "plan": 540800.0,
+        "move": 269050.0,
+        "raster": 67150.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "verify": "eaa505799fc398ce",
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15260900,
+        "p95": 2480300,
+        "total": 1955250.0,
+        "update": 871800.0,
+        "masks": 200.0,
+        "bin": 112850.0,
+        "hash": 23200.0,
+        "plan": 555950.0,
+        "move": 269650.0,
+        "raster": 67500.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15476800,
+        "p95": 3018600,
+        "total": 2572950.0,
+        "update": 879750.0,
+        "masks": 100.0,
+        "bin": 143400.0,
+        "hash": 23300.0,
+        "plan": 596200.0,
+        "move": 655850.0,
+        "raster": 65900.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "verify": "eaa505799fc398ce",
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15489600,
+        "p95": 3260300,
+        "total": 2626500.0,
+        "update": 862300.0,
+        "masks": 200.0,
+        "bin": 135850.0,
+        "hash": 23700.0,
+        "plan": 548400.0,
+        "move": 820350.0,
+        "raster": 66150.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15271100,
+        "p95": 2317400,
+        "total": 1924150.0,
+        "update": 863150.0,
+        "masks": 200.0,
+        "bin": 101700.0,
+        "hash": 23150.0,
+        "plan": 546700.0,
+        "move": 270750.0,
+        "raster": 66700.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "verify": "eaa505799fc398ce",
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15442000,
+        "p95": 2279700,
+        "total": 1921200.0,
+        "update": 846050.0,
+        "masks": 100.0,
+        "bin": 105400.0,
+        "hash": 23300.0,
+        "plan": 555100.0,
+        "move": 261950.0,
+        "raster": 64850.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15364800,
+        "p95": 4206300,
+        "total": 2932100.0,
+        "update": 832900.0,
+        "masks": 100.0,
+        "bin": 123600.0,
+        "hash": 23100.0,
+        "plan": 556800.0,
+        "move": 1183450.0,
+        "raster": 66200.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 4,
+      "verify": "eaa505799fc398ce",
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15247100,
+        "p95": 2236700,
+        "total": 1955500.0,
+        "update": 796000.0,
+        "masks": 100.0,
+        "bin": 92400.0,
+        "hash": 22900.0,
+        "plan": 529450.0,
+        "move": 447800.0,
+        "raster": 60000.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15245900,
+        "p95": 2041600,
+        "total": 1769500.0,
+        "update": 806850.0,
+        "masks": 100.0,
+        "bin": 91450.0,
+        "hash": 23000.0,
+        "plan": 529150.0,
+        "move": 242450.0,
+        "raster": 61650.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 5,
+      "verify": "eaa505799fc398ce",
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15280500,
+        "p95": 4068700,
+        "total": 1802050.0,
+        "update": 842600.0,
+        "masks": 100.0,
+        "bin": 79750.0,
+        "hash": 23100.0,
+        "plan": 511200.0,
+        "move": 259950.0,
+        "raster": 64150.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15779000,
+        "p95": 2436200,
+        "total": 2043150.0,
+        "update": 896850.0,
+        "masks": 100.0,
+        "bin": 69050.0,
+        "hash": 23400.0,
+        "plan": 512550.0,
+        "move": 433600.0,
+        "raster": 67600.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "verify": "b0bb9695dfe869f0",
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15481100,
+        "p95": 2193900,
+        "total": 1816500.0,
+        "update": 867600.0,
+        "masks": 100.0,
+        "bin": 65050.0,
+        "hash": 22750.0,
+        "plan": 498150.0,
+        "move": 239100.0,
+        "raster": 79700.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15698500,
+        "p95": 2216200,
+        "total": 1812450.0,
+        "update": 859250.0,
+        "masks": 100.0,
+        "bin": 71250.0,
+        "hash": 22900.0,
+        "plan": 498300.0,
+        "move": 228850.0,
+        "raster": 79450.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "verify": "b0bb9695dfe869f0",
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15163900,
+        "p95": 2301800,
+        "total": 1711850.0,
+        "update": 823050.0,
+        "masks": 100.0,
+        "bin": 95300.0,
+        "hash": 22800.0,
+        "plan": 521800.0,
+        "move": 164300.0,
+        "raster": 70550.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15364100,
+        "p95": 2177100,
+        "total": 1747100.0,
+        "update": 849500.0,
+        "masks": 100.0,
+        "bin": 78400.0,
+        "hash": 22800.0,
+        "plan": 502100.0,
+        "move": 212800.0,
+        "raster": 70250.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "verify": "b0bb9695dfe869f0",
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15156400,
+        "p95": 2167800,
+        "total": 1796500.0,
+        "update": 860600.0,
+        "masks": 200.0,
+        "bin": 80950.0,
+        "hash": 22900.0,
+        "plan": 505800.0,
+        "move": 242650.0,
+        "raster": 72250.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15430700,
+        "p95": 2179800,
+        "total": 1822050.0,
+        "update": 858500.0,
+        "masks": 100.0,
+        "bin": 84300.0,
+        "hash": 22700.0,
+        "plan": 507650.0,
+        "move": 249650.0,
+        "raster": 70700.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "verify": "b0bb9695dfe869f0",
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15265500,
+        "p95": 2236800,
+        "total": 1844800.0,
+        "update": 858300.0,
+        "masks": 100.0,
+        "bin": 84350.0,
+        "hash": 22700.0,
+        "plan": 509000.0,
+        "move": 240100.0,
+        "raster": 70150.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15289600,
+        "p95": 2348800,
+        "total": 1866250.0,
+        "update": 857750.0,
+        "masks": 100.0,
+        "bin": 95700.0,
+        "hash": 22900.0,
+        "plan": 504650.0,
+        "move": 283900.0,
+        "raster": 73800.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 4,
+      "verify": "b0bb9695dfe869f0",
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 16090800,
+        "p95": 2185700,
+        "total": 1864100.0,
+        "update": 850450.0,
+        "masks": 100.0,
+        "bin": 92400.0,
+        "hash": 22800.0,
+        "plan": 508200.0,
+        "move": 254700.0,
+        "raster": 70500.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15515300,
+        "p95": 2261800,
+        "total": 1867050.0,
+        "update": 855500.0,
+        "masks": 100.0,
+        "bin": 84650.0,
+        "hash": 22800.0,
+        "plan": 510100.0,
+        "move": 239850.0,
+        "raster": 71350.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 5,
+      "verify": "b0bb9695dfe869f0",
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15403600,
+        "p95": 2446700,
+        "total": 1973200.0,
+        "update": 888750.0,
+        "masks": 100.0,
+        "bin": 94400.0,
+        "hash": 22800.0,
+        "plan": 528800.0,
+        "move": 305050.0,
+        "raster": 71650.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15190000,
+        "p95": 2360800,
+        "total": 1995600.0,
+        "update": 853400.0,
+        "masks": 100.0,
+        "bin": 96200.0,
+        "hash": 22800.0,
+        "plan": 515700.0,
+        "move": 328550.0,
+        "raster": 70650.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "verify": "beed53f6fc85bc32",
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 17057100,
+        "p95": 3370200,
+        "total": 2804650.0,
+        "update": 1026250.0,
+        "masks": 200.0,
+        "bin": 106800.0,
+        "hash": 35800.0,
+        "plan": 771300.0,
+        "move": 732300.0,
+        "raster": 52550.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16868200,
+        "p95": 3570500,
+        "total": 3093700.0,
+        "update": 1046200.0,
+        "masks": 200.0,
+        "bin": 112000.0,
+        "hash": 35600.0,
+        "plan": 793200.0,
+        "move": 998850.0,
+        "raster": 53900.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "verify": "beed53f6fc85bc32",
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16738900,
+        "p95": 3530800,
+        "total": 2900700.0,
+        "update": 1022800.0,
+        "masks": 200.0,
+        "bin": 112300.0,
+        "hash": 35600.0,
+        "plan": 771500.0,
+        "move": 793700.0,
+        "raster": 52950.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16743600,
+        "p95": 3847200,
+        "total": 2930450.0,
+        "update": 1032900.0,
+        "masks": 200.0,
+        "bin": 110000.0,
+        "hash": 35700.0,
+        "plan": 778200.0,
+        "move": 794350.0,
+        "raster": 52350.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "verify": "beed53f6fc85bc32",
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16784700,
+        "p95": 3893700,
+        "total": 3188250.0,
+        "update": 1047650.0,
+        "masks": 200.0,
+        "bin": 119300.0,
+        "hash": 35900.0,
+        "plan": 796450.0,
+        "move": 1031600.0,
+        "raster": 54750.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 17245300,
+        "p95": 3737300,
+        "total": 2952300.0,
+        "update": 1048350.0,
+        "masks": 200.0,
+        "bin": 109700.0,
+        "hash": 36050.0,
+        "plan": 788250.0,
+        "move": 744400.0,
+        "raster": 54100.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "verify": "beed53f6fc85bc32",
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16746900,
+        "p95": 3996900,
+        "total": 3018300.0,
+        "update": 1055200.0,
+        "masks": 200.0,
+        "bin": 115500.0,
+        "hash": 35400.0,
+        "plan": 809600.0,
+        "move": 918000.0,
+        "raster": 53150.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16941000,
+        "p95": 4263400,
+        "total": 3300350.0,
+        "update": 1061550.0,
+        "masks": 200.0,
+        "bin": 123600.0,
+        "hash": 35800.0,
+        "plan": 820350.0,
+        "move": 1084700.0,
+        "raster": 53900.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 4,
+      "verify": "beed53f6fc85bc32",
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16563500,
+        "p95": 4255000,
+        "total": 3308350.0,
+        "update": 1059700.0,
+        "masks": 200.0,
+        "bin": 124850.0,
+        "hash": 36400.0,
+        "plan": 810150.0,
+        "move": 1155000.0,
+        "raster": 54350.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 17492800,
+        "p95": 4230800,
+        "total": 3230950.0,
+        "update": 1073300.0,
+        "masks": 200.0,
+        "bin": 121050.0,
+        "hash": 35800.0,
+        "plan": 790000.0,
+        "move": 1036700.0,
+        "raster": 54350.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 5,
+      "verify": "beed53f6fc85bc32",
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16941400,
+        "p95": 4414000,
+        "total": 3371650.0,
+        "update": 1105950.0,
+        "masks": 300.0,
+        "bin": 110750.0,
+        "hash": 36650.0,
+        "plan": 792150.0,
+        "move": 1060800.0,
+        "raster": 55300.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 19561900,
+        "p95": 4007000,
+        "total": 2915450.0,
+        "update": 1141950.0,
+        "masks": 300.0,
+        "bin": 105750.0,
+        "hash": 37450.0,
+        "plan": 765350.0,
+        "move": 637650.0,
+        "raster": 55000.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "verify": "7109cb88336dba2a",
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20840000,
+        "p95": 5242100,
+        "total": 4592700.0,
+        "update": 1952350.0,
+        "masks": 300.0,
+        "bin": 134550.0,
+        "hash": 85850.0,
+        "plan": 1557400.0,
+        "move": 724800.0,
+        "raster": 99450.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20556400,
+        "p95": 5371000,
+        "total": 4577100.0,
+        "update": 1942850.0,
+        "masks": 300.0,
+        "bin": 136300.0,
+        "hash": 85000.0,
+        "plan": 1560100.0,
+        "move": 710350.0,
+        "raster": 98100.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "verify": "7109cb88336dba2a",
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20330200,
+        "p95": 5257200,
+        "total": 4550050.0,
+        "update": 1906100.0,
+        "masks": 300.0,
+        "bin": 132950.0,
+        "hash": 108550.0,
+        "plan": 1557650.0,
+        "move": 699450.0,
+        "raster": 100450.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20540000,
+        "p95": 5200600,
+        "total": 4537650.0,
+        "update": 1916150.0,
+        "masks": 300.0,
+        "bin": 131300.0,
+        "hash": 84750.0,
+        "plan": 1550300.0,
+        "move": 715600.0,
+        "raster": 99800.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "verify": "7109cb88336dba2a",
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20446800,
+        "p95": 5040100,
+        "total": 4406450.0,
+        "update": 1865350.0,
+        "masks": 200.0,
+        "bin": 116050.0,
+        "hash": 113650.0,
+        "plan": 1531000.0,
+        "move": 659450.0,
+        "raster": 100850.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20433100,
+        "p95": 5067600,
+        "total": 4393100.0,
+        "update": 1875300.0,
+        "masks": 300.0,
+        "bin": 121400.0,
+        "hash": 79050.0,
+        "plan": 1547650.0,
+        "move": 650450.0,
+        "raster": 100500.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "verify": "7109cb88336dba2a",
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 19849500,
+        "p95": 5049400,
+        "total": 4454150.0,
+        "update": 1874650.0,
+        "masks": 300.0,
+        "bin": 124450.0,
+        "hash": 109950.0,
+        "plan": 1554500.0,
+        "move": 641600.0,
+        "raster": 101350.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20786400,
+        "p95": 5079700,
+        "total": 4446200.0,
+        "update": 1885500.0,
+        "masks": 300.0,
+        "bin": 128600.0,
+        "hash": 80200.0,
+        "plan": 1566500.0,
+        "move": 643800.0,
+        "raster": 96800.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 4,
+      "verify": "7109cb88336dba2a",
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20389500,
+        "p95": 5115200,
+        "total": 4432550.0,
+        "update": 1881950.0,
+        "masks": 200.0,
+        "bin": 129100.0,
+        "hash": 83450.0,
+        "plan": 1558750.0,
+        "move": 659600.0,
+        "raster": 97650.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20357000,
+        "p95": 5116100,
+        "total": 4406550.0,
+        "update": 1866700.0,
+        "masks": 300.0,
+        "bin": 128000.0,
+        "hash": 78200.0,
+        "plan": 1558800.0,
+        "move": 649500.0,
+        "raster": 98000.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 5,
+      "verify": "7109cb88336dba2a",
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20624400,
+        "p95": 5222900,
+        "total": 4610000.0,
+        "update": 1970850.0,
+        "masks": 300.0,
+        "bin": 132550.0,
+        "hash": 86300.0,
+        "plan": 1551200.0,
+        "move": 709100.0,
+        "raster": 100700.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20330400,
+        "p95": 5306100,
+        "total": 4640950.0,
+        "update": 1986400.0,
+        "masks": 200.0,
+        "bin": 133250.0,
+        "hash": 112550.0,
+        "plan": 1551150.0,
+        "move": 728300.0,
+        "raster": 102050.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "verify": "95b285e2ed3e2d35",
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 15096600,
+        "p95": 831200,
+        "total": 776600.0,
+        "update": 568900.0,
+        "masks": 100.0,
+        "bin": 14700.0,
+        "hash": 15800.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 177100.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14639300,
+        "p95": 830500,
+        "total": 759550.0,
+        "update": 564050.0,
+        "masks": 100.0,
+        "bin": 14850.0,
+        "hash": 14800.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 172900.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "verify": "95b285e2ed3e2d35",
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14981700,
+        "p95": 850300,
+        "total": 765200.0,
+        "update": 560550.0,
+        "masks": 100.0,
+        "bin": 15000.0,
+        "hash": 15750.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 174800.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14481200,
+        "p95": 882900,
+        "total": 777900.0,
+        "update": 576200.0,
+        "masks": 100.0,
+        "bin": 14450.0,
+        "hash": 15850.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 173000.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "verify": "95b285e2ed3e2d35",
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14557900,
+        "p95": 930200,
+        "total": 778700.0,
+        "update": 559000.0,
+        "masks": 100.0,
+        "bin": 14550.0,
+        "hash": 16000.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 174450.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 15231900,
+        "p95": 1127400,
+        "total": 778900.0,
+        "update": 563600.0,
+        "masks": 100.0,
+        "bin": 14550.0,
+        "hash": 14900.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 177650.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "verify": "95b285e2ed3e2d35",
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14429200,
+        "p95": 905300,
+        "total": 771350.0,
+        "update": 568850.0,
+        "masks": 100.0,
+        "bin": 14750.0,
+        "hash": 16000.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 173650.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14568200,
+        "p95": 840100,
+        "total": 767400.0,
+        "update": 564000.0,
+        "masks": 100.0,
+        "bin": 14350.0,
+        "hash": 15250.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 179400.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 4,
+      "verify": "95b285e2ed3e2d35",
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 15182000,
+        "p95": 894100,
+        "total": 764850.0,
+        "update": 559900.0,
+        "masks": 100.0,
+        "bin": 15900.0,
+        "hash": 14800.0,
+        "plan": 100.0,
+        "move": 0.0,
+        "raster": 175600.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14766900,
+        "p95": 907300,
+        "total": 777600.0,
+        "update": 568050.0,
+        "masks": 100.0,
+        "bin": 15000.0,
+        "hash": 14600.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 178850.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 5,
+      "verify": "95b285e2ed3e2d35",
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14739300,
+        "p95": 833500,
+        "total": 770850.0,
+        "update": 563650.0,
+        "masks": 100.0,
+        "bin": 15050.0,
+        "hash": 14950.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 175500.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14633500,
+        "p95": 903100,
+        "total": 792400.0,
+        "update": 574900.0,
+        "masks": 100.0,
+        "bin": 14450.0,
+        "hash": 15050.0,
+        "plan": 100.0,
+        "move": 0.0,
+        "raster": 185350.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "verify": "34f7a64df22a1fd2",
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 17243800,
+        "p95": 1304100,
+        "total": 1038250.0,
+        "update": 742550.0,
+        "masks": 100.0,
+        "bin": 27600.0,
+        "hash": 31200.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 237500.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16626400,
+        "p95": 1143500,
+        "total": 1013350.0,
+        "update": 724350.0,
+        "masks": 100.0,
+        "bin": 27700.0,
+        "hash": 30600.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 231350.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "verify": "34f7a64df22a1fd2",
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 17160900,
+        "p95": 1297400,
+        "total": 1143650.0,
+        "update": 823950.0,
+        "masks": 200.0,
+        "bin": 27950.0,
+        "hash": 31250.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 259900.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16826700,
+        "p95": 1220000,
+        "total": 1053850.0,
+        "update": 762650.0,
+        "masks": 100.0,
+        "bin": 27100.0,
+        "hash": 31500.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 239350.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "verify": "34f7a64df22a1fd2",
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16909500,
+        "p95": 1430000,
+        "total": 1094950.0,
+        "update": 812350.0,
+        "masks": 150.0,
+        "bin": 27400.0,
+        "hash": 32400.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 245550.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 17227300,
+        "p95": 1277300,
+        "total": 1091900.0,
+        "update": 783900.0,
+        "masks": 100.0,
+        "bin": 27850.0,
+        "hash": 33650.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 252800.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "verify": "34f7a64df22a1fd2",
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16774800,
+        "p95": 1151700,
+        "total": 1010950.0,
+        "update": 718850.0,
+        "masks": 100.0,
+        "bin": 26500.0,
+        "hash": 30850.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 234400.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 17039500,
+        "p95": 1185200,
+        "total": 1029600.0,
+        "update": 722800.0,
+        "masks": 100.0,
+        "bin": 26650.0,
+        "hash": 31950.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 241650.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 4,
+      "verify": "34f7a64df22a1fd2",
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16582000,
+        "p95": 1228500,
+        "total": 1026400.0,
+        "update": 721700.0,
+        "masks": 100.0,
+        "bin": 26850.0,
+        "hash": 32150.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 243600.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16931200,
+        "p95": 1106600,
+        "total": 1036850.0,
+        "update": 736050.0,
+        "masks": 100.0,
+        "bin": 27350.0,
+        "hash": 30650.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 234800.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 5,
+      "verify": "34f7a64df22a1fd2",
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 17193100,
+        "p95": 1168300,
+        "total": 1019700.0,
+        "update": 720650.0,
+        "masks": 100.0,
+        "bin": 27400.0,
+        "hash": 32900.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 242450.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16862800,
+        "p95": 1179700,
+        "total": 1009850.0,
+        "update": 725300.0,
+        "masks": 100.0,
+        "bin": 27450.0,
+        "hash": 30900.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 234550.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    }
+  ],
+  "headless4": [
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 0,
+      "verify": "ee415d2c24a1dc4f",
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14860400,
+        "p95": 1281900,
+        "total": 945550.0,
+        "update": 518300.0,
+        "masks": 100.0,
+        "bin": 26600.0,
+        "hash": 11300.0,
+        "plan": 259450.0,
+        "move": 46050.0,
+        "raster": 41600.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14428300,
+        "p95": 1253900,
+        "total": 937550.0,
+        "update": 498900.0,
+        "masks": 100.0,
+        "bin": 26300.0,
+        "hash": 11200.0,
+        "plan": 271150.0,
+        "move": 39500.0,
+        "raster": 40650.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 1,
+      "verify": "ee415d2c24a1dc4f",
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14483100,
+        "p95": 1242800,
+        "total": 944900.0,
+        "update": 494000.0,
+        "masks": 100.0,
+        "bin": 27150.0,
+        "hash": 11300.0,
+        "plan": 288150.0,
+        "move": 38550.0,
+        "raster": 41450.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14112500,
+        "p95": 1203000,
+        "total": 929650.0,
+        "update": 495900.0,
+        "masks": 100.0,
+        "bin": 26700.0,
+        "hash": 11300.0,
+        "plan": 286750.0,
+        "move": 37950.0,
+        "raster": 40600.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 2,
+      "verify": "ee415d2c24a1dc4f",
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14095400,
+        "p95": 1127800,
+        "total": 891900.0,
+        "update": 473500.0,
+        "masks": 100.0,
+        "bin": 26450.0,
+        "hash": 11000.0,
+        "plan": 269550.0,
+        "move": 37750.0,
+        "raster": 40200.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14320400,
+        "p95": 1157400,
+        "total": 909200.0,
+        "update": 494200.0,
+        "masks": 100.0,
+        "bin": 26150.0,
+        "hash": 11100.0,
+        "plan": 264150.0,
+        "move": 37150.0,
+        "raster": 41450.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        27
+      ],
+      "repeat": 3,
+      "verify": "ee415d2c24a1dc4f",
+      "trial": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 13797000,
+        "p95": 1150800,
+        "total": 895100.0,
+        "update": 485600.0,
+        "masks": 100.0,
+        "bin": 26300.0,
+        "hash": 11200.0,
+        "plan": 262750.0,
+        "move": 38250.0,
+        "raster": 41350.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      },
+      "base": {
+        "digest": "ce28605c2a3ee2e6",
+        "first": 14763700,
+        "p95": 1205500,
+        "total": 920250.0,
+        "update": 486800.0,
+        "masks": 100.0,
+        "bin": 26850.0,
+        "hash": 11300.0,
+        "plan": 289400.0,
+        "move": 37800.0,
+        "raster": 40300.0,
+        "dirty": 12.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 913.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "verify": "284fb541903a23de",
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 16843000,
+        "p95": 1389100,
+        "total": 1178650.0,
+        "update": 600400.0,
+        "masks": 100.0,
+        "bin": 49850.0,
+        "hash": 11400.0,
+        "plan": 299950.0,
+        "move": 145650.0,
+        "raster": 53050.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14134700,
+        "p95": 1297200,
+        "total": 1089300.0,
+        "update": 601100.0,
+        "masks": 100.0,
+        "bin": 51700.0,
+        "hash": 11600.0,
+        "plan": 302800.0,
+        "move": 35600.0,
+        "raster": 52450.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "verify": "284fb541903a23de",
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14108600,
+        "p95": 1273900,
+        "total": 1065350.0,
+        "update": 593450.0,
+        "masks": 100.0,
+        "bin": 50350.0,
+        "hash": 11300.0,
+        "plan": 298450.0,
+        "move": 36500.0,
+        "raster": 52450.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14007800,
+        "p95": 1461100,
+        "total": 1214050.0,
+        "update": 603900.0,
+        "masks": 100.0,
+        "bin": 55900.0,
+        "hash": 11500.0,
+        "plan": 300650.0,
+        "move": 146000.0,
+        "raster": 53800.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "verify": "284fb541903a23de",
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 14812300,
+        "p95": 1397000,
+        "total": 1172250.0,
+        "update": 597600.0,
+        "masks": 100.0,
+        "bin": 55600.0,
+        "hash": 11500.0,
+        "plan": 296850.0,
+        "move": 144100.0,
+        "raster": 53550.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 13827800,
+        "p95": 1277300,
+        "total": 1072900.0,
+        "update": 585700.0,
+        "masks": 100.0,
+        "bin": 50650.0,
+        "hash": 11600.0,
+        "plan": 301650.0,
+        "move": 32700.0,
+        "raster": 52550.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "verify": "284fb541903a23de",
+      "trial": {
+        "digest": "0d22fd8238897239",
+        "first": 14863800,
+        "p95": 1279200,
+        "total": 1047400.0,
+        "update": 583000.0,
+        "masks": 100.0,
+        "bin": 49550.0,
+        "hash": 11500.0,
+        "plan": 300750.0,
+        "move": 33650.0,
+        "raster": 51850.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      },
+      "base": {
+        "digest": "0d22fd8238897239",
+        "first": 13966700,
+        "p95": 1269300,
+        "total": 1138650.0,
+        "update": 578450.0,
+        "masks": 100.0,
+        "bin": 49250.0,
+        "hash": 11300.0,
+        "plan": 298800.0,
+        "move": 152250.0,
+        "raster": 52300.0,
+        "dirty": 17.5,
+        "tiles": 264.0,
+        "binned": 793.0,
+        "instances": 1064.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 0,
+      "verify": "8c6b3b2e6a1132b8",
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 14007400,
+        "p95": 1510600,
+        "total": 1159250.0,
+        "update": 696050.0,
+        "masks": 100.0,
+        "bin": 38450.0,
+        "hash": 11600.0,
+        "plan": 265700.0,
+        "move": 58150.0,
+        "raster": 80600.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14311600,
+        "p95": 1405100,
+        "total": 1119250.0,
+        "update": 667800.0,
+        "masks": 100.0,
+        "bin": 39600.0,
+        "hash": 11500.0,
+        "plan": 265600.0,
+        "move": 61400.0,
+        "raster": 79600.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 1,
+      "verify": "8c6b3b2e6a1132b8",
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 13992100,
+        "p95": 1461100,
+        "total": 1137850.0,
+        "update": 679650.0,
+        "masks": 100.0,
+        "bin": 39950.0,
+        "hash": 11500.0,
+        "plan": 264350.0,
+        "move": 64250.0,
+        "raster": 80300.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 13693600,
+        "p95": 1466600,
+        "total": 1139900.0,
+        "update": 657100.0,
+        "masks": 100.0,
+        "bin": 42200.0,
+        "hash": 11400.0,
+        "plan": 263700.0,
+        "move": 55400.0,
+        "raster": 70700.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 2,
+      "verify": "8c6b3b2e6a1132b8",
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 13677900,
+        "p95": 1410000,
+        "total": 1112700.0,
+        "update": 630750.0,
+        "masks": 100.0,
+        "bin": 58150.0,
+        "hash": 11400.0,
+        "plan": 266750.0,
+        "move": 85550.0,
+        "raster": 68400.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 13843300,
+        "p95": 1525200,
+        "total": 1145300.0,
+        "update": 648650.0,
+        "masks": 100.0,
+        "bin": 54500.0,
+        "hash": 11200.0,
+        "plan": 268950.0,
+        "move": 90450.0,
+        "raster": 68200.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        160
+      ],
+      "repeat": 3,
+      "verify": "8c6b3b2e6a1132b8",
+      "trial": {
+        "digest": "28becafa8161a8e7",
+        "first": 14059100,
+        "p95": 1487300,
+        "total": 1146450.0,
+        "update": 661550.0,
+        "masks": 100.0,
+        "bin": 61400.0,
+        "hash": 11500.0,
+        "plan": 260450.0,
+        "move": 70500.0,
+        "raster": 67800.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      },
+      "base": {
+        "digest": "28becafa8161a8e7",
+        "first": 13981500,
+        "p95": 1413700,
+        "total": 1136950.0,
+        "update": 667100.0,
+        "masks": 100.0,
+        "bin": 66100.0,
+        "hash": 11400.0,
+        "plan": 261500.0,
+        "move": 59000.0,
+        "raster": 68600.0,
+        "dirty": 22.0,
+        "tiles": 264.0,
+        "binned": 783.0,
+        "instances": 1057.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "verify": "c7dfad5748e64e25",
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14667200,
+        "p95": 1518900,
+        "total": 1344200.0,
+        "update": 677000.0,
+        "masks": 100.0,
+        "bin": 44550.0,
+        "hash": 17200.0,
+        "plan": 384650.0,
+        "move": 163500.0,
+        "raster": 50150.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14489900,
+        "p95": 1616000,
+        "total": 1339900.0,
+        "update": 668150.0,
+        "masks": 100.0,
+        "bin": 48800.0,
+        "hash": 17000.0,
+        "plan": 381650.0,
+        "move": 179650.0,
+        "raster": 50150.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "verify": "c7dfad5748e64e25",
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14640900,
+        "p95": 1843200,
+        "total": 1556500.0,
+        "update": 768200.0,
+        "masks": 200.0,
+        "bin": 54850.0,
+        "hash": 17600.0,
+        "plan": 392750.0,
+        "move": 262050.0,
+        "raster": 52350.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 15202300,
+        "p95": 1646700,
+        "total": 1451950.0,
+        "update": 705150.0,
+        "masks": 100.0,
+        "bin": 50250.0,
+        "hash": 17250.0,
+        "plan": 386850.0,
+        "move": 237800.0,
+        "raster": 51850.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "verify": "c7dfad5748e64e25",
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14294400,
+        "p95": 1529900,
+        "total": 1263250.0,
+        "update": 661250.0,
+        "masks": 100.0,
+        "bin": 45400.0,
+        "hash": 16950.0,
+        "plan": 378700.0,
+        "move": 93600.0,
+        "raster": 48250.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 15679700,
+        "p95": 1520000,
+        "total": 1298050.0,
+        "update": 668000.0,
+        "masks": 100.0,
+        "bin": 48250.0,
+        "hash": 17000.0,
+        "plan": 378350.0,
+        "move": 92950.0,
+        "raster": 49000.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "verify": "c7dfad5748e64e25",
+      "trial": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 14266600,
+        "p95": 1692800,
+        "total": 1465200.0,
+        "update": 675000.0,
+        "masks": 100.0,
+        "bin": 60050.0,
+        "hash": 16950.0,
+        "plan": 402400.0,
+        "move": 256750.0,
+        "raster": 50050.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      },
+      "base": {
+        "digest": "acc3bb11a14f2b2e",
+        "first": 15573800,
+        "p95": 1615200,
+        "total": 1316150.0,
+        "update": 664000.0,
+        "masks": 100.0,
+        "bin": 50750.0,
+        "hash": 17100.0,
+        "plan": 389850.0,
+        "move": 97350.0,
+        "raster": 50750.0,
+        "dirty": 14.5,
+        "tiles": 638.0,
+        "binned": 1255.0,
+        "instances": 1317.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "verify": "d62a7cac26a92711",
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14789400,
+        "p95": 1689100,
+        "total": 1384750.0,
+        "update": 702200.0,
+        "masks": 100.0,
+        "bin": 50300.0,
+        "hash": 17200.0,
+        "plan": 374750.0,
+        "move": 106450.0,
+        "raster": 70150.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14274800,
+        "p95": 1742900,
+        "total": 1368500.0,
+        "update": 713950.0,
+        "masks": 100.0,
+        "bin": 51100.0,
+        "hash": 17100.0,
+        "plan": 372350.0,
+        "move": 99900.0,
+        "raster": 78600.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "verify": "d62a7cac26a92711",
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14214500,
+        "p95": 1741300,
+        "total": 1404400.0,
+        "update": 732900.0,
+        "masks": 100.0,
+        "bin": 59700.0,
+        "hash": 17200.0,
+        "plan": 381200.0,
+        "move": 101350.0,
+        "raster": 71350.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 15028500,
+        "p95": 1771200,
+        "total": 1420300.0,
+        "update": 699550.0,
+        "masks": 100.0,
+        "bin": 59250.0,
+        "hash": 17000.0,
+        "plan": 385550.0,
+        "move": 107150.0,
+        "raster": 73500.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "verify": "d62a7cac26a92711",
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14543400,
+        "p95": 1697900,
+        "total": 1386650.0,
+        "update": 708800.0,
+        "masks": 100.0,
+        "bin": 61300.0,
+        "hash": 17100.0,
+        "plan": 379750.0,
+        "move": 95350.0,
+        "raster": 72250.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14657700,
+        "p95": 1794000,
+        "total": 1388900.0,
+        "update": 724450.0,
+        "masks": 100.0,
+        "bin": 61100.0,
+        "hash": 17100.0,
+        "plan": 380950.0,
+        "move": 102400.0,
+        "raster": 72650.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "verify": "d62a7cac26a92711",
+      "trial": {
+        "digest": "2567c3478d158f83",
+        "first": 14622000,
+        "p95": 1777500,
+        "total": 1403200.0,
+        "update": 710200.0,
+        "masks": 100.0,
+        "bin": 56850.0,
+        "hash": 17100.0,
+        "plan": 385100.0,
+        "move": 103650.0,
+        "raster": 72050.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      },
+      "base": {
+        "digest": "2567c3478d158f83",
+        "first": 14388000,
+        "p95": 1810500,
+        "total": 1362000.0,
+        "update": 725750.0,
+        "masks": 100.0,
+        "bin": 65150.0,
+        "hash": 17200.0,
+        "plan": 382900.0,
+        "move": 95800.0,
+        "raster": 71550.0,
+        "dirty": 20.0,
+        "tiles": 638.0,
+        "binned": 1254.0,
+        "instances": 1302.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "verify": "eaa505799fc398ce",
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 14917200,
+        "p95": 2009300,
+        "total": 1739750.0,
+        "update": 824200.0,
+        "masks": 100.0,
+        "bin": 70000.0,
+        "hash": 23100.0,
+        "plan": 517250.0,
+        "move": 199400.0,
+        "raster": 57500.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15085200,
+        "p95": 2030700,
+        "total": 1674550.0,
+        "update": 808750.0,
+        "masks": 200.0,
+        "bin": 68450.0,
+        "hash": 22900.0,
+        "plan": 513900.0,
+        "move": 168850.0,
+        "raster": 57100.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "verify": "eaa505799fc398ce",
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15018800,
+        "p95": 2104500,
+        "total": 1709900.0,
+        "update": 799500.0,
+        "masks": 100.0,
+        "bin": 68300.0,
+        "hash": 23000.0,
+        "plan": 517300.0,
+        "move": 192550.0,
+        "raster": 57550.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15416700,
+        "p95": 2064000,
+        "total": 1708800.0,
+        "update": 821900.0,
+        "masks": 100.0,
+        "bin": 72500.0,
+        "hash": 23000.0,
+        "plan": 521350.0,
+        "move": 171750.0,
+        "raster": 57500.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "verify": "eaa505799fc398ce",
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15000800,
+        "p95": 2102100,
+        "total": 1717550.0,
+        "update": 829450.0,
+        "masks": 100.0,
+        "bin": 72550.0,
+        "hash": 23000.0,
+        "plan": 519750.0,
+        "move": 174800.0,
+        "raster": 55850.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15070400,
+        "p95": 1992500,
+        "total": 1734800.0,
+        "update": 826150.0,
+        "masks": 200.0,
+        "bin": 66550.0,
+        "hash": 22950.0,
+        "plan": 511050.0,
+        "move": 188950.0,
+        "raster": 57700.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "verify": "eaa505799fc398ce",
+      "trial": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15868600,
+        "p95": 2056200,
+        "total": 1691750.0,
+        "update": 818400.0,
+        "masks": 100.0,
+        "bin": 68050.0,
+        "hash": 22900.0,
+        "plan": 515150.0,
+        "move": 192300.0,
+        "raster": 57250.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      },
+      "base": {
+        "digest": "00c7fb3bf16e8721",
+        "first": 15390500,
+        "p95": 2047600,
+        "total": 1709550.0,
+        "update": 815000.0,
+        "masks": 100.0,
+        "bin": 68500.0,
+        "hash": 22900.0,
+        "plan": 520200.0,
+        "move": 182500.0,
+        "raster": 57050.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1767.0,
+        "instances": 1596.0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 0,
+      "verify": "b0bb9695dfe869f0",
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15233400,
+        "p95": 2160700,
+        "total": 1704800.0,
+        "update": 859250.0,
+        "masks": 100.0,
+        "bin": 69500.0,
+        "hash": 22800.0,
+        "plan": 503250.0,
+        "move": 149950.0,
+        "raster": 68750.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15169200,
+        "p95": 1980700,
+        "total": 1640350.0,
+        "update": 818050.0,
+        "masks": 100.0,
+        "bin": 74600.0,
+        "hash": 22600.0,
+        "plan": 502500.0,
+        "move": 148400.0,
+        "raster": 67100.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 1,
+      "verify": "b0bb9695dfe869f0",
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15071700,
+        "p95": 2194000,
+        "total": 1649000.0,
+        "update": 831500.0,
+        "masks": 100.0,
+        "bin": 61900.0,
+        "hash": 22700.0,
+        "plan": 490000.0,
+        "move": 157300.0,
+        "raster": 68900.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15323700,
+        "p95": 2053700,
+        "total": 1671900.0,
+        "update": 860750.0,
+        "masks": 100.0,
+        "bin": 51650.0,
+        "hash": 22800.0,
+        "plan": 481750.0,
+        "move": 159700.0,
+        "raster": 76900.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 2,
+      "verify": "b0bb9695dfe869f0",
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 15161100,
+        "p95": 2174600,
+        "total": 1658300.0,
+        "update": 860350.0,
+        "masks": 200.0,
+        "bin": 51050.0,
+        "hash": 22600.0,
+        "plan": 479850.0,
+        "move": 162600.0,
+        "raster": 73050.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15555500,
+        "p95": 2193400,
+        "total": 1702100.0,
+        "update": 798700.0,
+        "masks": 100.0,
+        "bin": 71100.0,
+        "hash": 22400.0,
+        "plan": 501500.0,
+        "move": 166500.0,
+        "raster": 65750.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        160
+      ],
+      "repeat": 3,
+      "verify": "b0bb9695dfe869f0",
+      "trial": {
+        "digest": "de7383c50d23a17c",
+        "first": 15039200,
+        "p95": 2048200,
+        "total": 1648150.0,
+        "update": 810050.0,
+        "masks": 100.0,
+        "bin": 74850.0,
+        "hash": 22400.0,
+        "plan": 503300.0,
+        "move": 144750.0,
+        "raster": 65950.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      },
+      "base": {
+        "digest": "de7383c50d23a17c",
+        "first": 14839200,
+        "p95": 2175100,
+        "total": 1758150.0,
+        "update": 793900.0,
+        "masks": 100.0,
+        "bin": 66050.0,
+        "hash": 22100.0,
+        "plan": 508100.0,
+        "move": 294750.0,
+        "raster": 66850.0,
+        "dirty": 22.5,
+        "tiles": 1020.0,
+        "binned": 1758.0,
+        "instances": 1622.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "verify": "beed53f6fc85bc32",
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16545900,
+        "p95": 2683900,
+        "total": 2293950.0,
+        "update": 995650.0,
+        "masks": 200.0,
+        "bin": 67100.0,
+        "hash": 35750.0,
+        "plan": 732900.0,
+        "move": 344300.0,
+        "raster": 52250.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 17002300,
+        "p95": 2670800,
+        "total": 2298050.0,
+        "update": 994900.0,
+        "masks": 100.0,
+        "bin": 69750.0,
+        "hash": 34900.0,
+        "plan": 736500.0,
+        "move": 367700.0,
+        "raster": 52600.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "verify": "beed53f6fc85bc32",
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16606600,
+        "p95": 2789800,
+        "total": 2324050.0,
+        "update": 999150.0,
+        "masks": 200.0,
+        "bin": 74250.0,
+        "hash": 35750.0,
+        "plan": 749200.0,
+        "move": 362250.0,
+        "raster": 53450.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 17168600,
+        "p95": 3076100,
+        "total": 2637700.0,
+        "update": 1122250.0,
+        "masks": 200.0,
+        "bin": 74150.0,
+        "hash": 36350.0,
+        "plan": 766450.0,
+        "move": 505400.0,
+        "raster": 55350.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "verify": "beed53f6fc85bc32",
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16493200,
+        "p95": 2975300,
+        "total": 2376550.0,
+        "update": 1035200.0,
+        "masks": 200.0,
+        "bin": 75400.0,
+        "hash": 36150.0,
+        "plan": 769150.0,
+        "move": 367750.0,
+        "raster": 52500.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16610800,
+        "p95": 2907400,
+        "total": 2320200.0,
+        "update": 1013300.0,
+        "masks": 200.0,
+        "bin": 77400.0,
+        "hash": 35150.0,
+        "plan": 748100.0,
+        "move": 413550.0,
+        "raster": 53300.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "verify": "beed53f6fc85bc32",
+      "trial": {
+        "digest": "121afe70b43585a3",
+        "first": 16593800,
+        "p95": 2838400,
+        "total": 2273500.0,
+        "update": 990400.0,
+        "masks": 200.0,
+        "bin": 73550.0,
+        "hash": 34800.0,
+        "plan": 741600.0,
+        "move": 371650.0,
+        "raster": 52650.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      },
+      "base": {
+        "digest": "121afe70b43585a3",
+        "first": 16671900,
+        "p95": 2748900,
+        "total": 2252650.0,
+        "update": 988200.0,
+        "masks": 200.0,
+        "bin": 74400.0,
+        "hash": 35050.0,
+        "plan": 757450.0,
+        "move": 338700.0,
+        "raster": 51500.0,
+        "dirty": 15.0,
+        "tiles": 1800.0,
+        "binned": 2782.0,
+        "instances": 1981.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 0,
+      "verify": "7109cb88336dba2a",
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20289100,
+        "p95": 5450400,
+        "total": 4625550.0,
+        "update": 1863300.0,
+        "masks": 250.0,
+        "bin": 109300.0,
+        "hash": 67950.0,
+        "plan": 1576350.0,
+        "move": 851700.0,
+        "raster": 100800.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20519700,
+        "p95": 5557300,
+        "total": 4646050.0,
+        "update": 1899050.0,
+        "masks": 300.0,
+        "bin": 117150.0,
+        "hash": 71150.0,
+        "plan": 1572650.0,
+        "move": 850150.0,
+        "raster": 103650.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 1,
+      "verify": "7109cb88336dba2a",
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 21087900,
+        "p95": 5394500,
+        "total": 4675250.0,
+        "update": 1895600.0,
+        "masks": 300.0,
+        "bin": 119000.0,
+        "hash": 68300.0,
+        "plan": 1569200.0,
+        "move": 838500.0,
+        "raster": 99300.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 19878500,
+        "p95": 5462800,
+        "total": 4682250.0,
+        "update": 1903800.0,
+        "masks": 200.0,
+        "bin": 116300.0,
+        "hash": 69350.0,
+        "plan": 1574600.0,
+        "move": 845900.0,
+        "raster": 100900.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 2,
+      "verify": "7109cb88336dba2a",
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20255400,
+        "p95": 5372000,
+        "total": 4646500.0,
+        "update": 1884700.0,
+        "masks": 200.0,
+        "bin": 120950.0,
+        "hash": 66700.0,
+        "plan": 1573300.0,
+        "move": 836050.0,
+        "raster": 99100.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 19932200,
+        "p95": 5215300,
+        "total": 4587850.0,
+        "update": 1876350.0,
+        "masks": 200.0,
+        "bin": 102950.0,
+        "hash": 71500.0,
+        "plan": 1560850.0,
+        "move": 814900.0,
+        "raster": 99450.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        3840,
+        2160,
+        320
+      ],
+      "repeat": 3,
+      "verify": "7109cb88336dba2a",
+      "trial": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 20211500,
+        "p95": 5300900,
+        "total": 4581050.0,
+        "update": 1875500.0,
+        "masks": 300.0,
+        "bin": 100150.0,
+        "hash": 68500.0,
+        "plan": 1567050.0,
+        "move": 836900.0,
+        "raster": 99500.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      },
+      "base": {
+        "digest": "85cf04f1df0fe8e1",
+        "first": 19562500,
+        "p95": 5644400,
+        "total": 4521200.0,
+        "update": 1787850.0,
+        "masks": 200.0,
+        "bin": 125950.0,
+        "hash": 72600.0,
+        "plan": 1578500.0,
+        "move": 774350.0,
+        "raster": 99700.0,
+        "dirty": 35.5,
+        "tiles": 4080.0,
+        "binned": 5580.0,
+        "instances": 3559.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 0,
+      "verify": "95b285e2ed3e2d35",
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14994200,
+        "p95": 1041900,
+        "total": 918500.0,
+        "update": 560750.0,
+        "masks": 100.0,
+        "bin": 17900.0,
+        "hash": 15750.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 315450.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14551400,
+        "p95": 1012600,
+        "total": 847450.0,
+        "update": 557250.0,
+        "masks": 100.0,
+        "bin": 14500.0,
+        "hash": 15100.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 260400.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 1,
+      "verify": "95b285e2ed3e2d35",
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14830000,
+        "p95": 1015100,
+        "total": 897500.0,
+        "update": 558200.0,
+        "masks": 100.0,
+        "bin": 14450.0,
+        "hash": 14800.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 298600.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14945200,
+        "p95": 978600,
+        "total": 854150.0,
+        "update": 557350.0,
+        "masks": 100.0,
+        "bin": 14100.0,
+        "hash": 14950.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 258050.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 2,
+      "verify": "95b285e2ed3e2d35",
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14969800,
+        "p95": 1040800,
+        "total": 899150.0,
+        "update": 557900.0,
+        "masks": 100.0,
+        "bin": 14100.0,
+        "hash": 15000.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 303250.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14675800,
+        "p95": 1052800,
+        "total": 897550.0,
+        "update": 569250.0,
+        "masks": 100.0,
+        "bin": 14550.0,
+        "hash": 15600.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 288900.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        0
+      ],
+      "repeat": 3,
+      "verify": "95b285e2ed3e2d35",
+      "trial": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 15474400,
+        "p95": 1073100,
+        "total": 914450.0,
+        "update": 569200.0,
+        "masks": 100.0,
+        "bin": 14700.0,
+        "hash": 15350.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 308000.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      },
+      "base": {
+        "digest": "0a26e7ae14bab8e9",
+        "first": 14455700,
+        "p95": 1034800,
+        "total": 849650.0,
+        "update": 556650.0,
+        "masks": 100.0,
+        "bin": 14150.0,
+        "hash": 15550.0,
+        "plan": 50.0,
+        "move": 0.0,
+        "raster": 253600.0,
+        "dirty": 556.5,
+        "tiles": 556.5,
+        "binned": 1111.5,
+        "instances": 284.0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 0,
+      "verify": "34f7a64df22a1fd2",
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16974900,
+        "p95": 1526700,
+        "total": 1287800.0,
+        "update": 740200.0,
+        "masks": 100.0,
+        "bin": 26250.0,
+        "hash": 32700.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 510500.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16592600,
+        "p95": 1517800,
+        "total": 1288350.0,
+        "update": 743300.0,
+        "masks": 100.0,
+        "bin": 26050.0,
+        "hash": 30550.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 506900.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 1,
+      "verify": "34f7a64df22a1fd2",
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16575600,
+        "p95": 1530300,
+        "total": 1280700.0,
+        "update": 733750.0,
+        "masks": 100.0,
+        "bin": 26000.0,
+        "hash": 31250.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 511350.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16714800,
+        "p95": 1482700,
+        "total": 1257000.0,
+        "update": 744200.0,
+        "masks": 100.0,
+        "bin": 25400.0,
+        "hash": 30550.0,
+        "plan": 50.0,
+        "move": 0.0,
+        "raster": 456200.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 2,
+      "verify": "34f7a64df22a1fd2",
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16723100,
+        "p95": 1598600,
+        "total": 1286200.0,
+        "update": 731600.0,
+        "masks": 100.0,
+        "bin": 26550.0,
+        "hash": 32450.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 476000.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16771400,
+        "p95": 1451300,
+        "total": 1284750.0,
+        "update": 741800.0,
+        "masks": 100.0,
+        "bin": 26750.0,
+        "hash": 33250.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 513800.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        0
+      ],
+      "repeat": 3,
+      "verify": "34f7a64df22a1fd2",
+      "trial": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16645900,
+        "p95": 1665000,
+        "total": 1350550.0,
+        "update": 756000.0,
+        "masks": 100.0,
+        "bin": 26500.0,
+        "hash": 32850.0,
+        "plan": 0.0,
+        "move": 0.0,
+        "raster": 557550.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      },
+      "base": {
+        "digest": "a3abc290a5ee5979",
+        "first": 16771800,
+        "p95": 1722400,
+        "total": 1309850.0,
+        "update": 756500.0,
+        "masks": 100.0,
+        "bin": 26550.0,
+        "hash": 30800.0,
+        "plan": 100.0,
+        "move": 0.0,
+        "raster": 531150.0,
+        "dirty": 1600.0,
+        "tiles": 1600.0,
+        "binned": 2483.0,
+        "instances": 470.5
+      }
+    }
+  ],
+  "windowed": [
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 0,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "base": {
+        "total": 1160900.0,
+        "p95": 1704100,
+        "gap": 16617100,
+        "late": 0
+      },
+      "trial": {
+        "total": 723600.0,
+        "p95": 1075000,
+        "gap": 16646200,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1167400.0,
+        "p95": 2645100,
+        "gap": 16586100,
+        "late": 0
+      },
+      "trial": {
+        "total": 907050.0,
+        "p95": 1301300,
+        "gap": 16628700,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1001650.0,
+        "p95": 1433800,
+        "gap": 16660600,
+        "late": 0
+      },
+      "trial": {
+        "total": 1023250.0,
+        "p95": 1481100,
+        "gap": 16694200,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 0,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "base": {
+        "total": 1656650.0,
+        "p95": 2061900,
+        "gap": 16589100,
+        "late": 0
+      },
+      "trial": {
+        "total": 1291800.0,
+        "p95": 1847400,
+        "gap": 16599500,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 0,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "base": {
+        "total": 2989000.0,
+        "p95": 3562800,
+        "gap": 16580800,
+        "late": 0
+      },
+      "trial": {
+        "total": 3089150.0,
+        "p95": 5184200,
+        "gap": 16612100,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 1,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "trial": {
+        "total": 693400.0,
+        "p95": 1046300,
+        "gap": 16593000,
+        "late": 0
+      },
+      "base": {
+        "total": 981600.0,
+        "p95": 1406100,
+        "gap": 16624800,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 923700.0,
+        "p95": 1308600,
+        "gap": 16671400,
+        "late": 0
+      },
+      "base": {
+        "total": 1938100.0,
+        "p95": 2444400,
+        "gap": 16666100,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1090400.0,
+        "p95": 1536400,
+        "gap": 16597200,
+        "late": 0
+      },
+      "base": {
+        "total": 1299650.0,
+        "p95": 1702000,
+        "gap": 16663600,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 1,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "trial": {
+        "total": 1226400.0,
+        "p95": 1699700,
+        "gap": 16615000,
+        "late": 0
+      },
+      "base": {
+        "total": 1294300.0,
+        "p95": 1781500,
+        "gap": 16571800,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 1,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "trial": {
+        "total": 1860100.0,
+        "p95": 2223700,
+        "gap": 16671200,
+        "late": 0
+      },
+      "base": {
+        "total": 2473650.0,
+        "p95": 2960000,
+        "gap": 16675800,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 2,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "base": {
+        "total": 995000.0,
+        "p95": 1537400,
+        "gap": 16638700,
+        "late": 0
+      },
+      "trial": {
+        "total": 723100.0,
+        "p95": 1129800,
+        "gap": 16654400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1291050.0,
+        "p95": 2876200,
+        "gap": 16589400,
+        "late": 0
+      },
+      "trial": {
+        "total": 943450.0,
+        "p95": 1363800,
+        "gap": 16635400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1024550.0,
+        "p95": 1411900,
+        "gap": 16632600,
+        "late": 0
+      },
+      "trial": {
+        "total": 1073850.0,
+        "p95": 1532500,
+        "gap": 16627400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 2,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "base": {
+        "total": 1636200.0,
+        "p95": 2146600,
+        "gap": 16674900,
+        "late": 0
+      },
+      "trial": {
+        "total": 1293750.0,
+        "p95": 1737700,
+        "gap": 16604300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 2,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "base": {
+        "total": 3018750.0,
+        "p95": 3626400,
+        "gap": 16570400,
+        "late": 0
+      },
+      "trial": {
+        "total": 3447650.0,
+        "p95": 5029200,
+        "gap": 16629100,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 3,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "trial": {
+        "total": 658250.0,
+        "p95": 974900,
+        "gap": 16620500,
+        "late": 0
+      },
+      "base": {
+        "total": 956450.0,
+        "p95": 1348600,
+        "gap": 16660000,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 970000.0,
+        "p95": 1498900,
+        "gap": 16622000,
+        "late": 0
+      },
+      "base": {
+        "total": 1965400.0,
+        "p95": 2674200,
+        "gap": 16676500,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1025350.0,
+        "p95": 1487300,
+        "gap": 16624600,
+        "late": 0
+      },
+      "base": {
+        "total": 1260050.0,
+        "p95": 1620700,
+        "gap": 16672300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 3,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "trial": {
+        "total": 1250950.0,
+        "p95": 1748400,
+        "gap": 16573400,
+        "late": 0
+      },
+      "base": {
+        "total": 1321500.0,
+        "p95": 1839500,
+        "gap": 16557700,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 3,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "trial": {
+        "total": 1982600.0,
+        "p95": 2503600,
+        "gap": 16665600,
+        "late": 0
+      },
+      "base": {
+        "total": 2509100.0,
+        "p95": 3011700,
+        "gap": 16685700,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 4,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "base": {
+        "total": 1010650.0,
+        "p95": 1377100,
+        "gap": 16660400,
+        "late": 0
+      },
+      "trial": {
+        "total": 668850.0,
+        "p95": 1096700,
+        "gap": 16571400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1129900.0,
+        "p95": 1737300,
+        "gap": 16544600,
+        "late": 0
+      },
+      "trial": {
+        "total": 939200.0,
+        "p95": 1383000,
+        "gap": 16601600,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1114550.0,
+        "p95": 1518500,
+        "gap": 16650100,
+        "late": 0
+      },
+      "trial": {
+        "total": 1094400.0,
+        "p95": 1514900,
+        "gap": 16610000,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 4,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "base": {
+        "total": 1793550.0,
+        "p95": 2106700,
+        "gap": 16611600,
+        "late": 0
+      },
+      "trial": {
+        "total": 1304150.0,
+        "p95": 1806600,
+        "gap": 16629200,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 4,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "base": {
+        "total": 3091100.0,
+        "p95": 4058600,
+        "gap": 16628200,
+        "late": 0
+      },
+      "trial": {
+        "total": 1641850.0,
+        "p95": 2177800,
+        "gap": 16566300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        680,
+        760,
+        64
+      ],
+      "repeat": 5,
+      "sha256": "b9002f0f50021f3eacac93b37cf49c2d27c476485bb0d3476f7a284999d97d2b",
+      "trial": {
+        "total": 690900.0,
+        "p95": 1140900,
+        "gap": 16584300,
+        "late": 0
+      },
+      "base": {
+        "total": 1003100.0,
+        "p95": 1336700,
+        "gap": 16646300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 969300.0,
+        "p95": 1501000,
+        "gap": 16632500,
+        "late": 0
+      },
+      "base": {
+        "total": 2171950.0,
+        "p95": 2885600,
+        "gap": 16606400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1162850.0,
+        "p95": 1600600,
+        "gap": 16653000,
+        "late": 0
+      },
+      "base": {
+        "total": 979150.0,
+        "p95": 1476700,
+        "gap": 16589000,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1920,
+        1080,
+        96
+      ],
+      "repeat": 5,
+      "sha256": "5d66fc0c46500e7d5dfa32a777c881db96009ba45a8e8f29e94acf65ea7010d0",
+      "trial": {
+        "total": 1155700.0,
+        "p95": 1651800,
+        "gap": 16591800,
+        "late": 0
+      },
+      "base": {
+        "total": 1423000.0,
+        "p95": 1861400,
+        "gap": 16618300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        2560,
+        1440,
+        64
+      ],
+      "repeat": 5,
+      "sha256": "d2573841e5ce210395e1f724e9d4e6aa8a716ba64e3d38a2bae454ca1453aeb9",
+      "trial": {
+        "total": 2256350.0,
+        "p95": 2727300,
+        "gap": 16665900,
+        "late": 0
+      },
+      "base": {
+        "total": 2727400.0,
+        "p95": 3370100,
+        "gap": 16638500,
+        "late": 0
+      }
+    }
+  ],
+  "fixed_size": [
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 879200.0,
+        "p95": 1252800,
+        "gap": 16538700,
+        "late": 0
+      },
+      "trial": {
+        "total": 866300.0,
+        "p95": 1210900,
+        "gap": 16594300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1885650.0,
+        "p95": 2298900,
+        "gap": 16603200,
+        "late": 0
+      },
+      "trial": {
+        "total": 945100.0,
+        "p95": 1341200,
+        "gap": 16591500,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1466650.0,
+        "p95": 2026300,
+        "gap": 16596400,
+        "late": 0
+      },
+      "trial": {
+        "total": 1097400.0,
+        "p95": 1529200,
+        "gap": 16662100,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 0,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 998400.0,
+        "p95": 1483300,
+        "gap": 16593100,
+        "late": 0
+      },
+      "trial": {
+        "total": 1004150.0,
+        "p95": 1481700,
+        "gap": 16749900,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 965550.0,
+        "p95": 1448600,
+        "gap": 16643900,
+        "late": 0
+      },
+      "base": {
+        "total": 1534400.0,
+        "p95": 2549900,
+        "gap": 16668900,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1034300.0,
+        "p95": 1537700,
+        "gap": 16604200,
+        "late": 0
+      },
+      "base": {
+        "total": 1186550.0,
+        "p95": 1661900,
+        "gap": 16662700,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1414350.0,
+        "p95": 1875500,
+        "gap": 16647100,
+        "late": 0
+      },
+      "base": {
+        "total": 1339000.0,
+        "p95": 1696000,
+        "gap": 16644400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 1,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 817350.0,
+        "p95": 1134300,
+        "gap": 16632000,
+        "late": 0
+      },
+      "base": {
+        "total": 884600.0,
+        "p95": 1092100,
+        "gap": 16580400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1282150.0,
+        "p95": 1695200,
+        "gap": 16652000,
+        "late": 0
+      },
+      "trial": {
+        "total": 1044800.0,
+        "p95": 1675800,
+        "gap": 16584400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1312850.0,
+        "p95": 1759500,
+        "gap": 16621600,
+        "late": 0
+      },
+      "trial": {
+        "total": 1379500.0,
+        "p95": 1812100,
+        "gap": 16692000,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 921400.0,
+        "p95": 1208100,
+        "gap": 16618200,
+        "late": 0
+      },
+      "trial": {
+        "total": 953250.0,
+        "p95": 1094300,
+        "gap": 16579800,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 2,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1159000.0,
+        "p95": 1371900,
+        "gap": 16620400,
+        "late": 0
+      },
+      "trial": {
+        "total": 848900.0,
+        "p95": 1082300,
+        "gap": 16559400,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1296600.0,
+        "p95": 1688200,
+        "gap": 16671600,
+        "late": 0
+      },
+      "base": {
+        "total": 1284250.0,
+        "p95": 1691800,
+        "gap": 16716700,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 993550.0,
+        "p95": 1209000,
+        "gap": 16641800,
+        "late": 0
+      },
+      "base": {
+        "total": 991350.0,
+        "p95": 1192200,
+        "gap": 16610900,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 943100.0,
+        "p95": 1266000,
+        "gap": 16635700,
+        "late": 0
+      },
+      "base": {
+        "total": 1856300.0,
+        "p95": 3125900,
+        "gap": 16676300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 3,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 977650.0,
+        "p95": 1488300,
+        "gap": 16621800,
+        "late": 0
+      },
+      "base": {
+        "total": 1015350.0,
+        "p95": 1478600,
+        "gap": 16680500,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 889500.0,
+        "p95": 1219700,
+        "gap": 16592200,
+        "late": 0
+      },
+      "trial": {
+        "total": 870000.0,
+        "p95": 1267500,
+        "gap": 16546000,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1763750.0,
+        "p95": 2453800,
+        "gap": 16750200,
+        "late": 0
+      },
+      "trial": {
+        "total": 969550.0,
+        "p95": 1414300,
+        "gap": 16688800,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1403000.0,
+        "p95": 2078100,
+        "gap": 16570500,
+        "late": 0
+      },
+      "trial": {
+        "total": 1015700.0,
+        "p95": 1518200,
+        "gap": 16596600,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 4,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "base": {
+        "total": 1017800.0,
+        "p95": 1507800,
+        "gap": 16699900,
+        "late": 0
+      },
+      "trial": {
+        "total": 1056600.0,
+        "p95": 1532600,
+        "gap": 16620300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        64
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 921800.0,
+        "p95": 1318900,
+        "gap": 16654200,
+        "late": 0
+      },
+      "base": {
+        "total": 1595100.0,
+        "p95": 1900600,
+        "gap": 16630300,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        160
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1065500.0,
+        "p95": 1607700,
+        "gap": 16627000,
+        "late": 0
+      },
+      "base": {
+        "total": 1412900.0,
+        "p95": 1827900,
+        "gap": 16678200,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        192
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 1422300.0,
+        "p95": 1816200,
+        "gap": 16649300,
+        "late": 0
+      },
+      "base": {
+        "total": 1412500.0,
+        "p95": 1899700,
+        "gap": 16655500,
+        "late": 0
+      }
+    },
+    {
+      "case": [
+        1366,
+        900,
+        27
+      ],
+      "repeat": 5,
+      "sha256": "dabb6957bcc08defad39e4a66d119a90c2dda5350847c692bc17d79d2809da88",
+      "trial": {
+        "total": 887250.0,
+        "p95": 1116200,
+        "gap": 16580500,
+        "late": 0
+      },
+      "base": {
+        "total": 815400.0,
+        "p95": 970200,
+        "gap": 16528400,
+        "late": 0
+      }
+    }
+  ],
+  "startup": {
+    "birlinn": {
+      "bytes": 37800960,
+      "launches": [
+        {
+          "window_ms": 50.49,
+          "visible_ms": 79.33,
+          "private_bytes": 18874368,
+          "processes": 1
+        },
+        {
+          "window_ms": 52.87,
+          "visible_ms": 94.45,
+          "private_bytes": 19197952,
+          "processes": 1
+        },
+        {
+          "window_ms": 51.72,
+          "visible_ms": 111.55,
+          "private_bytes": 19304448,
+          "processes": 1
+        },
+        {
+          "window_ms": 43.02,
+          "visible_ms": 97.0,
+          "private_bytes": 19259392,
+          "processes": 1
+        }
+      ],
+      "median_window_ms": 51.105000000000004,
+      "median_visible_ms": 95.725,
+      "median_private_bytes": 19228672.0
+    },
+    "birlinn_before": {
+      "bytes": 37800448,
+      "launches": [
+        {
+          "window_ms": 52.25,
+          "visible_ms": 94.08,
+          "private_bytes": 19263488,
+          "processes": 1
+        },
+        {
+          "window_ms": 53.35,
+          "visible_ms": 82.19,
+          "private_bytes": 18866176,
+          "processes": 1
+        },
+        {
+          "window_ms": 58.41,
+          "visible_ms": 96.32,
+          "private_bytes": 19431424,
+          "processes": 1
+        },
+        {
+          "window_ms": 55.58,
+          "visible_ms": 83.73,
+          "private_bytes": 18817024,
+          "processes": 1
+        }
+      ],
+      "median_window_ms": 54.465,
+      "median_visible_ms": 88.905,
+      "median_private_bytes": 19064832.0
+    }
+  }
+}
