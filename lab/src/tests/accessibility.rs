@@ -61,7 +61,7 @@ fn accessible_navigation_and_selection_in_both_directions() {
                 check_buttons(&tree, bottom.into());
                 let heading = named(&tree, app.state.label(title));
                 assert_eq!(heading.role(), Role::Heading);
-                assert_eq!(heading.level(), Some(0)); // AccessKit uses zero-based levels.
+                assert_eq!(heading.level(), Some(0)); // Rune stores zero-based heading levels.
                 for tab in ["checks", "forms", "devices", "grid"] {
                     let active = if key == tab {
                         Toggled::True

@@ -3,7 +3,7 @@ use birlinn_app::{
     domain::{Filter, Library},
     ui::view,
 };
-use rune::{Env, Key, KeyEvent, Runtime, accesskit::Action};
+use rune::{Env, Key, KeyEvent, Runtime, rune_a11y::Action};
 
 #[test]
 fn filters_follow_completion() {
