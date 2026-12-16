@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.birlinn.benchprobe">
+  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="36" />
+  <application android:label="Birlinn reading list test" android:allowBackup="false" />
+  <instrumentation android:name=".ReaderProbe" android:targetPackage="dev.birlinn.benchprobe" />
+</manifest>

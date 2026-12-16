@@ -1,5 +1,7 @@
 # Choosing a renderer
 
+This guide covers CPU and GPU rendering within Rune. For an app that already has its own interface, see [Rune UI and the Rust core](ui.md).
+
 Start with the CPU for a desktop app built mostly from text, forms and lists. Try the GPU when a visual effect requires it, when the app misses frames during continuous motion, or when CPU work competes with the rest of the app. Test a maximized window on a high-density display. A small window can hide the cost of painting many pixels.
 
 ## Try one build three ways

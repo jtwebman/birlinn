@@ -34,6 +34,10 @@ A separate [emulator check](results/android-prewarm.json) compared Rune’s defa
 
 We built two release APKs with the same source and features, changing only `rune::App::new(spec)` to `rune::App::new(spec).cpu_first(rune::CpuFirst::Only)` for the second. Each of four fresh installations had one warmup and five process-cold launches, in default, skip, skip, default order. We sampled PSS three seconds after `am start -W -S` and checked the first row before and after each block. The ranges overlap. Repeat on physical phones before drawing conclusions on startup or memory.
 
+### Loading optional effects on Android
+
+In a [separate Pixel 6a test](results/android-effects.json) we kept normal GPU startup and added `.prewarm_effects(false)` to the app builder to defer optional effect pipelines. Each release build had a warmup, six alternating process-cold launches and five swipes. The default measured 132.5 ms and 103.7 MiB PSS. The on-demand build measured 121 ms and 105.6 MiB. Each recorded one interval over 25 ms. The launch times overlap, memory did not improve, and this list does not exercise first use of a blur or other expensive effect. We left the default unchanged.
+
 ## Windows
 
 On an Intel Core i9-12900K with an NVIDIA GeForce RTX 3060, the Windows x64 [runner](windows.py) primed each of the six builds once, then rotated the order across 12 launches per build. Times and memory are medians. [See all 72 samples](results/windows.json).
@@ -107,7 +111,7 @@ Each number is the median of four five-second samples. CPU time sums user and ke
 
 ## Build size
 
-The CLI’s opt-in `--compact` profile uses Rust size optimization, thin link-time optimization and one code generation unit per crate. Both builds have the same features, assets, 10,000 entries and development configuration. The [build instructions](build.md#compare-release-size) and [section sizes](results/sizes.json) let you repeat the comparison.
+The original `--compact` comparison used Rust size optimization, thin link-time optimization and one code generation unit per crate. Both builds have the same features, assets, 10,000 entries and development configuration. The [desktop follow-up](#desktop-compact-builds) below covers the current CLI. The [build instructions](build.md#compare-release-size) and [section sizes](results/sizes.json) let you repeat the comparison.
 
 | Artifact | Release | Compact | Reduction |
 | --- | --- | --- | --- |
@@ -119,6 +123,17 @@ Cargo selects platform dependencies for each target. In this project the Windows
 - The Windows EXE’s machine code section shrank from 30.93 to 21.92 MiB. The release link map attributes about 24 MiB of code to Rune archives, including 3.82 MiB for text and 2.07 MiB for rendering. Those estimates depend on where generic and inlined functions land. The three compressed Inter fonts together occupy 0.58 MiB.
 - The APK contains a single ARM64 native library. It shrank from 32.76 to 25.19 MiB. Android bytecode remained at 2.37 MiB. Both APKs use the same uncompressed library packaging.
 - Compact builds cost more compilation time. The first Windows compact build on this machine took 9 minutes 27 seconds. Even with dependencies cached, linking a second generated project took about three minutes. Use the standard build for day-to-day iteration.
+
+### Desktop compact builds
+
+The CLI now uses full link-time optimization (LTO) for Windows `--compact` builds and strips symbols from Linux `--compact` builds. Regular releases and mobile profiles are unchanged. The reading list retained its existing features and CPU rendering. These figures use separate trials from the earlier cross-framework comparison.
+
+| Target and change | Executable | Median time to visible list | Median memory at 3 s |
+| --- | --- | --- | --- |
+| Windows x64, thin → full LTO | 28.70 → 27.61 MiB | 97.9 → 93.4 ms | 18.0 → 17.9 MiB private |
+| Linux x64, retain → strip symbols | 42.24 → 30.73 MiB | 42.1 → 42.1 ms | 31.9 → 32.6 MiB PSS |
+
+Each test primed both executables and alternated their order. On Windows we ran [eight launches per build](results/windows-lto.json). On Ubuntu 24.04 under WSL 2 we ran [six per build](results/linux-strip.json) in a 680 × 760 Xvfb display. The Linux check sampled the same tab and book cover colors as Windows every 5 ms and read `Pss` from `/proc/PID/smaps_rollup`. Launch ranges overlap. These changes save file space. Full LTO can increase link time, and a stripped executable carries less information for debugging.
 
 ### Compact build checks
 

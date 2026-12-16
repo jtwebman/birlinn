@@ -1,8 +1,9 @@
 # Birlinn design and implementation plan
 
-Birlinn will let teams write application logic in Rust, build adaptive views
-with [Rune UI](https://github.com/jtwebman/rune), and call native services
-through typed interfaces. A developer should be able to integrate a new
+Birlinn lets teams share application logic in Rust and call services through
+typed interfaces. [Rune UI](https://github.com/jtwebman/rune) powers the
+generated apps. The [core also works independently](docs/ui.md) for teams
+that maintain their own UI and bindings. A developer should be able to integrate a new
 platform API without waiting for a Birlinn release.
 
 **v0.1 alpha.** The [desktop CLI](cli/) checks the toolchain, creates an app,
@@ -32,7 +33,7 @@ and connects them to the application.
 | --- | --- | --- |
 | Domain | Models, invariants, validation | Ordinary Rust, independent of Rune and platform SDKs |
 | Application | Use cases, state transitions, actions, orchestration | Domain types and service contracts |
-| Presentation | Rune views, navigation, focus, accessibility | View state and actions exposed by the application |
+| Presentation | Rune views or an app-owned UI, navigation, focus, accessibility | View state and actions exposed by the application |
 | Contracts | Service traits, typed events, errors, capability status | Small crates that providers and consumers can share |
 | Platform adapters | OS calls, permission requests, native resources | Contracts and target-specific SDKs |
 | App startup | Provider selection, configuration, lifecycle | Assembles only the parts selected for the target |
@@ -54,7 +55,7 @@ screen or service when its experience genuinely differs.
 
 ### Virtual lists
 
-Rune owns row layout, recycling, scrolling, and overscan. The application
+In the templates, Rune owns row layout, recycling, scrolling, and overscan. The application
 chooses stable row IDs and the content of each row. Birlinn's `Pager` accepts
 the range reported by Rune's `on_visible_rows` callback and coordinates the
 next read. Return a cursor with each page until the provider reaches the end.

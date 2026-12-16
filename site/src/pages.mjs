@@ -5,6 +5,7 @@ export const docs = [
   ['', 'Getting started', 'content/start.md'],
   ['cli', 'Command line', '../cli/README.md'],
   ['concepts', 'How apps work', 'content/concepts.md'],
+  ['ui', 'Rune UI and the Rust core', '../docs/ui.md'],
   ['platforms', 'Platform support', 'content/platforms.md'],
   ['plugins', 'Public plugins', '../docs/plugins.md'],
   ['native', 'Native providers', '../native/README.md'],
@@ -152,7 +153,7 @@ assert_eq!(grid.row(1), 4..8);`,
 <div class="intro">
 <div class="eyebrow">${brand(faRust)} Rust framework · v0.1 alpha</div>
 <h1>One codebase.<br><em>Every shore.</em></h1>
-<p>Write one app in Rust. Deploy to every platform. Tailor each screen with Rune UI and use the native features you need.</p>
+<p>Write one Rust app across platforms with Rune UI, or share Rust logic behind your own interface.</p>
 <div class="actions"><a class="button" href="/docs/">${icons.book}Get started</a><a class="button secondary" href="/examples/">${icons.play}Try in browser</a></div>
 </div>
 </div>

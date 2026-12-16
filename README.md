@@ -6,10 +6,11 @@
 
 [Website](https://birlinn.dev/) · [Getting started](https://birlinn.dev/docs/) · [Live demo](https://birlinn.dev/examples/) · [Platform support](https://birlinn.dev/docs/platforms/)
 
-Birlinn is an experimental cross-platform application framework for Rust, built on
-[Rune UI](https://github.com/jtwebman/rune). The goal is to share application
-logic across phones, desktops, the web, and TVs while giving each device a UI
-that fits how people use it.
+Birlinn is an experimental cross-platform application framework for Rust.
+Build one adaptive app with [Rune UI](https://github.com/jtwebman/rune),
+or use the standalone Rust core behind your own interface.
+See [Rune UI and the Rust core](docs/ui.md) for the trade-offs, integration
+boundaries and accessibility checks.
 
 **v0.1 alpha** · [Downloads](https://birlinn.dev/downloads/) · [Release notes](https://github.com/jtwebman/birlinn/releases)
 

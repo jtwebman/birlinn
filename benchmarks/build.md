@@ -163,6 +163,28 @@ Pass the printed executable path if using a shared target directory. The [runner
 
 Rune samples the CPU glyph cache and logical GPU resources on the return frame. The runner waits two seconds before sampling Windows private committed bytes. It saves `target/windows-residency.json`. The two data vectors count allocated capacity only. Other app state, the renderer, allocator and drivers have separate costs. See [the results](README.md#where-memory-increased).
 
+## Check accessibility actions
+
+Use fresh, disposable reading-list builds with `sample-library`. Both checks change the first book’s state in memory, verify **2499 read**, and select **Finished**. Run these outside timed comparisons.
+
+On Windows pass the generated executable to [the UI Automation script](accessibility_windows.ps1). It starts its own process and invokes the accessible toggle patterns.
+
+```powershell
+.\benchmarks\accessibility_windows.ps1 -Exe target/benchbooks/target/release/benchbooks.exe
+```
+
+On Android use an unlocked test device with the development APK installed. [Build the probe](accessibility_android/build.py) with Python, JDK 17, Android SDK platform 36 and Build Tools 36.0.0. Set `JAVA_HOME` and `ANDROID_HOME`. The [instrumentation](accessibility_android/ReaderProbe.java) tests real accessibility actions on the foreground reading list. It has a separate package and temporary signing key. Use a device where `dev.birlinn.benchprobe` is unused.
+
+```sh
+python -B benchmarks/accessibility_android/build.py
+adb -s SERIAL install target/reader-probe.apk
+adb -s SERIAL shell am start -W -S -n dev.birlinn.benchbooks.dev/dev.birlinn.host.BirlinnActivity
+adb -s SERIAL shell am instrument -w -e app dev.birlinn.benchbooks.dev dev.birlinn.benchprobe/.ReaderProbe
+adb -s SERIAL uninstall dev.birlinn.benchprobe
+```
+
+Substitute the device serial and your app’s development ID. Look for `PASS` in the instrumentation result. On our Pixel, `ACTION_CLICK` worked even though the exported toggle nodes reported `clickable=false`. Verify the spoken experience, focus movement and state changes separately with a screen reader. See [Rune UI and the Rust core](../docs/ui.md).
+
 ## Verify the workload
 
 On each fresh launch confirm the heading reads **Reading list** and the count is **2500 read**. The first row should be **Salt and Stars**. Select it, verify **2499 read**, then choose **Finished** and check that **North of June** comes first. Search **June** to verify filtering. Restart the app to reset it before [measuring](README.md).

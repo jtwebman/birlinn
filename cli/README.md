@@ -169,7 +169,7 @@ birlinn build desktop --compact
 birlinn build android --compact --abi arm64-v8a
 ```
 
-`--compact` selects an optimized Rust build with [size optimization and thin link-time optimization](https://doc.rust-lang.org/cargo/reference/profiles.html) and one code generation unit per crate. It works with an explicit target on `build`, `run`, `dev` and `check`. The CLI supplies the Cargo profile, so existing projects can use it without editing their manifests. Cargo writes to `compact` beside `release`. Android packages it as a release build in a separate staging directory.
+`--compact` selects an optimized Rust build with [size optimization](https://doc.rust-lang.org/cargo/reference/profiles.html) and one code generation unit per crate. Windows desktop uses full link-time optimization. Other targets use thin link-time optimization. Linux desktop also strips symbols, so keep a regular build for debugging. It works with an explicit target on `build`, `run`, `dev` and `check`. The CLI supplies the Cargo profile, so existing projects can use it without editing their manifests. Cargo writes to `compact` beside `release`. Android packages it as a release build in a separate staging directory.
 
 This option preserves the selected features, signing rules and app environment. Add `--production` separately when appropriate. Use ordinary development builds for quick iteration. Compact builds can take significantly longer, and compiler choices can affect performance. [Compare the measured files](../benchmarks/README.md#build-size) and test your own app on the intended hardware.
 

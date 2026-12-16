@@ -1,6 +1,6 @@
 # How an app fits together
 
-Birlinn connects Rust business logic to platform services. [Rune](https://github.com/jtwebman/rune) draws the interface and handles layout, focus and input. Your application chooses how to arrange those views and which services to start.
+Birlinn connects Rust business logic to platform services. In generated apps, [Rune](https://github.com/jtwebman/rune) draws the interface and handles layout, focus and input. You can also [use the core behind your own UI](/docs/ui/).
 
 ## Start with the operation
 
@@ -30,7 +30,7 @@ A successful read that finds no prior note returns `Ok(None)`. A storage failure
 | Area | Responsibility |
 | --- | --- |
 | Domain | Validate inputs and enforce the rules of the app in ordinary Rust. |
-| View | Build Rune elements from state and send actions from input handlers. |
+| View | Display application state and send actions from input handlers. |
 | Services | Define typed requests and results shared by callers and providers. |
 | Adapters | Call the operating system, translate failures and release resources. |
 | Startup | Select providers, connect events and set platform-specific configuration. |
@@ -45,4 +45,4 @@ The worker accepts a single outstanding request. Handle a busy submission by kee
 
 ## Test at each boundary
 
-Test domain rules in Rust without a window. Exercise a provider against the same contract as its replacement. Use Rune's headless runtime to send key, pointer and wheel events to the production view. Finish by checking platform behavior such as the system keyboard or a permission dialog on a device.
+Test domain rules in Rust without a window. Exercise a provider against the same contract as its replacement. For Rune views, use the headless runtime to send key, pointer and wheel events to the production view. Finish by checking platform behavior such as the system keyboard or a permission dialog on a device.

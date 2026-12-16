@@ -275,10 +275,19 @@ impl Project {
                     "--config",
                     r#"profile.compact.opt-level="s""#,
                     "--config",
-                    r#"profile.compact.lto="thin""#,
+                    if cfg!(target_os = "windows") && target.is_none() {
+                        r#"profile.compact.lto="fat""#
+                    } else {
+                        r#"profile.compact.lto="thin""#
+                    },
                     "--config",
                     "profile.compact.codegen-units=1",
                 ]);
+                // Linux desktop executables can carry a second, non-runtime symbol table.
+                // Mobile and web builds have their own targets and packaging steps.
+                if cfg!(target_os = "linux") && target.is_none() {
+                    c.args(["--config", r#"profile.compact.strip="symbols""#]);
+                }
             } else if self.opt.release {
                 c.arg("--release");
             }

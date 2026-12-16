@@ -1,0 +1,114 @@
+{
+  "thin": {
+    "bytes": 30092800,
+    "launches": [
+      {
+        "window_ms": 55.98,
+        "visible_ms": 96.57,
+        "private_bytes": 18878464,
+        "processes": 1
+      },
+      {
+        "window_ms": 55.97,
+        "visible_ms": 92.42,
+        "private_bytes": 18550784,
+        "processes": 1
+      },
+      {
+        "window_ms": 52.45,
+        "visible_ms": 95.75,
+        "private_bytes": 18710528,
+        "processes": 1
+      },
+      {
+        "window_ms": 62.25,
+        "visible_ms": 106.5,
+        "private_bytes": 19070976,
+        "processes": 1
+      },
+      {
+        "window_ms": 55.51,
+        "visible_ms": 109.58,
+        "private_bytes": 19103744,
+        "processes": 1
+      },
+      {
+        "window_ms": 59.26,
+        "visible_ms": 98.74,
+        "private_bytes": 18608128,
+        "processes": 1
+      },
+      {
+        "window_ms": 55.13,
+        "visible_ms": 112.83,
+        "private_bytes": 18878464,
+        "processes": 1
+      },
+      {
+        "window_ms": 58.1,
+        "visible_ms": 96.97,
+        "private_bytes": 19038208,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 97.85499999999999,
+    "median_window_ms": 55.974999999999994,
+    "median_private_bytes": 18878464.0
+  },
+  "fat": {
+    "bytes": 28950016,
+    "launches": [
+      {
+        "window_ms": 56.99,
+        "visible_ms": 92.92,
+        "private_bytes": 18673664,
+        "processes": 1
+      },
+      {
+        "window_ms": 54.89,
+        "visible_ms": 96.95,
+        "private_bytes": 18841600,
+        "processes": 1
+      },
+      {
+        "window_ms": 64.26,
+        "visible_ms": 119.12,
+        "private_bytes": 18673664,
+        "processes": 1
+      },
+      {
+        "window_ms": 48.18,
+        "visible_ms": 81.91,
+        "private_bytes": 18845696,
+        "processes": 1
+      },
+      {
+        "window_ms": 57.4,
+        "visible_ms": 96.83,
+        "private_bytes": 19345408,
+        "processes": 1
+      },
+      {
+        "window_ms": 55.32,
+        "visible_ms": 93.83,
+        "private_bytes": 18927616,
+        "processes": 1
+      },
+      {
+        "window_ms": 51.78,
+        "visible_ms": 81.23,
+        "private_bytes": 18735104,
+        "processes": 1
+      },
+      {
+        "window_ms": 51.02,
+        "visible_ms": 91.15,
+        "private_bytes": 18612224,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 93.375,
+    "median_window_ms": 55.105000000000004,
+    "median_private_bytes": 18788352.0
+  }
+}

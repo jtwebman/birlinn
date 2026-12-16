@@ -1,0 +1,76 @@
+{
+  "currentbooks-compact": {
+    "bytes": 44295720,
+    "launches": [
+      {
+        "visible_ms": 41.92,
+        "pss_kib": 32637,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.25,
+        "pss_kib": 32306,
+        "processes": 1
+      },
+      {
+        "visible_ms": 41.95,
+        "pss_kib": 32594,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.02,
+        "pss_kib": 32536,
+        "processes": 1
+      },
+      {
+        "visible_ms": 43.07,
+        "pss_kib": 32671,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.92,
+        "pss_kib": 32793,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 42.135000000000005,
+    "median_pss_kib": 32615.5
+  },
+  "currentbooks-lean": {
+    "bytes": 32218912,
+    "launches": [
+      {
+        "visible_ms": 42.96,
+        "pss_kib": 33453,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.06,
+        "pss_kib": 33356,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.19,
+        "pss_kib": 33346,
+        "processes": 1
+      },
+      {
+        "visible_ms": 41.86,
+        "pss_kib": 33399,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.37,
+        "pss_kib": 33576,
+        "processes": 1
+      },
+      {
+        "visible_ms": 42.03,
+        "pss_kib": 33489,
+        "processes": 1
+      }
+    ],
+    "median_visible_ms": 42.125,
+    "median_pss_kib": 33426.0
+  }
+}

@@ -114,7 +114,7 @@ function page(path, title, desc, body) {
 page(
   '/',
   'Birlinn · One codebase. Every shore.',
-  'Write one app in Rust. Deploy to every platform. Explore the Birlinn v0.1 alpha for mobile, desktop, and the web with Rune UI.',
+  'Build a cross-platform Rust app with Rune UI or use the standalone Birlinn core behind your own interface. Explore the v0.1 alpha.',
   home(snippet),
 )
 page(
@@ -149,6 +149,7 @@ const relmap = {
   native: '/docs/native/',
   'native/README.md': '/docs/native/',
   'docs/plugins.md': '/docs/plugins/',
+  'docs/ui.md': '/docs/ui/',
   'docs/rendering.md': '/docs/rendering/',
   lab: '/docs/lab/',
   'lab/README.md': '/docs/lab/',

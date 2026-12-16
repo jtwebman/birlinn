@@ -347,6 +347,12 @@ icon="icon.png"
     assert!(result.status.success(), "{result:?}");
     assert!(String::from_utf8_lossy(&result.stdout).contains("compact-ok"));
     assert!(dir.join("out/compact").is_dir());
+    #[cfg(target_os = "linux")]
+    {
+        let binary = fs::read(dir.join("out/compact/compact-check")).unwrap();
+        assert!(binary.starts_with(b"\x7fELF"));
+        assert!(!binary.windows(8).any(|bytes| bytes == b".symtab\0"));
+    }
     assert!(!dir.join("out/release").exists());
     fs::remove_dir_all(dir).unwrap();
 }
