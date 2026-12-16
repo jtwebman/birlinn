@@ -20,9 +20,9 @@ fn field(
         .radius(12.)
         .px(12.)
         .fill(color(PAPER))
-        .border(1., color("#A7BDC6"))
+        .border(1., color(FIELD_EDGE))
         .color(color(INK))
-        .focus_ring(2., 1., color("#16806A"))
+        .focus_ring(2., 1., color(FOCUS))
         .input_mode(mode);
     if key == "message" {
         control = control.h(110.).py(10.).max_len(512);
@@ -47,19 +47,25 @@ fn field(
                 }
             });
     }
+    let error = s
+        .form
+        .result
+        .filter(|e| e.strip_prefix("invalid_") == Some(key));
+    if let Some(id) = error {
+        control = control.invalid(true).described_by(id);
+    }
     let mut group = col()
+        .key(format!("field-{key}"))
         .w_full()
         .gap(7.)
         .child(label(s.label(key), 15., 630., INK))
         .child(control);
-    if let Some(error) = s
-        .form
-        .result
-        .filter(|e| e.strip_prefix("invalid_") == Some(key))
-    {
+    if let Some(error) = error {
         group = group.child(
             label(s.label(error), 15., 600., RED)
-                .role("status")
+                .key(error)
+                .role("alert")
+                .live_region(rune::LiveRegion::Assertive)
                 .w_full()
                 .wrap(),
         );
@@ -105,7 +111,9 @@ pub(super) fn forms(s: &State, wide: bool) -> El {
     if f.result == Some("valid") {
         rest = rest.child(
             label(s.label("valid"), 15., 600., TEAL)
+                .key("valid")
                 .role("status")
+                .live_region(rune::LiveRegion::Polite)
                 .w_full()
                 .wrap(),
         );
@@ -200,11 +208,15 @@ pub(super) fn device(s: &State, wide: bool) -> El {
         action("memory", s.label("memory"), !s.file, |s, _| {
             s.storage(false)
         })
+        .checked(!s.file)
         .grow(1.),
     );
     if checks::directory().is_some() {
-        choices =
-            choices.child(action("file", s.label("file"), s.file, |s, _| s.storage(true)).grow(1.));
+        choices = choices.child(
+            action("file", s.label("file"), s.file, |s, _| s.storage(true))
+                .checked(s.file)
+                .grow(1.),
+        );
     }
     let draft = text_input(&s.draft, font())
         .max_len(256)
@@ -331,7 +343,10 @@ pub(super) fn grid(s: &State, width: f32) -> El {
                     .gap(6.)
                     .role("button")
                     .label(number.clone())
+                    .checked(active)
                     .focusable(true)
+                    .press_on_return()
+                    .focus_ring(2., 1., color(FOCUS))
                     .fill(color(if active { TEAL } else { WHITE }))
                     .border(1., color(if active { MINT } else { LINE }))
                     .hover_fill(color(if active { TEAL } else { LIGHT }))
@@ -379,6 +394,7 @@ pub(super) fn grid(s: &State, width: f32) -> El {
                 .grow(1.)
                 .min_h(0.)
                 .scroll(ScrollSpec::default())
+                .a11y_clip()
                 .child(list),
         )
 }

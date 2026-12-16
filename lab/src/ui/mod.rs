@@ -12,6 +12,9 @@ use rune::{Color, Cx, El, Icon, ScrollSpec, TextStyle, col, el, icon, row, text}
 mod integrations;
 mod panels;
 
+#[cfg(test)]
+mod contrast;
+
 const INK: &str = "#0C1E38";
 const NAVY: &str = "#081535";
 const MINT: &str = "#95E1CD";
@@ -22,6 +25,8 @@ const PAPER: &str = "#F2F6F6";
 const WHITE: &str = "#FFFFFF";
 const LINE: &str = "#D6E2E2";
 const RED: &str = "#992F2A";
+const FOCUS: &str = "#1554BF";
+const FIELD_EDGE: &str = "#657D89";
 
 static PULSE: Icon = Icon {
     name: "lab-checks",
@@ -59,7 +64,11 @@ fn label(t: impl Into<String>, size: f32, weight: f32, ink: &str) -> El {
         .color(color(ink))
 }
 fn title(name: &str) -> El {
-    label(name, 19., 690., INK).w_full().wrap()
+    label(name, 19., 690., INK)
+        .role("heading")
+        .level(2)
+        .w_full()
+        .wrap()
 }
 fn body(name: &str) -> El {
     label(name, 15., 460., DIM).w_full().wrap()
@@ -101,13 +110,14 @@ fn action(
         .role("button")
         .label(name)
         .focusable(true)
+        .press_on_return()
         .h(48.)
         .px(14.)
         .center()
         .radius(13.)
         .fill(color(if primary { TEAL } else { LIGHT }))
         .hover_fill(color(if primary { "#086D5D" } else { "#C9E8DF" }))
-        .focus_ring(2., 2., color("#378BFF"))
+        .focus_ring(2., 2., color(FOCUS))
         .on_press(f)
         .child(label(name, 15., 660., if primary { WHITE } else { TEAL }))
 }
@@ -120,7 +130,9 @@ fn brand(s: &State) -> El {
         .child(label("Birlinn Lab", 20., 720., WHITE))
 }
 fn language(s: &State) -> El {
-    action("language", s.label("switch"), false, |s, _| s.language()).fill(color(MINT))
+    action("language", s.label("switch"), false, |s, _| s.language())
+        .fill(color(MINT))
+        .focus_ring(2., 2., color(WHITE))
 }
 fn navigation(s: &State, rail: bool) -> El {
     let mut nav = if rail {
@@ -140,8 +152,11 @@ fn navigation(s: &State, rail: bool) -> El {
         let tab = tab
             .key(id)
             .role("button")
+            .checked(selected)
             .label(name)
             .focusable(true)
+            .press_on_return()
+            .focus_ring(2., 1., color(WHITE))
             .radius(13.)
             .fill(color(if selected { MINT } else { NAVY }))
             .hover_fill(color(if selected { MINT } else { "#203857" }))
@@ -214,6 +229,8 @@ pub(super) fn root(s: &State, cx: &mut Cx<State>) -> El {
                 .gap(8.)
                 .child(
                     label(heading, if rail { 33. } else { 26. }, 740., INK)
+                        .role("heading")
+                        .level(1)
                         .grow(1.)
                         .min_w(0.)
                         .wrap(),
@@ -247,6 +264,7 @@ pub(super) fn root(s: &State, cx: &mut Cx<State>) -> El {
                 .grow(1.)
                 .min_h(0.)
                 .scroll(ScrollSpec::default())
+                .a11y_clip()
                 .child(content.pb(30.)),
         );
     }
@@ -316,7 +334,11 @@ fn summary(s: &State, w: f32, h: f32, wide: bool) -> El {
                 )),
         )
         .child(bars)
-        .child(action("rerun", s.label("run"), false, |s, _| s.rerun()).w_full());
+        .child(
+            action("rerun", s.label("run"), false, |s, _| s.rerun())
+                .focus_ring(2., 2., color(WHITE))
+                .w_full(),
+        );
     let mut tests = card().child(title(s.label("auto")));
     for (name, ok) in s.report.tests {
         tests = tests.child(
@@ -380,6 +402,8 @@ fn summary(s: &State, w: f32, h: f32, wide: bool) -> El {
                 .role("button")
                 .label(s.label(name))
                 .focusable(true)
+                .press_on_return()
+                .focus_ring(2., 2., color(FOCUS))
                 .min_h(50.)
                 .py(9.)
                 .px(12.)

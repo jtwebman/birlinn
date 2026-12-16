@@ -1,6 +1,10 @@
 use super::*;
 use rune::{Env, Key, KeyEvent, Runtime};
 
+mod accessibility;
+#[cfg(not(debug_assertions))]
+mod performance;
+
 fn ui(w: f32, h: f32) -> Runtime<State> {
     let mut state = State::default();
     state.lang.select("en");
