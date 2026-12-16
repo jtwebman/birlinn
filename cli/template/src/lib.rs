@@ -14,6 +14,7 @@ pub fn run() {
         ui::view,
     );
     spec.setup = Some(app::State::setup);
+    spec.poll = Some(|state, _, _| state.poll());
     let app = rune::App::new(spec);
     #[cfg(target_arch = "wasm32")]
     let app = app.canvas_id("birlinn");

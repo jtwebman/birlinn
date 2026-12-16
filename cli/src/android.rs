@@ -287,10 +287,64 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
         if !start.contains("Status: ok") {
             return Err(start);
         }
-        println!("{start}");
+        wait_for_activity(&id, &p.id)?;
+        println!("Launched {} on {id}", p.id);
     }
     Ok(())
 }
+// The package-update splash can receive the initial launch intent on Android.
+// Wait for the requested host itself, even if am start already reported success.
+fn resumed(report: &str, package: &str) -> bool {
+    let component = format!("{package}/dev.birlinn.host.BirlinnActivity");
+    report.lines().any(|line| {
+        let Some((kind, record)) = line.split_once("ActivityRecord{") else {
+            return false;
+        };
+        matches!(
+            kind.trim().trim_end_matches([':', '=']).trim(),
+            "topResumedActivity" | "mResumedActivity" | "Resumed" | "ResumedActivity"
+        ) && record
+            .split_ascii_whitespace()
+            .any(|word| word == component)
+    })
+}
+
+fn wait_for_activity(id: &str, package: &str) -> Result<()> {
+    use std::time::{Duration, Instant};
+    let start = Instant::now();
+    loop {
+        let report = tools::adb_text(on(id)?.args([
+            "shell",
+            "dumpsys activity activities | grep -i resumed || true",
+        ]))?;
+        if resumed(&report, package) {
+            return Ok(());
+        }
+        if start.elapsed() > Duration::from_secs(15) {
+            return Err(format!(
+                "{package} did not reach the foreground on {id}. Check the device screen and app logs"
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(400));
+    }
+}
+
+fn hierarchy(output: &str) -> Result<String> {
+    let (_, body) = output
+        .split_once("<hierarchy")
+        .ok_or("Android did not return a UI hierarchy")?;
+    let (body, _) = body
+        .split_once("</hierarchy>")
+        .ok_or("incomplete UI hierarchy")?;
+    Ok(format!("<hierarchy{body}</hierarchy>"))
+}
+
+fn has_labels(xml: &str) -> bool {
+    [r#"text=""#, r#"content-desc=""#]
+        .iter()
+        .any(|key| xml.split(key).skip(1).any(|value| !value.starts_with('"')))
+}
+
 pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
     let id = tools::android_device(&p.opt)?;
     match cmd {
@@ -299,15 +353,21 @@ pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
             checked(on(&id)?.args(["logcat", "--pid", pid.trim()]))
         }
         "inspect" => {
-            let dump =
-                tools::adb_text(on(&id)?.args(["exec-out", "uiautomator", "dump", "/dev/stdout"]))?;
-            let (_, body) = dump
-                .split_once("<hierarchy")
-                .ok_or("Android did not return a UI hierarchy")?;
-            let (body, _) = body
-                .split_once("</hierarchy>")
-                .ok_or("incomplete UI hierarchy")?;
-            fs::write(path.unwrap(), format!("<hierarchy{body}</hierarchy>")).map_err(io)
+            let read = || {
+                hierarchy(&tools::adb_text(on(&id)?.args([
+                    "exec-out",
+                    "uiautomator",
+                    "dump",
+                    "/dev/stdout",
+                ]))?)
+            };
+            let mut xml = read()?;
+            // On a cold launch accessibility can initially expose only the empty host.
+            if !has_labels(&xml) {
+                std::thread::sleep(std::time::Duration::from_millis(350));
+                xml = read()?;
+            }
+            fs::write(path.unwrap(), xml).map_err(io)
         }
         "snap" => {
             let out = tools::adb_bytes(on(&id)?.args(["exec-out", "screencap", "-p"]))?;
@@ -323,6 +383,34 @@ pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn verifies_the_exact_resumed_host() {
+        let app = "dev.birlinn.lab.dev";
+        let good = "topResumedActivity=ActivityRecord{123 u0 dev.birlinn.lab.dev/dev.birlinn.host.BirlinnActivity t42}";
+        assert!(resumed(good, app));
+        assert!(resumed(
+            &good.replace("topResumedActivity=", "mResumedActivity: "),
+            app
+        ));
+        assert!(!resumed(good, "dev.birlinn.lab"));
+        assert!(!resumed(
+            &good.replace("topResumedActivity", "lastResumedActivity"),
+            app
+        ));
+        assert!(!resumed(
+            "Status: ok\nActivity: com.android.systemui/com.android.wm.shell.packageupdate.PackageUpdateActivity",
+            app
+        ));
+    }
+    #[test]
+    fn cold_tree_and_labelled_tree() {
+        let empty = r#"<hierarchy><node text="" content-desc=""/></hierarchy>"#;
+        assert!(!has_labels(empty));
+        assert!(has_labels(&empty.replace("desc=\"\"", "desc=\"Go\"")));
+        assert!(has_labels(&empty.replace("text=\"\"", "text=\"Go\"")));
+        assert_eq!(hierarchy(&format!("prefix{empty}suffix")).unwrap(), empty);
+        assert!(hierarchy("<hierarchy>").is_err());
+    }
     #[test]
     fn optional_permissions() {
         assert!(permissions(&[], false).is_empty());

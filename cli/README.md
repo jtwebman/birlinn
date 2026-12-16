@@ -57,6 +57,10 @@ cargo install --git https://github.com/jtwebman/rune --rev 3b71da00885acd84768d1
 cargo install --locked --version 0.7.10 dioxus-cli
 ```
 
+The starter and Lab compile the shared view into the executable for hot builds. To check live patching, increment the counter and change the button fill in `src/ui/mod.rs`. The color should change with the counter intact. For projects generated before this fix, compare [the current entry point](template/src/main.rs) with your `src/main.rs`. Use your own library name.
+
+The [Linux hot patch test](tests/hot-linux.sh) creates an isolated X11 session, changes the button color in a temporary project and checks the window process, counter and next click. With the development CLI, Rune and dx on PATH, run `bash cli/tests/hot-linux.sh` from the repository root. It uses Python 3, Xvfb, xauth, X11 utilities, libXtst, procps and ImageMagick.
+
 ## Android
 
 Use Android SDK platform 36, platform-tools, build-tools, NDK 29.0.14206865, JDK 21 and Gradle 9.8.1. The CLI checks common SDK locations, PATH and the Gradle wrapper cache. Override with `ANDROID_HOME`, `ANDROID_NDK_HOME`, `JAVA_HOME` or `GRADLE_HOME`. Use a device running API 32 or later.
@@ -73,7 +77,7 @@ birlinn build android --abi arm64-v8a
 
 An unqualified run selects a single online device. Specify the serial if several are connected. `--emulator` starts an installed Android Virtual Device or waits for it to boot. `run` detects the device ABI. Standalone builds default to ARM64.
 
-The CLI verifies merged APK permissions against the selected features before installation. Development APKs use local test signing. `birlinn build android --production --release` produces an unsigned APK for your own signing process. `run android` refuses production installs. A signature mismatch leaves the existing app and data intact.
+The CLI verifies merged APK permissions against the selected features before installation. After launch it waits for the requested activity to reach the foreground. Keep the test device unlocked. Development APKs use local test signing. `birlinn build android --production --release` produces an unsigned APK for your own signing process. `run android` refuses production installs. A signature mismatch leaves the existing app and data intact.
 
 ## Apple targets
 

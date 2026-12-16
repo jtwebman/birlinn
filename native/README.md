@@ -47,7 +47,7 @@ fn choose(services: &birlinn::plugins::Services, tx: &mut rune::Tx) {
 
 Keep receivers for asynchronous operations in app state and check them in `AppSpec::poll`. Treat a disconnected biometric receiver as an unsuccessful request. A successful prompt is a local confirmation, with no server identity assertion or cryptographic proof. Android sharing reports that a chooser was requested. It does not confirm delivery.
 
-Feed `Network::Update(cx.network_status())` to the monitor from the view when using `network`. Other app code can call `Network::Read`. For the full setup, see [Lab state](../lab/src/app/mod.rs), [requests and polling](../lab/src/services/mod.rs) and [device controls](../lab/src/ui/integrations.rs).
+With `network` enabled, the starter and Lab forward `Network::Update(cx.network_status())` from the view. Other app code can call `Network::Read`. For the full setup, see [Lab state](../lab/src/app/mod.rs), [requests and polling](../lab/src/services/mod.rs) and [device controls](../lab/src/ui/integrations.rs).
 
 ## Replace a provider
 

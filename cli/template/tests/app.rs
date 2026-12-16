@@ -22,3 +22,14 @@ fn button_dispatches_an_action() {
     ui.frame(1. / 60.);
     assert_eq!(ui.state.value, 1);
 }
+
+#[cfg(feature = "network")]
+#[test]
+fn network_provider_reports_the_most_recent_path() {
+    use birlinn_native::{Network, NetworkV1};
+    let mut state = State::default();
+    state.setup(std::sync::Arc::new(|| {}));
+    state.update_network(rune::NetworkStatus::OFFLINE);
+    let monitor = state.devices.as_ref().unwrap().get::<NetworkV1>().unwrap();
+    assert!(monitor.call(Network::Read).unwrap().is_offline());
+}

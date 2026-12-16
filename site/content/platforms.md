@@ -9,7 +9,7 @@ The [CLI on main](/docs/cli/) can build a shared project for the six targets bel
 | Generated app | Checks completed on December 15, 2026 |
 | --- | --- |
 | [Windows](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979586159) | Build, tests and UI tree on the runner. Live window and automatic restart on a local Windows machine. |
-| [Linux](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979585843) | Build, tests and UI tree on Ubuntu. Window launch under WSL with X11 and Xvfb. |
+| [Linux](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979585843) | Build, tests and UI tree on Ubuntu. Live hot patch under WSL with X11 and Xvfb. A button color change preserved the window process and counter. |
 | [macOS](https://github.com/jtwebman/birlinn/actions/runs/49666703973/job/152979586271) | Build, tests and UI tree on Apple silicon. |
 | [iOS](https://github.com/jtwebman/birlinn/actions/runs/49668707983/job/152986731095) | Build, simulator installation, launch, running process and screenshot on a Mac runner. |
 | Android | Installed on an API 36 x86_64 emulator. A tap incremented the counter. The CLI captured the screen and read the live UI tree. |
@@ -31,7 +31,7 @@ All six headless Lab tests passed on an Apple silicon macOS 15 runner. The workf
 
 ## Android
 
-Both ARM64 alpha APKs opened on an API 36 emulator with ARM translation and passed all five in-app checks. Lab requires API 32 or later. Optional camera preview and approximate location use separate Cargo features and native sources. The standard APK requests no permissions. The APK builder checks the signature, included probes and manifest permissions for both alpha builds. A physical ARM64 Lab run is pending.
+Both ARM64 alpha APKs opened on an API 36 emulator with ARM translation and passed all five in-app checks. Lab requires API 32 or later. Optional camera preview and approximate location use separate Cargo features and native sources. The standard APK requests no permissions. The APK builder checks the signature, included probes and manifest permissions for both alpha builds. The development Lab build passed all five checks on a physical Pixel 6a running API 37. Form validation, keyboard traversal and biometric setup status were verified. A successful biometric match still needs a device configured for it.
 
 [Build the Android variants](/docs/lab/#android)
 

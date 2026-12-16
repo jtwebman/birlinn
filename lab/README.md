@@ -123,5 +123,10 @@ x86_64 emulators with a virtual camera, a missing camera, permission denial
 and a simulated approximate fix. Both ARM64 alpha APKs opened on an API 36
 emulator with ARM translation and passed the five in-app checks. The Windows
 alpha ZIP opened a Lab window. All six headless Lab tests passed on a macOS
-15 Apple silicon runner. Interactive macOS, physical Android and iOS Lab runs
-remain to be verified.
+15 Apple silicon runner. Interactive macOS and iOS Lab runs remain to be verified.
+
+A Pixel 6a on Android API 37 ran the ARM64 development build with
+`device-tests`. All five in-app checks passed. Blank submission focused
+the email field, Enter advanced through the fields and validation cleared
+the test password. Lab also reported `SetupRequired` separately from
+`MissingHardware`. No biometric match was attempted.

@@ -315,12 +315,12 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 [[package]]
 name = "birlinn"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/birlinn?rev=e38865b9bfb362c4d6f08d139897a4b7906e74dc#e38865b9bfb362c4d6f08d139897a4b7906e74dc"
+source = "git+https://github.com/jtwebman/birlinn?rev=2c05ff48da2368c84bd414a215fabd4e540256ba#2c05ff48da2368c84bd414a215fabd4e540256ba"
 
 [[package]]
 name = "birlinn-dialogs"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/birlinn?rev=e38865b9bfb362c4d6f08d139897a4b7906e74dc#e38865b9bfb362c4d6f08d139897a4b7906e74dc"
+source = "git+https://github.com/jtwebman/birlinn?rev=2c05ff48da2368c84bd414a215fabd4e540256ba#2c05ff48da2368c84bd414a215fabd4e540256ba"
 dependencies = [
  "rune",
 ]
@@ -338,7 +338,7 @@ dependencies = [
 [[package]]
 name = "birlinn-native"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/birlinn?rev=e38865b9bfb362c4d6f08d139897a4b7906e74dc#e38865b9bfb362c4d6f08d139897a4b7906e74dc"
+source = "git+https://github.com/jtwebman/birlinn?rev=2c05ff48da2368c84bd414a215fabd4e540256ba#2c05ff48da2368c84bd414a215fabd4e540256ba"
 dependencies = [
  "birlinn",
  "birlinn-dialogs",

@@ -2,6 +2,8 @@ use crate::app::State;
 use rune::{Cx, El, TextStyle, col, row, text};
 
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    #[cfg(feature = "network")]
+    state.update_network(cx.network_status());
     let [top, right, bottom, left] = cx.safe_area();
     let ink = rune::color::hex("#081535").unwrap();
     let label = include_str!("../../i18n/add.en.txt").trim();

@@ -26,8 +26,8 @@ hot = ["rune/hot"]
 tooling = ["rune/tooling", "rune/png"]
 
 [dependencies]
-birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "e38865b9bfb362c4d6f08d139897a4b7906e74dc", features = ["plugins"] }
-birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "e38865b9bfb362c4d6f08d139897a4b7906e74dc" }
+birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "2c05ff48da2368c84bd414a215fabd4e540256ba", features = ["plugins"] }
+birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "2c05ff48da2368c84bd414a215fabd4e540256ba" }
 rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
