@@ -33,7 +33,7 @@ Rune chooses a renderer **per window**. You can request CPU painting for an edit
 
 Set `RUNE_GPU_LOG=1` for a diagnostic launch. Check for a GPU selection and the reason a frame needed it. Rune’s `marks::notes()` can identify `cpu_first.needs_gpu` and the keyed element. On Windows, look for `frame.first.cpu` and `gpu.window.handed` in `rune::marks::marks()`. A CPU-painted window can still use the OS compositor.
 
-See the pinned [Rune window policy](https://github.com/jtwebman/rune/blob/3b71da00885acd84768d15678e0b613edb5ddf0a/crates/rune/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/jtwebman/rune/blob/3b71da00885acd84768d15678e0b613edb5ddf0a/crates/rune/src/platform/android/prewarm.rs) for exceptions.
+See the pinned [Rune window policy](https://github.com/jtwebman/rune/blob/1cf0818029f319bd68e300ec8035908f4106e9f8/crates/rune/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/jtwebman/rune/blob/1cf0818029f319bd68e300ec8035908f4106e9f8/crates/rune/src/platform/android/prewarm.rs) for exceptions.
 
 ## Measure when to switch
 

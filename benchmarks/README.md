@@ -158,6 +158,12 @@ In a [separate Windows run](results/windows-compact.json), the regular build dis
 
 On the Pixel 6a, both variants started at book one and reached book 34 after five swipes. The [Android checks](results/android-compact.json) recorded p95 presentation intervals of 16.84 ms for release and 16.78 ms for compact. We ran each build separately and saw launch times fall within each batch. Treat these as functionality checks. The batches don’t establish a startup advantage on Android.
 
+## Testing the latest Rune dev branch
+
+The earlier comparison tables describe the builds measured at the time. The integration branch moves the application and templates to [Rune dev at 1cf081802](https://github.com/anomalyco/rune/commit/1cf0818029f319bd68e300ec8035908f4106e9f8). It removes the retired vendor patches. That revision also includes the [Windows jump-list dependency fix](https://github.com/anomalyco/rune/issues/8155).
+
+Two experiments are separate from those defaults. The [CPU painter trials](build.md#compare-cpu-painter-thread-counts) compare thread counts without a desktop session. The [Windows bitmap proposal](https://github.com/anomalyco/rune/issues/8157) saves about 6.68 MiB of resident bitmap pages in the 680 × 760 client test with a 3840-wide buffer. Those pages can become resident later as a user enlarges the window. This measurement concerns one allocation during startup and cannot predict the change in total app memory.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

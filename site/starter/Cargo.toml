@@ -13,24 +13,17 @@ tooling = ["rune/tooling", "rune/png"]
 
 [dependencies]
 birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "1dde7bde773f523f2f5afd5b940186c7df0399ef" }
-rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["accessibility", "embedded-fonts"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false, features = ["accessibility", "embedded-fonts"] }
 
 # Compile the software renderer only for the supported desktop targets.
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["cpu-boot"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false, features = ["cpu-boot"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["wgpu-metal-fallback"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false, features = ["wgpu-metal-fallback"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a", default-features = false, features = ["x11", "wayland-csd-title"] }
-
-[patch.crates-io]
-winit = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
-wgpu = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
-wgpu-hal = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
-parley_engine = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
-naga = { git = "https://github.com/jtwebman/rune", rev = "3b71da00885acd84768d15678e0b613edb5ddf0a" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "1cf0818029f319bd68e300ec8035908f4106e9f8", default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [profile.dev]
 debug = 0

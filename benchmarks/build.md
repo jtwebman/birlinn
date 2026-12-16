@@ -137,6 +137,27 @@ python -B benchmarks/windows.py --birlinn RELEASE_EXE --compact COMPACT_EXE --fu
 
 This compares the ordinary release with two settings changed together, full link-time optimization and one code generation unit per crate. The Windows compact build keeps those settings and changes `opt-level` to `"s"`. The output is `target/comparison-windows.json`.
 
+## Compare CPU painter thread counts
+
+This headless experiment uses Rune’s CPU painter directly on the same 10,000-book screen. It measures how much work to give painting threads before changing any window defaults. Use the CLI from the same checkout. From the repository root on Windows, run
+
+```powershell
+birlinn new target/paintbooks --template reading-list
+New-Item -ItemType Directory target/paintbooks/src/bin
+Copy-Item benchmarks/painter.rs target/paintbooks/src/bin/painter.rs
+cargo build --release --locked --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin painter
+python -B benchmarks/painter.py target/paintbooks/target/release/painter.exe target/paint-trials --minutes 60
+```
+
+Use a fresh output directory per run. Cargo puts the executable in the configured target directory if you have set `CARGO_TARGET_DIR`. The [runner](painter.py) uses Python 3.10 or later. For a smoke test, append `--limit 1`. To stop early, create an empty `STOP` file in the output directory.
+
+- Each group runs one of five window sizes at one of three scroll distances per frame. The [fixture](painter.rs) scrolls down and back, checks its offset, and hashes all the pixels of every frame in a short verification pass. A mismatch rejects the group. The longer pass times 150 frames, checks the first, middle and last images outside the timer, and records nanoseconds.
+- The initial sweep uses 1–6, 8, 10 and 12 threads including the caller. Each group shuffles the order. The 12-thread reference matches Rune’s desktop cap on our Windows machine. Compare against an appropriate reference before applying these results to another machine.
+- For each thread count the runner divides the median and p95 frame times by their respective reference times within each group. It ranks candidates by the median geometric mean of those two ratios. After three rounds it retests the leaders, nearby counts and a rotating challenger. Regular full sweeps let earlier candidates return.
+- Read `report.md` for the paired results and `trials.jsonl` for measurements. `leaders.json` lists candidates with at least three comparisons. Errors go to `errors.jsonl`. The runner stops after four consecutive rejected groups.
+
+Pixel hashes check agreement within a single build. This test excludes OS input, window presentation and physical scanout. A small window can also grow after launch. Validate a promising policy with [windowed motion](#profile-windows-motion), resizing, memory and accessibility checks before changing defaults.
+
 ## Profile Windows startup
 
 The published cross-framework run used automatic handoff. To reproduce it, remove the desktop-only `let app = app.cpu_first(...)` line and its `#[cfg(...)]` attribute from the disposable project’s `src/lib.rs`. For the original GPU-first baseline, build a second copy that also omits the desktop `rune` dependency containing `cpu-boot`. Keep the shared dependency and lockfile unchanged. Copy that baseline executable to its own folder for `--birlinn-before`. Leave `RUNE_CPU_FIRST` unset. New projects default to CPU painting.
