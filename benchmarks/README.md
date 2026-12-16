@@ -158,11 +158,34 @@ In a [separate Windows run](results/windows-compact.json), the regular build dis
 
 On the Pixel 6a, both variants started at book one and reached book 34 after five swipes. The [Android checks](results/android-compact.json) recorded p95 presentation intervals of 16.84 ms for release and 16.78 ms for compact. We ran each build separately and saw launch times fall within each batch. Treat these as functionality checks. The batches don’t establish a startup advantage on Android.
 
-## Testing the latest Rune dev branch
+## Testing Rune dev
 
-The earlier comparison tables describe the builds measured at the time. The integration branch moves the application and templates to [Rune dev at 1cf081802](https://github.com/anomalyco/rune/commit/1cf0818029f319bd68e300ec8035908f4106e9f8). It removes the retired vendor patches. That revision also includes the [Windows jump-list dependency fix](https://github.com/anomalyco/rune/issues/8155).
+The earlier comparison tables describe the builds measured at the time. The integration branch first moved to [1cf081802](https://github.com/anomalyco/rune/commit/1cf0818029f319bd68e300ec8035908f4106e9f8) and removed the retired vendor patches. That revision includes the [Windows jump-list dependency fix](https://github.com/anomalyco/rune/issues/8155). The app and templates now pin [71a2c486e](https://github.com/anomalyco/rune/commit/71a2c486e948dd7645dde1465dab36118a30c6f6), including Rune's [Windows bitmap change](https://github.com/anomalyco/rune/pull/8163). The [original proposal](https://github.com/anomalyco/rune/issues/8157) saved 6.68 MiB of resident bitmap pages for a 680 × 760 client in a 3840-wide buffer. That specific allocation can grow when a window is enlarged.
 
-Two experiments are separate from those defaults. The [CPU painter trials](build.md#compare-cpu-painter-thread-counts) compare thread counts without a desktop session. The [Windows bitmap proposal](https://github.com/anomalyco/rune/issues/8157) saves about 6.68 MiB of resident bitmap pages in the 680 × 760 client test with a 3840-wide buffer. Those pages can become resident later as a user enlarges the window. This measurement concerns one allocation during startup and cannot predict the change in total app memory.
+We compared the same 10,000-book release app on Windows x64 using Rust 1.99.1. Both builds kept editing, accessibility, retained painting and partial damage available. We primed both apps and rotated four measured launches per build. The [release measurements](results/windows-rune-update.json) compare `birlinn_before` (1cf081802) with `birlinn` (71a2c486e). The executable shrank 3.6%. Private bytes increased slightly. The time ranges overlap, so more samples would be needed to claim a startup improvement.
+
+| Rune | Executable | Median visible list | Range | Median private memory at 3 s |
+| --- | ---: | ---: | ---: | ---: |
+| 1cf081802 | 37.20 MiB | 95.83 ms | 79.05–96.50 ms | 17.97 MiB |
+| 71a2c486e | 35.85 MiB | 89.32 ms | 81.95–98.69 ms | 18.23 MiB |
+
+### CPU painter thread counts
+
+The overnight [headless trials](build.md#compare-cpu-painter-thread-counts) varied the pool size on one Core i9-12900K. Across 506 groups and 487,500 timed frames, all pixel checks passed. At 680 × 760 with 27 px steps, two threads beat twelve in 34 of 34 pairs. At 2560 × 1440 with 160 px steps, two lost in all 11 comparisons. This made a fixed cap risky.
+
+We took the leading count for each of five workloads into [live Windows trials](build.md#compare-live-windows-paint-times) on 71a2c486e. Each round rotated the order of six pool sizes including the 12-thread reference. Each run scrolled down and back for 60 frames. The two largest clients extended beyond the usable area of the 1920 × 1080 desktop. The narrow client is a Windows window. All 10,800 scroll offsets matched and every window returned to its original pixels.
+
+| Client | Step | Overnight candidate, including caller | Median work at 12 | Median work at candidate | Faster rounds | Paired work reduction | Paired p95 reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 390 × 844 | 27 px | 1 | 0.639 ms | 0.586 ms | 6/6 | 11.1% | 8.7% |
+| 680 × 760 | 27 px | 2 | 0.681 ms | 0.610 ms | 6/6 | 10.6% | 9.1% |
+| 1366 × 900 | 160 px | 3 | 1.343 ms | 0.920 ms | 6/6 | 31.4% | 26.5% |
+| 1920 × 1080 | 160 px | 5 | 1.483 ms | 1.144 ms | 6/6 | 23.1% | 16.6% |
+| 2560 × 1440 | 160 px | 7 | 1.720 ms | 1.583 ms | 4/6 | 5.2% | 3.9% |
+
+Work is Rune's update plus encode time, measured through `App::on_frame_encoded`. Times are medians of six run medians. Percentages are medians of within-round reductions from twelve threads. The overnight candidates reduced median work in 28 of 30 pairs, with a median reduction of 0.133 ms (14.1%). Draw intervals stayed near 16.6 ms. No interval within a run exceeded 25 ms.
+
+The [per-run data](results/windows-rune-pools.json) include all six thread counts. Three threads also did well across the live tests, but the headless and windowed rankings differed, especially for the largest client. These results cover one desktop, one list and one refresh rate. We left the shipping thread policy unchanged.
 
 ## Repeat the experiment
 

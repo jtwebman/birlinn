@@ -1,0 +1,66 @@
+{
+  "birlinn": {
+    "bytes": 37595648,
+    "launches": [
+      {
+        "window_ms": 46.27,
+        "visible_ms": 98.69,
+        "private_bytes": 19091456,
+        "processes": 1
+      },
+      {
+        "window_ms": 45.57,
+        "visible_ms": 81.95,
+        "private_bytes": 19132416,
+        "processes": 1
+      },
+      {
+        "window_ms": 53.23,
+        "visible_ms": 95.97,
+        "private_bytes": 19079168,
+        "processes": 1
+      },
+      {
+        "window_ms": 47.4,
+        "visible_ms": 82.66,
+        "private_bytes": 19181568,
+        "processes": 1
+      }
+    ],
+    "median_window_ms": 46.835,
+    "median_visible_ms": 89.315,
+    "median_private_bytes": 19111936.0
+  },
+  "birlinn_before": {
+    "bytes": 39011328,
+    "launches": [
+      {
+        "window_ms": 63.82,
+        "visible_ms": 96.5,
+        "private_bytes": 18874368,
+        "processes": 1
+      },
+      {
+        "window_ms": 48.42,
+        "visible_ms": 79.05,
+        "private_bytes": 18821120,
+        "processes": 1
+      },
+      {
+        "window_ms": 66.6,
+        "visible_ms": 95.49,
+        "private_bytes": 18567168,
+        "processes": 1
+      },
+      {
+        "window_ms": 63.77,
+        "visible_ms": 96.17,
+        "private_bytes": 19169280,
+        "processes": 1
+      }
+    ],
+    "median_window_ms": 63.795,
+    "median_visible_ms": 95.83,
+    "median_private_bytes": 18847744.0
+  }
+}
