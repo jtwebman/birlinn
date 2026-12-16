@@ -39,7 +39,11 @@ fn main() {
             if increment == 0 {
                 rt.set_viewport((w as f32, h as f32), 1.);
             } else {
-                rt.update(|_, tx| tx.scroll_to_instant("books", 0., y));
+                // The view reads no changed app state. Match the live poll's scroll-only request.
+                rt.update_if(|_, tx| {
+                    tx.scroll_to_instant("books", 0., y);
+                    false
+                });
             }
         }
         rt.frame(1. / 60.);

@@ -225,6 +225,24 @@ Limiting both processes to four logical CPUs and a four-thread pool on this same
 
 The experimental executable grew by 512 bytes. The median visible launch time went from 88.9 to 95.7 ms and private memory at three seconds went from 18.18 to 18.34 MiB. These four-launch samples overlap. There is no evidence of a launch or memory improvement.
 
+### Runtime and CPU scroll planning
+
+The old headless fixture requested a new view on every scroll, even when the app state was unchanged. Both [the stage fixture](paint_stages.rs) and [the worker fixture](painter.rs) now issue the scroll through `update_if` and leave invalidation to Rune. The live window already did that. On [dev b269fa737](https://github.com/anomalyco/rune/commit/b269fa737cd554e9d84cb0799d595f7b6b6879a8), fixing the fixture reduced median frame time by 19.7% across 54 pairs. That difference belongs to the benchmark alone. Earlier headless tables use the old fixture.
+
+In a separate 1366 × 900 window, Rune's public stage events showed positive commit time on 0, 6, 27 and 86 of 240 frames at steps of 4, 27, 64 and 160 pixels respectively. The runtime's paint stage took 0.20–0.26 ms on average across those cases. It prepares drawing commands before the CPU painter plans which pixels to reuse.
+
+We compared [a change to the scroll keys and exact geometry check](https://github.com/jtwebman/rune/compare/b269fa737cd554e9d84cb0799d595f7b6b6879a8...567c23a9e40ab4f858f04cd12f429bc5b31c97af) with that same dev revision. Both used the original worker and copy policies. The table shows median time saved within alternating pairs. A negative value means the candidate was slower.
+
+| Windows x64, Core i9-12900K | Planning | Frame work | p95 | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Headless, 12 threads | 27.8% | 8.6% | 7.4% | 53/54 |
+| Headless, 4 threads with CPU affinity | 29.6% | 11.0% | 9.2% | 36/36 |
+| Live window, 60 Hz, update plus encode | — | −1.1% | −0.2% | 11/24 |
+
+At 1366 × 900 and 64 px per step, the 12-thread headless median for planning went from 0.408 to 0.286 ms. Full resize repaint time changed by less than 0.3% in both pools. The window benchmark executable grew by 3 KiB. The live results do not establish a user-visible speedup.
+
+In a separate verification pass the combined pixel hashes matched across the old fixture, updated fixture and patched build for all 991 images per build. We rejected an earlier live attempt when the top-of-list image changed between cases before a scroll. Repeating the entire run passed the original checks. See the [measurements](results/windows-rune-planning.json) and [reproduction steps](build.md#trace-runtime-work-and-compare-planning). The integration branch still uses upstream rendering.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

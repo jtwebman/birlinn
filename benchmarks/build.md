@@ -204,6 +204,31 @@ The headless run uses 12 threads by default. Set `--reference-threads 4 --candid
 
 The headless file reports nanoseconds. `first` measures initialization through the first paint in a fresh process. `total` and `p95` exclude that initial frame. The other times are individual stage medians. `update` covers the state change and Rune frame update, `masks` covers glyph mask filling, `bin` groups the scene into tiles, `hash` excludes planning and moving, `plan` identifies reusable regions, `move` copies pixels and `raster` paints dirty tiles. The stage medians need not sum to total frame time.
 
+## Trace runtime work and compare planning
+
+Start with a fresh [reading-list project](#compare-cpu-painter-thread-counts) and the Windows setup above. Use the local Rune `[patch]` entries for both builds, without the thread-limit patch. Check out `b269fa737cd554e9d84cb0799d595f7b6b6879a8` in `target/paint-rune` for the reference and `567c23a9e40ab4f858f04cd12f429bc5b31c97af` for the candidate. For the fixture comparison only, build [the old paint_stages.rs](https://github.com/jtwebman/birlinn/blob/ff609d48193ec519483ed1cb6ab4c5ce766edfa6/benchmarks/paint_stages.rs) and the current one against the reference.
+
+```powershell
+Copy-Item benchmarks/paint_stages.rs, benchmarks/paint_window.rs target/paintbooks/src/bin/
+cargo build --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paint_window --target-dir target/trace
+python -B benchmarks/trace_runtime.py target/trace/release/paint_window.exe target/runtime.txt
+```
+
+The [trace runner](trace_runtime.py) rotates four scroll distances in a 1366 ? 900 window over four rounds. Each line contains the scroll step in pixels followed by exclusive view, commit, layout, text, paint, apply and remaining runtime nanoseconds. The runner sets `BIRLINN_RUNTIME_TRACE` to enable Rune's public `on_frame_stage` callback. Keep tracing separate from timing.
+
+For timing, use the [paired commands](#compare-scroll-copies-and-full-repaints) with `--profile perf` in place of `--release` and `perf` in the output paths. Copy this profile from the tested Rune workspace to the generated Cargo.toml first. Let Cargo update the generated lockfile once after changing the local patch. Append `--fixed-size` to the windowed command. For the four-thread comparison use `--rounds 4 --reference-threads 4 --candidate-threads 4` on a process restricted to logical CPUs 0, 2, 4 and 6.
+
+```toml
+[profile.perf]
+inherits = "release"
+opt-level = 3
+codegen-units = 16
+lto = false
+debug = false
+strip = "none"
+incremental = false
+```
+
 ## Profile Windows startup
 
 The published cross-framework run used automatic handoff. To reproduce it, remove the desktop-only `let app = app.cpu_first(...)` line and its `#[cfg(...)]` attribute from the disposable project’s `src/lib.rs`. For the original GPU-first baseline, build a second copy that also omits the desktop `rune` dependency containing `cpu-boot`. Keep the shared dependency and lockfile unchanged. Copy that baseline executable to its own folder for `--birlinn-before`. Leave `RUNE_CPU_FIRST` unset. New projects default to CPU painting.

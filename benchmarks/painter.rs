@@ -36,7 +36,11 @@ fn main() {
         let y = (step * increment) as f64;
         let before = Instant::now();
         if frame != 0 {
-            rt.update(|_, tx| tx.scroll_to_instant("books", 0., y as f32));
+            // Only the scroll offset changes. Let Rune decide when to rebuild the view.
+            rt.update_if(|_, tx| {
+                tx.scroll_to_instant("books", 0., y as f32);
+                false
+            });
         }
         rt.frame(1. / 60.);
         let offset = rt.scroll_offset_f64("books").expect("no list").1;

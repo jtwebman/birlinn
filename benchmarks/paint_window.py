@@ -49,8 +49,12 @@ def response(child, tag):
     return fields[1:]
 
 
-def trial(exe, threads, cases):
+def trial(exe, threads, cases, *, trace=None):
     env = dict(os.environ, RUNE_CPU_FIRST="only")
+    if trace is None:
+        env.pop("BIRLINN_RUNTIME_TRACE", None)
+    else:
+        env["BIRLINN_RUNTIME_TRACE"] = str(trace.resolve())
     if threads is None:
         env.pop("BIRLINN_TRIAL_THREADS", None)
     else:
