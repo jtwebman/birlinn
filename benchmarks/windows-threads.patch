@@ -1,0 +1,13 @@
+diff --git a/crates/rune/src/window/cpu_first.rs b/crates/rune/src/window/cpu_first.rs
+index 3d4ca7305..fc085bf8b 100644
+--- a/crates/rune/src/window/cpu_first.rs
++++ b/crates/rune/src/window/cpu_first.rs
+@@ -612,3 +612,7 @@ impl WebStart {
+ pub(crate) fn painter_threads() -> usize {
+-    std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 12)
++    let standard = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 12);
++    let threads = std::env::var("BIRLINN_TRIAL_THREADS").ok()
++        .and_then(|v| v.parse::<usize>().ok()).unwrap_or(standard).clamp(1, standard);
++    eprintln!("trial-pool {threads} of {standard}");
++    threads
+ }

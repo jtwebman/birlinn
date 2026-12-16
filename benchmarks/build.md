@@ -158,6 +158,31 @@ Use a fresh output directory per run. Cargo puts the executable in the configure
 
 Pixel hashes check agreement within a single build. This test excludes OS input, window presentation and physical scanout. A small window can also grow after launch. Validate a promising policy with [windowed motion](#profile-windows-motion), resizing, memory and accessibility checks before changing defaults.
 
+## Compare live Windows paint times
+
+This diagnostic builds a disposable copy of Rune from the app's pinned revision. The [patch](windows-threads.patch) adds a thread limit and reports the requested pool size. Only the benchmark uses it. The regular CLI and templates keep the upstream pool policy.
+
+Use the `target/paintbooks` project above and a 60 Hz or faster Windows desktop at 100% scaling. The runner expects at least 12 logical CPUs and Python with `psutil==7.2.2`. It raises, resizes and closes its own windows. The largest clients can extend past the display. Let the test finish without switching desktops or covering the windows.
+
+```powershell
+git clone --filter=blob:none --no-checkout https://github.com/jtwebman/rune target/paint-rune
+git -C target/paint-rune checkout --detach 71a2c486e948dd7645dde1465dab36118a30c6f6
+git -C target/paint-rune apply ../../benchmarks/windows-threads.patch
+Copy-Item benchmarks/paint_window.rs target/paintbooks/src/bin/paint_window.rs
+@'
+
+[patch."https://github.com/jtwebman/rune"]
+rune = { path = "../paint-rune/crates/rune" }
+rune-notify = { path = "../paint-rune/crates/rune-notify" }
+'@ | Add-Content -Encoding ascii target/paintbooks/Cargo.toml
+cargo build --release --manifest-path target/paintbooks/Cargo.toml --features sample-library --bin paint_window
+python -B benchmarks/paint_window.py target/paintbooks/target/release/paint_window.exe target/window-trials.jsonl
+```
+
+Use a new output file for each run. Append `--smoke` for one reference pass. The runner cycles through six pool sizes in rotated order for six rounds. Each size scrolls the list down and back over 60 frames. The test checks each offset, absence of Rune GPU resources, and matching client images at the top before and after scrolling and across runs.
+
+Each JSON line contains one run. Each frame records elapsed nanoseconds since the first draw, nanoseconds from the scroll request to the draw callback, vertical offset, update milliseconds and encode milliseconds. Sum the last two fields to estimate the work Rune reports per frame. Compare the median and nearest-rank p95 within each run. The separate draw intervals include display pacing. None of these values measure physical input-to-display latency.
+
 ## Profile Windows startup
 
 The published cross-framework run used automatic handoff. To reproduce it, remove the desktop-only `let app = app.cpu_first(...)` line and its `#[cfg(...)]` attribute from the disposable project’s `src/lib.rs`. For the original GPU-first baseline, build a second copy that also omits the desktop `rune` dependency containing `cpu-boot`. Keep the shared dependency and lockfile unchanged. Copy that baseline executable to its own folder for `--birlinn-before`. Leave `RUNE_CPU_FIRST` unset. New projects default to CPU painting.
