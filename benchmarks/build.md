@@ -397,6 +397,71 @@ cargo test --locked -p rune --test retained_splice --no-default-features --featu
 cargo test --locked -p rune --test retained_splice --no-default-features --features "$features,retained-splice"
 ```
 
+### Measure automatic retained regions on Windows
+
+Start with the [runtime setup](#compare-windows-runtime-builds) on Rust 1.99.1 MSVC, generating a project named `currentbooks` from the reading-list template at Birlinn `edca9c627`. Keep the template's current keys and CPU settings. Use `crate-type = ["rlib"]` in the disposable project's `[lib]` so the Windows test builds only the Rust library. Keep the same `procwatch` dependency and local overrides for `rune` and `rune-notify`. Use two clean checkouts and separate Cargo targets.
+
+| Source | Binaries |
+| --- | --- |
+| [Rune dev f5903c6e9](https://github.com/anomalyco/rune/commit/f5903c6e9de3e017960b2485f270ff46881a1cd1) | `currentbooks` and `minimal_window` |
+| [Automatic detection 75cc20faf](https://github.com/jtwebman/rune/compare/f5903c6e9de3e017960b2485f270ff46881a1cd1...75cc20faf719552dcf112f954753ec5d0dbb81a4) | Same plus `with_region` |
+
+Copy [minimal_window.rs](minimal_window.rs) into each project's `src/bin`. For the standalone positive control, copy [retained_late.rs](https://github.com/jtwebman/rune/blob/75cc20faf719552dcf112f954753ec5d0dbb81a4/crates/rune/tests/public_api/retained_late.rs) to `src/bin/with_region.rs` and replace `#[test]` and the following function signature with `fn main() {`. Run that binary in a fresh process so another test cannot have set the flag. Require exit code zero.
+
+| Mode | Single label | Reading list | Late region |
+| --- | --- | --- | --- |
+| Ordinary release | `tiny` | `regular` | |
+| ThinLTO | `minimal` | `stock`, `auto` | `with-region` |
+| Full LTO | `fat-mini`, `fat-mini-auto` | `fat-base`, `fat-auto` | `fat-active` |
+| Compact | `compact-mini`, `compact-mini-auto` | `compact-base`, `compact-auto` | |
+
+Names ending in `auto` and both late-region builds use the patch. Use the same `sample-library` feature and unwinding in every build. The Windows PowerShell 5.1 command below runs from the generated project with a fresh output folder for each case. Set `$bin` and `$case` according to the tables and use `ordinary`, `thin`, `full` or `compact` for `$mode`. For compact, use the Windows CLI settings. The environment variable for the full link keeps dependency bitcode available and the final `-C lto=fat` overrides ThinLTO on the binary.
+
+```powershell
+$bin = 'currentbooks'
+$case = 'fat-base'
+$mode = 'full'
+$dest = (New-Item -ItemType Directory "../$case").FullName
+$opts = @('--release')
+$outputProfile = 'release'
+$extra = @()
+if ($mode -eq 'compact') {
+    $outputProfile = 'compact'
+    $opts = @('--profile','compact','--config','profile.compact.inherits=\"release\"',
+              '--config','profile.compact.opt-level=\"s\"','--config','profile.compact.lto=\"fat\"',
+              '--config','profile.compact.codegen-units=1')
+}
+if ($mode -eq 'full') { $extra = @('-C','lto=fat') }
+$old = $env:CARGO_PROFILE_RELEASE_LTO
+try {
+    $env:CARGO_PROFILE_RELEASE_LTO = if ($mode -in 'thin','full') { 'thin' } else { $null }
+    cargo +1.99.1 rustc @opts --features sample-library --bin $bin --target-dir "$dest/build" -- @extra -C "link-arg=/MAP:$dest/app.map"
+    if ($LASTEXITCODE) { throw "Build failed for $case" }
+    Copy-Item "$dest/build/$outputProfile/$bin.exe" "$dest/currentbooks.exe"
+} finally {
+    $env:CARGO_PROFILE_RELEASE_LTO = $old
+}
+```
+
+The recorded full-LTO label and headless controls invoked `rustc` directly with the corresponding ThinLTO `rune` rlib, `-C opt-level=3 -C lto=fat -C strip=debuginfo` and `-C link-arg=/STACK:16777216`. The example uses Cargo to resolve those dependencies. Match the build type and compare within each pair. Linker layout and exact byte totals can vary.
+
+From Birlinn, use `link` for a symbol-based estimate across all objects, including the merged full-LTO object. Use `code` for archive attribution with ordinary and ThinLTO builds. The two modes have different scopes. For this patch the same method index works for both revisions. Run `visible` on the four reading-list binaries once all compilation and UI checks finish. It primes each, rotates launch order, polls client pixels for the first books and measures private bytes three seconds later.
+
+```powershell
+$tools = @('--rustfilt','target/runtime-tools/bin/rustfilt.exe','--runtime-source','target/paint-rune')
+python -B benchmarks/runtime_windows.py code target/objects.jsonl target/tiny target/regular target/minimal target/stock target/auto @tools
+$apps = @('target/regular','target/fat-base','target/compact-base','target/compact-auto')
+$others = @('tiny','minimal','stock','auto','with-region','fat-auto','fat-mini','fat-mini-auto','fat-active','compact-mini','compact-mini-auto') | ForEach-Object { "target/$_" }
+python -B benchmarks/runtime_windows.py link target/methods.jsonl @apps @others @tools
+foreach ($dir in $apps) {
+    .\benchmarks\accessibility_windows.ps1 -Exe "$dir/currentbooks.exe"
+}
+python -B benchmarks/runtime_windows.py visible target/visible.jsonl @apps
+python -B -m unittest discover -s benchmarks -p test_runtime_map.py
+```
+
+From each Rune checkout, run `cargo +1.99.1 test --locked -p rune --test public_api --no-default-features --features json,accessibility,embedded-fonts,partial-damage,retained-paint,text-edit,cpu-boot -- --test-threads=1` with `CARGO_PROFILE_TEST_DEBUG=0`. The extra `json` feature supplies the test helpers. The reading-list binaries omit it.
+
 ## Profile Windows motion
 
 Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.

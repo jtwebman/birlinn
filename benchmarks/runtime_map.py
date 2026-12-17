@@ -27,6 +27,7 @@ def summarize(symbols, methods):
     totals = Counter()
     functions = Counter()
     cleanup = 0
+    region_paths = Counter()
     for size, name in symbols:
         # rustfilt retains the MSVC wrapper around a cleanup handler.
         if name.startswith("?dtor$"):
@@ -42,6 +43,22 @@ def summarize(symbols, methods):
         else:
             # Includes e.g. a Vec whose element type happens to be in runtime.
             group = "other or type reference"
+        for method in ("splice_retained", "expand_retained"):
+            if f"rune::runtime::commit::measurement::Measurement>::{method}" in name:
+                region_paths[method] += size
         totals[group] += size
     return dict(subsystems=dict(totals.most_common()), msvc_cleanup_bytes=cleanup,
-                largest_core_methods=dict(functions.most_common(15)))
+                largest_core_methods=dict(functions.most_common(15)),
+                retained_region_paths=dict(region_paths))
+
+
+def linked_runtime(path, text_length, demangler, methods):
+    """Follow named spans across all objects, including a single full-LTO object."""
+    from sizes import code_spans, demangled_spans
+    spans = (s for s in code_spans(path, text_length) if "runtime" in s[2])
+    runtime = [(size, name) for size, _, name in demangled_spans(spans, demangler)
+               if re.search(r"\brune::runtime::", name)]
+    if not runtime:
+        raise ValueError("Cannot identify Rune runtime symbols in this map")
+    return dict(runtime_named_bytes=sum(size for size, _ in runtime),
+                runtime_detail=summarize(runtime, methods))

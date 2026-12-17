@@ -339,6 +339,40 @@ Turning the shortcut off saved 169.5 KiB compared with unmodified Rune and 240.5
 
 Changing only the release panic strategy to `abort` saved 8.85 MiB (25.6%) across the **whole executable**. The runtime estimate dropped by 1.40 MiB. Much of the remaining difference was in other code and read-only data. An abort ends the process on a Rust panic. It prevents [Rune's per-window recovery](https://github.com/anomalyco/rune/blob/edb144ea0e57f5d436500664d5cbbbdef01599b2/crates/rune/src/runtime/panic_recovery.rs) and the [Birlinn worker's provider panic handling](../src/worker.rs) from recovering. Keep unwinding when either behavior matters. Birlinn's release defaults and dependency pin are unchanged.
 
+### Automatic retained regions on Windows
+
+A [single label](minimal_window.rs) in a 680 x 760 window makes a useful control for the 10,000-book app. We built both with the same manifest, CPU renderer, embedded fonts, text editing, accessibility, partial damage, retained painting and panic unwinding. The small app never calls the reading-list library. These [Windows x64 results](results/windows-runtime-link.json) use Birlinn `edca9c627`, [Rune dev f5903c6e9](https://github.com/anomalyco/rune/commit/f5903c6e9de3e017960b2485f270ff46881a1cd1) and Rust 1.99.1 MSVC. [Reproduction steps](build.md#measure-automatic-retained-regions-on-windows) include both map analyzers.
+
+In an ordinary release the estimated `rune::runtime` code inside Rune objects differed by just 32 bytes (8,934,785 for the label and 8,934,753 for the list). With ThinLTO the estimates differed by 16 bytes (9,138,953 and 9,138,937). Both apps link much of the same general-purpose runtime. For example, [applying a view update](https://github.com/anomalyco/rune/blob/f5903c6e9de3e017960b2485f270ff46881a1cd1/crates/rune/src/runtime/commit/apply.rs#L30) handles scroll state, growth animations and visual effects based on data available at runtime. A linker needs proof that no reachable code can request a capability, including after startup.
+
+| Windows build | Label | Label with patch | List | List with patch |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary release | 32.18 MiB | - | 32.38 MiB | - |
+| ThinLTO | 32.50 MiB | - | 32.71 MiB | 32.71 MiB |
+| Full LTO | 26.86 MiB | 26.58 MiB | 29.83 MiB | 29.56 MiB |
+| Windows `--compact` | 20.22 MiB | 20.02 MiB | 22.56 MiB | 22.37 MiB |
+
+The [automatic patch](https://github.com/jtwebman/rune/compare/f5903c6e9de3e017960b2485f270ff46881a1cd1...75cc20faf719552dcf112f954753ec5d0dbb81a4) records the first construction of a `RetainedRegion`. If no constructor can run, full LTO can discard its expansion and isolated updates. With ordinary speed optimizations and full LTO, the list shrank by **274 KiB** and the label by **293.5 KiB**. The Windows compact profile already uses full LTO, optimizes for size and sets one codegen unit. The patch saved another **195 KiB** for the compact list and 213 KiB for the compact label. Under ThinLTO the list grew by 7.5 KiB and retained both paths. We prefer the automatic approach for full LTO because existing callers keep isolated updates, including with `default-features = false`. The Birlinn pin and build defaults remain unchanged. See [Rune issue #8847](https://github.com/anomalyco/rune/issues/8847) for the tradeoffs.
+
+Full LTO merges objects. The `link` mode therefore counts spans whose demangled symbols mention `rune::runtime::` across **all** objects. These estimates include type references, generics, cleanup and padding, and differ in scope from the archive figures above. In the full-LTO list, spans associated with `Measurement` expansion and splicing went from 103,776 bytes to zero. The executable's total reduction also includes changes in related code, data, layout and inlining. The unpatched full-LTO label still had 7.74 MiB of runtime-associated spans. The largest identifiable groups were commit (1.96 MiB), paint (1.49 MiB) and input (1.31 MiB). Its two largest growth-stack methods together accounted for about 130 KiB. Measuring their actual removal would require another controlled build.
+
+The compact list with the patch still had 7.02 MiB of runtime-associated spans, including 1.70 MiB for commits, 1.49 MiB for paint and 1.31 MiB for input. About 1.07 MiB of the 7.02 MiB came from MSVC cleanup handlers spread across those groups. The profile keeps panic recovery. The patched compact label had 5.86 MiB of runtime-associated spans, including 404 KiB for selection and 89 KiB for virtual lists despite never requesting either. Those paths deserve a closer look.
+
+The [late-creation test](https://github.com/jtwebman/rune/blob/75cc20faf719552dcf112f954753ec5d0dbb81a4/crates/rune/tests/public_api/retained_late.rs) also ran as a standalone binary under ThinLTO and full LTO. It created a region after frame one, updated it twice without rerunning the root view, checked the sibling, then removed the region. Both binaries retained the expected symbols. Initial client pixels matched within each app and all seven list variants passed Windows UI Automation for search, toggle, count and filtering.
+
+We also timed the uninstrumented reading list after compilation. Each executable had one priming run and eight warm launches in rotating order. We polled for the first books in the client area and sampled private committed bytes three seconds after detection.
+
+| Build | Median visible | Range | Median private |
+| --- | ---: | ---: | ---: |
+| Release | 101.23 ms | 84.62-113.10 ms | 17.90 MiB |
+| Full LTO | 85.62 ms | 83.56-102.67 ms | 17.87 MiB |
+| Compact | 98.16 ms | 84.81-111.36 ms | 17.89 MiB |
+| Compact with patch | 93.64 ms | 85.80-103.44 ms | 17.93 MiB |
+
+The compact patch reached the visible list sooner in four of eight pairs. The median paired difference was 0.40 ms slower. Private memory was lower in three of eight pairs. These measurements support the file-size saving. They do not establish a launch or memory improvement.
+
+The public API suite had one identical failure on both revisions. In `virtual_rows_overscan` the memo key `pane` replaced the child key `viewport` expected by the test helper. In temporary test copies, changing just the wrapper key to `viewport` gave 81/81 passes upstream and 82/82 on the patch. The published patch leaves that fixture unchanged.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

@@ -10,8 +10,9 @@ import warnings
 from paint_stages import CASES, measure as paint
 from paint_window import trial
 from profile_windows import measure as launch
-from runtime_map import core_methods
+from runtime_map import core_methods, linked_runtime
 from sizes import code_estimate, sections
+from windows import launch as visible_launch
 
 
 def rotation(builds, repeat):
@@ -43,8 +44,8 @@ def allocations(exe):
 def compare(builds, output, mode, rustfilt, methods=None):
     # Builds sharing a Cargo target directory and package name can reuse a stale
     # executable. Record the identity of the exact file used for every sample.
-    filenames = dict(code="currentbooks", launch="profile", live="paint_window",
-                     paint="paint_stages", heap="runtime_heap")
+    filenames = dict(code="currentbooks", link="currentbooks", visible="currentbooks",
+                     launch="profile", live="paint_window", paint="paint_stages", heap="runtime_heap")
     digests = {name: hashlib.sha256((build / (filenames[mode] + ".exe")).read_bytes()).hexdigest()
                for name, build in builds.items()}
     if len(set(digests.values())) != len(builds):
@@ -59,10 +60,11 @@ def compare(builds, output, mode, rustfilt, methods=None):
         def save(**data):
             print(json.dumps(dict(build=name, sha256=digests[name], **data)), file=out, flush=True)
 
-        if mode == "code":
+        if mode in ("code", "link"):
+            estimate = linked_runtime if mode == "link" else code_estimate
             for name, build in builds.items():
                 data, length = sections(build / "currentbooks.exe")
-                save(**data, **code_estimate(build / "app.map", length, rustfilt, methods))
+                save(**data, **estimate(build / "app.map", length, rustfilt, methods))
         elif mode == "heap":
             for r in range(len(builds)):
                 for name in rotation(builds, r):
@@ -70,14 +72,20 @@ def compare(builds, output, mode, rustfilt, methods=None):
                     for label, sample in samples.items():
                         check(label, sample["digest"])
                     save(repeat=r, samples=samples)
-        elif mode == "launch":
+        elif mode in ("launch", "visible"):
+            def measure(build):
+                if mode == "visible":
+                    return visible_launch(build / "currentbooks.exe")
+                return profile(build)
+
+            timing = "visible_ms" if mode == "visible" else "first_ms"
             for build in builds.values():
-                profile(build)
+                measure(build)
             for r in range(2 * len(builds)):
                 for name in rotation(builds, r):
-                    sample = profile(builds[name])
+                    sample = measure(builds[name])
                     save(repeat=r, **sample)
-                    print(r, name, sample["first_ms"], sample["private_bytes"], flush=True)
+                    print(r, name, sample[timing], sample["private_bytes"], flush=True)
         elif mode == "paint":
             for case in CASES:
                 count = 100 if case[2] else 40
@@ -105,14 +113,16 @@ def compare(builds, output, mode, rustfilt, methods=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["code", "heap", "launch", "paint", "live"])
+    parser.add_argument("mode", choices=["code", "link", "heap", "launch", "visible", "paint", "live"])
     parser.add_argument("output", type=Path)
     parser.add_argument("builds", type=Path, nargs="+")
     parser.add_argument("--rustfilt", type=Path)
     parser.add_argument("--runtime-source", type=Path, help="Rune checkout for the RuntimeCore method index")
     args = parser.parse_args()
-    if args.runtime_source and (args.mode != "code" or not args.rustfilt):
-        parser.error("--runtime-source requires code and --rustfilt")
+    if args.mode == "link" and not args.runtime_source:
+        parser.error("link requires --runtime-source")
+    if args.runtime_source and (args.mode not in ("code", "link") or not args.rustfilt):
+        parser.error("--runtime-source requires code or link and --rustfilt")
     builds = {path.name: path.resolve(strict=True) for path in args.builds}
     if not __debug__ or len(builds) < 2 or len(builds) != len(args.builds):
         parser.error("Enable assertions and use at least two uniquely named build directories")

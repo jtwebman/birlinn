@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -29,7 +30,17 @@ def sections(path):
     return dict(bytes=len(data), file_sections=sizes), text_length
 
 
-def code_estimate(path, text_length, demangler=None, methods=None):
+def object_crate(label):
+    # ThinLTO emits linked objects such as
+    # app.rune-<hash>.rune.<hash>-cgu.01.rcgu.o.rcgu.o instead of librune-<hash>:...
+    match = re.match(r"^[\w-]+\.([\w]+)-[0-9a-f]{16}\.", label)
+    if match:
+        return match[1]
+    archive = label.split(":")[0].removeprefix("lib")
+    return archive.split("-")[0].split(".")[0]
+
+
+def code_spans(path, text_length):
     # MSVC lists public and static symbols separately. Fold aliases at a given
     # address and assign padding up to the next address to the first object.
     symbols = {}
@@ -43,19 +54,23 @@ def code_estimate(path, text_length, demangler=None, methods=None):
             if fields[-1] == "CODE":
                 section_end = max(section_end, offset + int(fields[1].rstrip("H"), 16))
             elif " f " in line:
-                archive = fields[-1].split(":")[0].removeprefix("lib")
-                crate = archive.split("-")[0].split(".")[0]
-                symbols.setdefault(offset, (crate, fields[1] if demangler else None))
+                crate = object_crate(fields[-1])
+                symbols.setdefault(offset, (crate, fields[1]))
     if not symbols or section_end != text_length or max(symbols) >= text_length:
         raise ValueError("Expected the MSVC map from this exact release executable")
-    totals = Counter()
-    selected = []
     offsets = sorted(symbols)
     for start, end in zip(offsets, offsets[1:] + [text_length]):
         crate, symbol = symbols[start]
-        totals[crate] += end - start
+        yield end - start, crate, symbol
+
+
+def code_estimate(path, text_length, demangler=None, methods=None):
+    totals = Counter()
+    selected = []
+    for size, crate, symbol in code_spans(path, text_length):
+        totals[crate] += size
         if demangler and crate in ("rune", "rune_core"):
-            selected.append((end - start, crate, symbol))
+            selected.append((size, crate, symbol))
     family = sum(size for name, size in totals.items() if name == "rune" or name.startswith("rune_"))
     result = dict(rune_family=family, largest_objects=dict(totals.most_common(12)))
     if demangler:
@@ -67,6 +82,16 @@ def code_estimate(path, text_length, demangler=None, methods=None):
     return result
 
 
+def demangled_spans(spans, demangler):
+    selected = [(size, crate, name.split(".llvm.")[0]) for size, crate, name in spans]
+    if not selected:
+        raise ValueError("No matching function symbols in this map.")
+    payload = "".join(name + "\n" for _, _, name in selected)
+    lines = subprocess.check_output([demangler], input=payload.encode("utf-8")).decode("utf-8")
+    for (size, crate, _), symbol in zip(selected, lines.splitlines(), strict=True):
+        yield size, crate, symbol
+
+
 def rune_symbols(spans, demangler):
     # Rust v0 mangling can use backreferences for module paths. Match on demangled
     # names and restrict each group to its own archive to limit false positives.
@@ -74,14 +99,9 @@ def rune_symbols(spans, demangler):
         "rune": ("rune::runtime::", "rune::window::", "rune::render::", "rune::a11y::"),
         "rune_core": ("rune_core::shape::",),
     }
-    selected = [(size, crate, name.split(".llvm.")[0]) for size, crate, name in spans]
-    if not selected:
-        raise ValueError("No Rune archives in the map. Use a release without cross-crate LTO.")
-    payload = "".join(name + "\n" for _, _, name in selected)
-    lines = subprocess.check_output([demangler], input=payload.encode("utf-8")).decode("utf-8")
     totals = Counter()
     runtime = []
-    for (size, crate, _), symbol in zip(selected, lines.splitlines(), strict=True):
+    for size, crate, symbol in demangled_spans(spans, demangler):
         group = next((prefix[:-2] for prefix in groups[crate] if prefix in symbol),
                      f"{crate} (other)")
         totals[group] += size
