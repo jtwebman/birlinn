@@ -373,6 +373,36 @@ The compact patch reached the visible list sooner in four of eight pairs. The me
 
 The public API suite had one identical failure on both revisions. In `virtual_rows_overscan` the memo key `pane` replaced the child key `viewport` expected by the test helper. In temporary test copies, changing just the wrapper key to `viewport` gave 81/81 passes upstream and 82/82 on the patch. The published patch leaves that fixture unchanged.
 
+### Why one Windows label is large
+
+We compiled [the same label](minimal_window.rs) with different Cargo features on Windows x64. All variants keep accessibility and the CPU painter. The starting point is a binary in the generated reading-list project with its Cargo features enabled. The label itself does not call the book UI. The lean controls are standalone Cargo projects, so building the unused reading-list library cannot pull features back in. [Full measurements](results/windows-linked-crates.json) and [reproduction steps](build.md#trace-which-crates-ship-in-a-windows-label) use Rust 1.99.1 MSVC and [Rune dev 524e234c4](https://github.com/anomalyco/rune/commit/524e234c44cdb0ee55c311e1fdaac713270fbd7f).
+
+| Single-label executable | Windows release |
+| --- | ---: |
+| Reading-list features | 32.27 MiB |
+| Standalone, embedded Inter and full text, no editor or paint reuse features | 29.91 MiB |
+| Same standalone app with DirectWrite system text | 21.65 MiB |
+| Same DirectWrite app with Windows compact settings | 13.33 MiB |
+| Reading-list features, abort on panic | 24.07 MiB |
+
+**The text stack.** The first binary's 26.53 MiB code section included about 12.98 MiB in `rune` objects, 4.18 MiB in `rune-text`, 1.86 MiB in `rune-render` plus `rune-gpu` and 1.11 MiB in four external font libraries combined. The biggest external archives were `skrifa` (587 KiB) and `harfrust` (415 KiB). They process glyph outlines and shape text. Some font routines are instantiated in Rune's own objects. Counting symbols that mention any of the four libraries across all objects gives about 1.85 MiB. These estimates overlap.
+
+Switching from `embedded-fonts` to `text-system` on the standalone app saved **8.27 MiB**. The change removes bundled font data, most of the Rune text implementation, external font libraries and related code and metadata. It changes typography. The test checks a visible English label only. Validate complex scripts, text selection, fallback fonts and rich content separately. The [editor dependency](https://github.com/anomalyco/rune/blob/524e234c44cdb0ee55c311e1fdaac713270fbd7f/crates/rune-edit/Cargo.toml#L16) requests `rune-text/text-full`, so the reading list cannot realize the same saving by swapping font flags.
+
+**Panic handling.** The original label had about 4.34 MiB of MSVC cleanup handler spans in its code and 3.63 MiB of `.pdata` and `.xdata`, including Windows unwind records. The code overlaps the crate estimates above. The metadata also serves normal Windows stack walking. Changing only the release panic strategy to `abort` saved **8.21 MiB** across the executable. It ends the process on a Rust panic, including in a recoverable worker or view. These savings overlap the text changes. We kept unwinding enabled outside the abort trials.
+
+**Windows GPU fallback.** Rune's Windows CPU windows can still request a GPU when needed. [This experimental diff](https://github.com/jtwebman/rune/compare/524e234c44cdb0ee55c311e1fdaac713270fbd7f...a1bfdc2b32ebcc60585eb62e85101b4c6ac777f8) measures two stages with the same app features as the starting binary. First we guarded GPU window creation, drawing and handover. Then we also guarded device reattachment and GPU drag frames.
+
+| Renderer paths | Label | 10,000-book list |
+| --- | ---: | ---: |
+| CPU with GPU fallback | 32.27 MiB | 32.48 MiB |
+| First probe | 31.40 MiB | 31.61 MiB |
+| Second probe | 31.20 MiB | 31.41 MiB |
+
+The second probe saves about 1.08 MiB in each application. The label still links 1.69 MiB of `rune-render` and `rune-gpu` objects. Window creation rejects incompatible configurations. GPU-only content can degrade or fail to render. The experimental feature changes behavior for the entire Cargo build, so it remains a measurement tool on a separate Rune branch.
+
+All 15 binaries passed Windows UI Automation checks. We queried the label name or exercised search, clear, toggle, count and filtering. Client pixels matched within each of the three groups (Inter label, DirectWrite label, reading list) at the initial size, after resizing and after restoring the original size. We also checked that the software probes reject `RUNE_CPU_FIRST=off`. These measurements concern file size only. Birlinn's Rune pin and defaults are unchanged.
+
 ## Repeat the experiment
 
 Use the [build instructions](build.md) to create the apps. Use test hardware with no private data on screen. The Android runner force-stops the named comparison apps and sends gestures after checking the foreground package. Keep the phone awake, unlocked and in portrait orientation. From the repository root with Python 3.10 or newer and `adb` available, replace `SERIAL` with the device ID.

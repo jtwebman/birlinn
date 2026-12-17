@@ -462,6 +462,50 @@ python -B -m unittest discover -s benchmarks -p test_runtime_map.py
 
 From each Rune checkout, run `cargo +1.99.1 test --locked -p rune --test public_api --no-default-features --features json,accessibility,embedded-fonts,partial-damage,retained-paint,text-edit,cpu-boot -- --test-threads=1` with `CARGO_PROFILE_TEST_DEBUG=0`. The extra `json` feature supplies the test helpers. The reading-list binaries omit it.
 
+### Trace which crates ship in a Windows label
+
+Use the [Windows runtime setup](#measure-automatic-retained-regions-on-windows) with Rust 1.99.1, Birlinn `f3891ad8e` and the same `minimal_window.rs`. Both test windows use `CpuFirst::Only`. All runs use `default-features = false`. Use Rune commit `023299bd22a950b211a8cdc5b0e0d01779859500` (first probe on `524e234c44cdb0ee55c311e1fdaac713270fbd7f`) with the experimental switch **off** for regular controls. Use that commit with `rune/windows-software-only` for the first software probe, and `a1bfdc2b32ebcc60585eb62e85101b4c6ac777f8` with the same switch for the second. Both commits are on [the experimental branch](https://github.com/jtwebman/rune/compare/524e234c44cdb0ee55c311e1fdaac713270fbd7f...a1bfdc2b32ebcc60585eb62e85101b4c6ac777f8).
+
+Use a fresh generated `currentbooks` for the reading-list settings. Copy its `build.rs` and `src/bin/minimal_window.rs` into separate standalone projects for the other settings. Give each a Cargo manifest like this one, adjusting the local Rune path as needed.
+
+```toml
+[workspace]
+resolver = "3"
+
+[package]
+name = "currentbooks"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rune = { path = "../paint-rune/crates/rune", default-features = false, features = ["cpu-boot", "accessibility", "text-system"] }
+
+[profile.release]
+strip = "debuginfo"
+```
+
+| Result directories | Project settings |
+| --- | --- |
+| `stock`, `software`, `strict`, `abort` | Reading-list project with `sample-library`. Build `minimal_window`, then `currentbooks` in a separate directory with suffix `-list`. Only `abort` and `abort-list` set `panic = "abort"` in the release profile. |
+| `no-edit` | Standalone with `embedded-fonts` in place of `text-system` and both `partial-damage` and `retained-paint` enabled |
+| `lean-stock`, `lean` | Standalone with `embedded-fonts` in place of `text-system` |
+| `os-stock`, `os-text` | Standalone as shown |
+| `os-compact-stock`, `os-compact` | Standalone as shown, with Windows compact settings |
+
+Use the preceding Cargo command with `$mode = 'ordinary'` except for the two compact runs. Omit `--features sample-library` on standalone projects. Add `--features rune/windows-software-only` for `software`, `no-edit`, `lean`, `os-text`, `os-compact` and `strict`, including their list counterparts where applicable. Ensure each directory has its own executable and corresponding link map.
+
+```powershell
+$dirs = @('stock','software','strict','abort','no-edit','lean-stock','lean','os-stock','os-text','stock-list','software-list','strict-list','abort-list')
+$builds = $dirs | ForEach-Object { "target/$_" }
+python -B benchmarks/linked_crates.py target/linked.json @builds --rustfilt target/runtime-tools/bin/rustfilt.exe
+foreach ($dir in $dirs + @('os-compact-stock','os-compact')) {
+    $label = $dir -notlike '*-list'
+    .\benchmarks\accessibility_windows.ps1 -Exe "target/$dir/currentbooks.exe" -Label:$label
+}
+```
+
+The analyzer counts function spans once by object, assigning padding and folded aliases to the first symbol. Cleanup handlers and font-library references are independent, overlapping estimates. The map's `.xdata` is inside the executable's `.rdata`. Full LTO merges objects, so the compact rows report only PE sizes and hashes. We compared `paint_window.sample` client hashes at 680 x 760, after resizing to 960 x 820 and after restoring 680 x 760 at 100% scale.
+
 ## Profile Windows motion
 
 Use the same Python environment as for the startup tests. On an interactive desktop at 100% scaling, let the runner place its own app above other windows. Leave the mouse and keyboard alone during the eight runs. Close background jobs and use a 60 Hz primary display to reproduce the timing thresholds.

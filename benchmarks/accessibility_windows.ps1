@@ -1,5 +1,5 @@
-# Exercise a disposable 10,000-book reading list through Windows UI Automation.
-param([Parameter(Mandatory)][string]$Exe)
+# Exercise a disposable 10,000-book reading list or the single-label control through Windows UI Automation.
+param([Parameter(Mandatory)][string]$Exe, [switch]$Label)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -22,7 +22,7 @@ function Wait-ReadingElement([string]$Name) {
         }
         Start-Sleep -Milliseconds 100
     } while ($timeout.Elapsed.TotalSeconds -lt 10)
-    throw "Missing accessible element '$Name'. Build the reading-list template with --features sample-library."
+    throw "Missing accessible element '$Name'."
 }
 
 function Invoke-ReadingToggle([string]$Name) {
@@ -34,6 +34,11 @@ function Invoke-ReadingToggle([string]$Name) {
 # Only query the window belonging to the process started here.
 $app = Start-Process -FilePath (Resolve-Path -LiteralPath $Exe).Path -PassThru -WindowStyle Normal
 try {
+    if ($Label) {
+        $null = Wait-ReadingElement 'Reading list'
+        Write-Output 'Passed the UI Automation check for the single label.'
+        return
+    }
     $null = Wait-ReadingElement '2500 read'
     $search = Wait-ReadingElement 'Search books'
     $value = $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
