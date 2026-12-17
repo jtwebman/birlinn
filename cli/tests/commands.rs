@@ -27,6 +27,7 @@ fn new_renames_the_whole_app_and_preserves_existing_files() {
         "src/services/mod.rs",
         "src/domain/mod.rs",
         "tests/app.rs",
+        "tests/ui.py",
     ] {
         assert!(app.join(path).is_file(), "missing {path}");
     }
@@ -197,6 +198,8 @@ fn templates_are_discoverable_and_invalid_choices_write_nothing() {
     let manifest = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
     let manifest = manifest.parse::<toml_edit::DocumentMut>().unwrap();
     assert!(manifest["features"].get("sample-library").is_some());
+    let spec = fs::read_to_string(dir.join("tests/ui.py")).unwrap();
+    assert!(spec.contains("SAMPLE_LIBRARY = False"));
     let desktop = &manifest["target"][r#"cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))"#]
         ["dependencies"];
     assert!(

@@ -28,4 +28,6 @@ A button has two jobs. It has to look right, and it has to tell the operating sy
 
 The [reading-list view](../cli/reading-list/src/ui/mod.rs) uses a focusable row with `.role("button")`, `.label(...)`, `.checked(...)` and `.on_press(...)`. Our [platform checks](../benchmarks/build.md#check-accessibility-actions) toggle a book and select a filter through Windows UI Automation and Android accessibility actions. On Android the tested toggles expose `ACTION_CLICK` even though the XML dump reports `clickable="false"`. Tools that select only by that flag can miss them.
 
+Use the [UI runner](../testing/) on Android, Windows or Linux to turn these labels and states into replayable user journeys. Its reading-list example checks the selected filter, query, visible rows and empty state after each action. A failing property produces a trace and the runner tries to find a shorter sequence that reproduces it.
+
 Finish with a screen reader on each target. Check the spoken title and state, focus order, announcements after changes and navigation beyond the first screenful. Automated action checks alone cannot tell you how understandable the experience sounds.

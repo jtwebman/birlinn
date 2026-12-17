@@ -21,6 +21,7 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
         .pr(right)
         .child(
             text(format!("Count · {}", state.value))
+                .role("status")
                 .font(TextStyle::new(34., 600.))
                 .color(rune::color::hex("#ffffff").unwrap()),
         )

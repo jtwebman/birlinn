@@ -5,6 +5,7 @@ mod new;
 mod project;
 mod target;
 mod tools;
+mod ui;
 mod web;
 
 type Result<T, E = String> = std::result::Result<T, E>;
@@ -27,6 +28,7 @@ Usage: birlinn <command> [target] [options]
   logs android|ios               Follow app logs
   snap android|ios <png>         Capture the mobile screen
   inspect android <xml>          Read the active Android accessibility tree
+  ui <action>                    Drive a test app and check properties (ui --help)
   inspect <json> | snap <png>    Inspect a headless Rune UI
   check [target] | test          Check a target or run locked Cargo tests
 
@@ -58,6 +60,7 @@ fn dispatch(args: Vec<OsString>) -> Result<i32, String> {
         "-V" | "--version" => println!("birlinn {} (alpha)", env!("CARGO_PKG_VERSION")),
         "doctor" if rest.is_empty() => doctor()?,
         "new" => new::dispatch(rest)?,
+        "ui" => return ui::dispatch(rest),
         "doctor" if rest.len() == 1 => tools::doctor(&rest[0].to_string_lossy())?,
         "devices" if rest.is_empty() => tools::devices()?,
         "dev" if rest.is_empty() => target::dispatch("dev", "desktop", &[])?,

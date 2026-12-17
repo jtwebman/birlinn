@@ -41,11 +41,15 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y libxkbcommon-dev libx11-dev libwayland-dev
+          sudo apt-get install -y dbus-x11 xvfb xauth xdotool at-spi2-core python3-gi python3-pyatspi
       - name: Create a standalone project
         run: |
           rustup default stable
           cargo test --locked --manifest-path cli/Cargo.toml
           cli/target/debug/birlinn new target/harbor
+      - name: Test the embedded UI runner without a device
+        if: runner.os == 'Linux'
+        run: BIRLINN_TEST_CLI=cli/target/debug/birlinn python3 -B -m unittest discover -s testing
       - name: Build and exercise the app
         working-directory: target/harbor
         run: |
@@ -55,6 +59,21 @@ jobs:
           "$cli" test
           "$cli" inspect ui.json
           grep -q '"add"' ui.json
+      - name: Exercise and replay the generated counter through AT-SPI
+        if: runner.os == 'Linux'
+        working-directory: target/harbor
+        env:
+          BIRLINN_PYTHON: /usr/bin/python3
+          XDG_SESSION_TYPE: x11
+        run: |
+          timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1200x980x24 -nolisten tcp -noreset" sh -ec '
+            dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
+              org.freedesktop.DBus.Properties.Set string:org.a11y.Status string:IsEnabled \
+              variant:boolean:true >/dev/null
+            cli=../../cli/target/debug/birlinn
+            "$cli" ui explore --platform linux --exe target/debug/harbor --steps 3 --no-shrink --output target/smoke.json
+            "$cli" ui replay target/smoke.json --platform linux --exe target/debug/harbor
+          '
 
   ios:
     runs-on: macos-latest

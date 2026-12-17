@@ -25,6 +25,7 @@ const COUNTER: &[(&str, &str)] = template!(
     "src/services/native.rs",
     "src/ui/mod.rs",
     "tests/app.rs",
+    "tests/ui.py",
     "i18n/add.en.txt",
     "README.md"
 );
@@ -117,6 +118,9 @@ pub fn dispatch(args: &[OsString]) -> Result<(), String> {
             .replace('_', "xu")
     );
     if template == "reading-list" {
+        let spec = include_str!("../../testing/reading_list.py")
+            .replace("SAMPLE_LIBRARY = True", "SAMPLE_LIBRARY = False");
+        write("tests/ui.py", spec.as_bytes())?;
         write(
             "src/services/mod.rs",
             include_bytes!("../template/src/services/native.rs"),

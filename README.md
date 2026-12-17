@@ -116,6 +116,10 @@ it, and run `cargo test --locked` and `cargo run --locked` in the
 workspace patches and a provider test. See [site development](site/) to
 build the documentation and the interactive example locally.
 
+Use [`birlinn ui`](testing/) on Android, Windows or Linux to inspect accessible controls
+as JSON, take user actions and replay property tests. Coding agents can request only the
+changes between screens. Both starter projects include an editable `tests/ui.py`.
+
 See the [roadmap and acceptance criteria](plan.md#roadmap) for the other targets
 and the proposed approach to updates.
 

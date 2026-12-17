@@ -38,9 +38,22 @@ Use a new directory named with ASCII letters, digits, hyphens or underscores, st
 | `src/services/` | Typed providers and registration |
 | `src/ui/` | View, input and safe area layout |
 | `platforms/web/` | Browser host page |
-| `assets/`, `i18n/` and `tests/` | Icon, label text and headless interaction tests |
+| `assets/`, `i18n/` and `tests/` | Icon, label text, Rust tests and UI properties |
 
 The CLI builds mobile hosts under `target/birlinn/` from your Cargo dependencies. You can discard that build output and regenerate it. Keep customizations in the source project.
+
+## Test a running app
+
+The development CLI includes [`birlinn ui`](../testing/) for Android, Windows and Linux. These commands require Python 3.10+ on the development machine. A new project's `tests/ui.py` defines which actions to try and what to check after each one. Run journeys on disposable data. They restart the app and can change its stored state.
+
+```sh
+birlinn run android
+birlinn ui observe --state target/screen.json
+birlinn ui explore --seed 2 --steps 8 --output target/run.json
+birlinn ui replay target/run.json
+```
+
+Use `--device SERIAL` with multiple Android devices. On desktop use `--platform windows` or `--platform linux` with `--pid ID` for interactive actions or `--exe PATH` for journeys. Linux requires AT-SPI and an X11 test display. When running a 10,000-book build, add `--spec reading-list` to the journey commands. See the [runner guide](../testing/) for examples, trace reduction and the JSON format.
 
 ## Desktop and development builds
 
