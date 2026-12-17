@@ -1,0 +1,344 @@
+{
+  "rust": "1.99.1",
+  "rune_gpu_and_android": "3e9501e8a2153635e32535eeb63f75ba7a620b14",
+  "rune_cpu": "a1bfdc2b32ebcc60585eb62e85101b4c6ac777f8",
+  "windows": {
+    "notes": "MSVC x64. Named spans overlap. RGB hashes at 680x760, 960x820 and restored. CPU variants passed UI Automation and matched their original list or DirectWrite controls at all three sizes.",
+    "gpu": {
+      "full-runtime": {
+        "bytes": 12403712,
+        "sha256": "ff1b59a1ecb612939fde75b456926751cfb737bb13d34b4166964eb0847b17ad",
+        "named_spans": {
+          "rune::runtime::": 5142701,
+          "rune::flat_core::": 0,
+          "rune::window::": 974967,
+          "rune_window::": 227898,
+          "rune_core::": 455571,
+          "rune_gpu::": 446822,
+          "rune_render::": 549029,
+          "rune_text::": 59798,
+          "handover": 38343,
+          "reattach": 38441
+        },
+        "client_rgb_sha256": [
+          "56696f944f05a280f5f69672c9001911980f81242a0013b552c0a334a42211a2",
+          "dd5267fc3f72e0e87223435fcc2608a497ed01e0673642da928c6611f9f16704",
+          "56696f944f05a280f5f69672c9001911980f81242a0013b552c0a334a42211a2"
+        ]
+      },
+      "flat-core": {
+        "bytes": 1369600,
+        "sha256": "06e1ee98597364ebca6739b27373c326c6a75c9aeb78ff4f8e4bb786f64b3ae5",
+        "named_spans": {
+          "rune::runtime::": 0,
+          "rune::flat_core::": 202988,
+          "rune::window::": 0,
+          "rune_window::": 165656,
+          "rune_core::": 26260,
+          "rune_gpu::": 216588,
+          "rune_render::": 0,
+          "rune_text::": 7679,
+          "handover": 0,
+          "reattach": 0
+        },
+        "client_rgb_sha256": [
+          "9f8a80a97bc845a04e8d85945e399453dfa707b7188de55e584e38355f9c712e",
+          "b6cb5c40665e6fdcee1c1e70c75f16c9fa3ee8fd7f6de3f8da00d275d69685a8",
+          "9f8a80a97bc845a04e8d85945e399453dfa707b7188de55e584e38355f9c712e"
+        ]
+      },
+      "flat-abort": {
+        "bytes": 935424,
+        "sha256": "b8d73beaef267a8ffc59cb9a715102221b5cbc3d05a05877dc5eb112efd3210c",
+        "named_spans": {
+          "rune::runtime::": 0,
+          "rune::flat_core::": 136085,
+          "rune::window::": 0,
+          "rune_window::": 123775,
+          "rune_core::": 21809,
+          "rune_gpu::": 156194,
+          "rune_render::": 0,
+          "rune_text::": 4249,
+          "handover": 0,
+          "reattach": 0
+        },
+        "client_rgb_sha256": [
+          "9f8a80a97bc845a04e8d85945e399453dfa707b7188de55e584e38355f9c712e",
+          "b6cb5c40665e6fdcee1c1e70c75f16c9fa3ee8fd7f6de3f8da00d275d69685a8",
+          "9f8a80a97bc845a04e8d85945e399453dfa707b7188de55e584e38355f9c712e"
+        ]
+      }
+    },
+    "compact_cpu": {
+      "books-cpu-abort-list": {
+        "bytes": 17232384,
+        "sha256": "c4e18a55d5080248dc5087bb0ae92890b3e2195b5926f1fef8f332067444cf6a",
+        "named_spans": {
+          "rune::runtime::": 6182930,
+          "rune::flat_core::": 0,
+          "rune::window::": 545627,
+          "rune_window::": 181656,
+          "rune_core::": 589035,
+          "rune_gpu::": 283830,
+          "rune_render::": 478581,
+          "rune_text::": 2564561,
+          "handover": 3702,
+          "reattach": 92
+        }
+      },
+      "books-cpu-unwind-list": {
+        "bytes": 22860288,
+        "sha256": "2f8ff04419845e3b5537a065bd066df68b5ef3329f5fe6de340c3220106807f2",
+        "named_spans": {
+          "rune::runtime::": 7496928,
+          "rune::flat_core::": 0,
+          "rune::window::": 748003,
+          "rune_window::": 238094,
+          "rune_core::": 651085,
+          "rune_gpu::": 388782,
+          "rune_render::": 669875,
+          "rune_text::": 2999486,
+          "handover": 5257,
+          "reattach": 92
+        }
+      },
+      "books-normal-abort-list": {
+        "bytes": 17867264,
+        "sha256": "894fa4e92905daa277a1136e8566e0c77cc01c32b635ce8e6b7373face6365be",
+        "named_spans": {
+          "rune::runtime::": 6208723,
+          "rune::flat_core::": 0,
+          "rune::window::": 963819,
+          "rune_window::": 182647,
+          "rune_core::": 592334,
+          "rune_gpu::": 342932,
+          "rune_render::": 578206,
+          "rune_text::": 2564303,
+          "handover": 26765,
+          "reattach": 23871
+        }
+      },
+      "books-normal-unwind-list": {
+        "bytes": 23724032,
+        "sha256": "c1a9518631903b5531e51b34ffd8a1e6b8af509d2638da9f4d10626b37abb663",
+        "named_spans": {
+          "rune::runtime::": 7524660,
+          "rune::flat_core::": 0,
+          "rune::window::": 1262044,
+          "rune_window::": 239242,
+          "rune_core::": 654497,
+          "rune_gpu::": 458212,
+          "rune_render::": 797714,
+          "rune_text::": 3004290,
+          "handover": 39646,
+          "reattach": 38188
+        }
+      },
+      "label-cpu-abort": {
+        "bytes": 9677824,
+        "sha256": "8bd8714bf4754b4e3738e05e83cdedd322695dbe95b9968d6ca638c969206f17",
+        "named_spans": {
+          "rune::runtime::": 4391287,
+          "rune::flat_core::": 0,
+          "rune::window::": 520217,
+          "rune_window::": 176324,
+          "rune_core::": 437586,
+          "rune_gpu::": 274485,
+          "rune_render::": 352373,
+          "rune_text::": 68744,
+          "handover": 3702,
+          "reattach": 92
+        }
+      },
+      "label-normal-abort": {
+        "bytes": 9961472,
+        "sha256": "9a5c2ee37731c132aab5326f7b80606720af148b3ce21249a6bc32e630a5983a",
+        "named_spans": {
+          "rune::runtime::": 4395964,
+          "rune::flat_core::": 0,
+          "rune::window::": 707181,
+          "rune_window::": 177473,
+          "rune_core::": 439061,
+          "rune_gpu::": 335077,
+          "rune_render::": 381005,
+          "rune_text::": 68744,
+          "handover": 26765,
+          "reattach": 23875
+        }
+      }
+    }
+  },
+  "linux": {
+    "notes": "Docker Ubuntu 24.04 x64, Xvfb, Mesa Lavapipe for Vulkan. Frames store label bounds and RGB hashes at 680x760 and 960x820. First size restored exactly on each trial.",
+    "gpu": {
+      "full-runtime": {
+        "bytes": 11941936,
+        "frames": [
+          [
+            1,
+            2,
+            77,
+            16
+          ],
+          "c52b7c8e067f302c82fa2c5f8c3765341f9e339fc3f4b85f3ebbe27a597974c2",
+          "b4b37db83404c56a69e954027328c0cba247e86643186fdf3b724a76b28c25ef"
+        ],
+        "visible_ms": [
+          142.32,
+          101.56,
+          111.68,
+          110.67,
+          101.15,
+          101.02
+        ],
+        "median_visible_ms": 106.115,
+        "sha256": "621c529353004e925b6d9f00cef75a4411407e427b2e6609f517204cebb01a69"
+      },
+      "flat-core": {
+        "bytes": 1858680,
+        "frames": [
+          [
+            1,
+            2,
+            77,
+            16
+          ],
+          "ce58d37562c74787377545ca622c7cd58b85c62ef294d0515ce3c9312d33023d",
+          "90e545bab697857f0eca0bb7d7eaf5284b625299004501864b069ef869c106f6"
+        ],
+        "visible_ms": [
+          65.23,
+          64.71,
+          65.14,
+          66.11,
+          64.97,
+          65.77
+        ],
+        "median_visible_ms": 65.185,
+        "sha256": "626f56de8c8d07400a54593181fb95c9922c54b48ac2728fe313bc7219fc844b"
+      }
+    },
+    "cpu": {
+      "thin-embedded-fonts": {
+        "bytes": 23494328,
+        "frames": [
+          [
+            1,
+            2,
+            71,
+            16
+          ],
+          "c35c7bbfb8b29069798b317479f242254d1885c99449093335cd9971485c84c4",
+          "f7f74dc06aaaf7ef33e1ad0c94c4dd83b7606eb2faddc4e4a8b15a54e7e34597"
+        ],
+        "visible_ms": [
+          98.88,
+          90.41,
+          100.23,
+          99.04,
+          101.39,
+          98.37
+        ],
+        "median_visible_ms": 98.96,
+        "sha256": "f78ed820e70dd411cfa62849c9a0a2a03dff26fd7305a5088659dcc3038e5cd9"
+      },
+      "thin-text-system": {
+        "bytes": 16923904,
+        "frames": [
+          [
+            1,
+            2,
+            77,
+            16
+          ],
+          "c52b7c8e067f302c82fa2c5f8c3765341f9e339fc3f4b85f3ebbe27a597974c2",
+          "b4b37db83404c56a69e954027328c0cba247e86643186fdf3b724a76b28c25ef"
+        ],
+        "visible_ms": [
+          92.84,
+          90.54,
+          88.94,
+          84.37,
+          80.83,
+          82.57
+        ],
+        "median_visible_ms": 86.655,
+        "sha256": "5e825fb7131d195060a9213fce75d3515ab1fee489205bb46c53c333ec1c3e73"
+      },
+      "fat-text-system": {
+        "bytes": 13570672,
+        "frames": [
+          [
+            1,
+            2,
+            77,
+            16
+          ],
+          "c52b7c8e067f302c82fa2c5f8c3765341f9e339fc3f4b85f3ebbe27a597974c2",
+          "b4b37db83404c56a69e954027328c0cba247e86643186fdf3b724a76b28c25ef"
+        ],
+        "visible_ms": [
+          73.37,
+          74.18,
+          73.96,
+          76.03,
+          85.07,
+          75.37
+        ],
+        "median_visible_ms": 74.775,
+        "sha256": "5596c6850953cb43682f45e21efdf791a222e9c5befc96137f58d4c295b3e0bb"
+      }
+    }
+  },
+  "android": {
+    "notes": "Android 16 x86_64 emulator, translated ARM64. Accessible label [28,70,720,98] below status bar ending at 42. RGB crop [0,42,720,250].",
+    "packages": {
+      "dev-arm-thin": {
+        "bytes": 17634158,
+        "entries": {
+          "classes.dex": 2538924,
+          "lib/arm64-v8a/libbirlinn_app.so": 15059856
+        },
+        "other_bytes": 35378,
+        "sha256": "0befc9cda420531981f2b1f8e3a8ae605bc03906ee4940a4a3db103689f1967f",
+        "crop_rgb_sha256": "9a3fe13919834a92a186b9f128151276a08042b131893b6d2ee7c5c651145ff5"
+      },
+      "dev-arm-fat": {
+        "bytes": 15154190,
+        "entries": {
+          "classes.dex": 2538924,
+          "lib/arm64-v8a/libbirlinn_app.so": 12579888
+        },
+        "other_bytes": 35378,
+        "sha256": "7716ab7fd85d448838b951f1230ec50a0b7f287b82763f32e9f63fa3859f2847",
+        "crop_rgb_sha256": "9a3fe13919834a92a186b9f128151276a08042b131893b6d2ee7c5c651145ff5"
+      },
+      "dev-x64-thin": {
+        "bytes": 19835947,
+        "sha256": "6bb62e6e3460028efd46467df1a0742e147589f199a7c74866b3014173f45d38",
+        "crop_rgb_sha256": "9a3fe13919834a92a186b9f128151276a08042b131893b6d2ee7c5c651145ff5"
+      },
+      "refresh-arm-fat": {
+        "bytes": 15152910,
+        "entries": {
+          "classes.dex": 2538924,
+          "lib/arm64-v8a/libbirlinn_app.so": 12578608
+        },
+        "other_bytes": 35378,
+        "sha256": "36b8b1e98f6b6d6e131273fdfbb3314d3bf6e8eaacc11d40a38e4c60d2010532",
+        "crop_rgb_sha256": "9a3fe13919834a92a186b9f128151276a08042b131893b6d2ee7c5c651145ff5"
+      }
+    },
+    "refresh_arm_fat_rune": "e1dacf0a268d9b3e573eb7aa6a0f219ed8dd3a9c",
+    "removed_lockfile_packages": [
+      "bitflags",
+      "bytemuck_derive",
+      "font-types",
+      "harfrust",
+      "once_cell",
+      "read-fonts",
+      "skrifa",
+      "smallvec"
+    ]
+  }
+}

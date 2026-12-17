@@ -114,7 +114,7 @@ def launch(exe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--birlinn", required=True, type=Path)
-    for name in ("electron", "flutter", "win32", "wpf", "birlinn-before", "compact", "full-lto"):
+    for name in ("electron", "flutter", "tauri", "win32", "wpf", "birlinn-before", "compact", "full-lto"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     apps = {k: v.resolve(strict=True) for k, v in vars(args).items() if v}

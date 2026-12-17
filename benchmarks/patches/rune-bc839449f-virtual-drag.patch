@@ -1,0 +1,129 @@
+diff --git a/crates/rune/Cargo.toml b/crates/rune/Cargo.toml
+index 8dc4fe9c9..8f8aaeb2a 100644
+--- a/crates/rune/Cargo.toml
++++ b/crates/rune/Cargo.toml
+@@ -577,6 +577,10 @@ name = "transcript_wheel_fold_tests"
+ name = "transcript_reading_virtual_tests"
+ required-features = ["virtual-list"]
+ 
++[[test]]
++name = "virtual_drag_tests"
++required-features = ["virtual-list"]
++
+ [[test]]
+ name = "motion_gate_ci"
+ required-features = ["devtools"]
+diff --git a/crates/rune/src/runtime/paint/retained/latch.rs b/crates/rune/src/runtime/paint/retained/latch.rs
+index c0d9d1042..821df9da5 100644
+--- a/crates/rune/src/runtime/paint/retained/latch.rs
++++ b/crates/rune/src/runtime/paint/retained/latch.rs
+@@ -25,7 +25,9 @@ use crate::runtime::{AppDriver, RuntimeCore};
+ 
+ #[inline(always)]
+ fn used() -> bool {
+-    rune_core::render_used::retained_layer_used()
++    // Without the composition bridge, capturing a subtree drains it from the
++    // base instance stream with no way to splice it back into the frame.
++    cfg!(feature = "layer-effects") && rune_core::render_used::retained_layer_used()
+ }
+ 
+ /// Latches `RETAINED_LAYER` when an active `El::virtual_rows` / `El::virtual_grid` /
+@@ -37,7 +39,10 @@ fn used() -> bool {
+ /// `RETAINED_LAYER` to `false`.
+ #[inline(always)]
+ fn latch_if_virtual_active(rt: &RuntimeCore) {
+-    if crate::el::used::USED_VIRTUAL.load(Ordering::Relaxed) && !rt.commit.virtuals.is_empty() {
++    if cfg!(feature = "layer-effects")
++        && crate::el::used::USED_VIRTUAL.load(Ordering::Relaxed)
++        && !rt.commit.virtuals.is_empty()
++    {
+         rune_core::render_used::mark_retained_layer();
+     }
+ }
+diff --git a/crates/rune/tests/virtual_drag_tests.rs b/crates/rune/tests/virtual_drag_tests.rs
+new file mode 100644
+index 000000000..7488b798d
+--- /dev/null
++++ b/crates/rune/tests/virtual_drag_tests.rs
+@@ -0,0 +1,74 @@
++//! Exercise both the regular presenter and the no-default-features build with
++//! `virtual-list` enabled and `layer-effects` disabled.
++
++use rune::{Color, Cx, El, Env, GrowthSpec, Runtime, ScrollSpec, TouchPhase, col, el};
++
++fn list(_: &(), _: &mut Cx<()>) -> El {
++    col()
++        .key("viewport")
++        .size(200.0, 320.0)
++        .scroll(ScrollSpec::default())
++        .child(
++            col()
++                .key("rows")
++                .w_full()
++                .growth(GrowthSpec::default())
++                .virtual_rows(
++                    10_000,
++                    32.0,
++                    |_: &(), i| format!("row-{i}").into(),
++                    |_: &(), i| {
++                        let color = if i == 4 {
++                            Color {
++                                r: 1.0,
++                                g: 0.0,
++                                b: 0.0,
++                                a: 1.0,
++                            }
++                        } else {
++                            Color::WHITE
++                        };
++                        el().size(184.0, 32.0).fill(color)
++                    },
++                ),
++        )
++}
++
++// Layout positions still advance when a captured subtree disappears from paint.
++fn painted_marker_y(rt: &Runtime<()>) -> f32 {
++    rt.instances
++        .iter()
++        .find(|i| i.fill[0] > 0.95 && i.fill[1] < 0.05 && i.fill[2] < 0.05)
++        .expect("the visible red row must be painted throughout the drag")
++        .rect[1]
++}
++
++#[test]
++fn virtual_rows_stay_visible_and_move_during_touch_drag() {
++    let mut rt = Runtime::new((), list, (200.0, 320.0), Env::new(false, 2.625));
++    rt.set_touch_controls(true);
++    let dt = 1.0 / 60.0;
++    for _ in 0..5 {
++        rt.frame(dt);
++    }
++    let start = painted_marker_y(&rt);
++    rt.touch(0, TouchPhase::Started, 100.0, 240.0, 1.0);
++    rt.frame(dt);
++    let mut last = start;
++    for step in 1..=8 {
++        let y = 240.0 - step as f32 * 8.0;
++        rt.touch(0, TouchPhase::Moved, 100.0, y, 1.0 + f64::from(step) * dt);
++        rt.frame(dt);
++        let current = painted_marker_y(&rt);
++        if step >= 3 {
++            assert!(
++                current < last,
++                "row stopped moving during drag at step {step}"
++            );
++        }
++        last = current;
++    }
++    rt.touch(0, TouchPhase::Ended, 100.0, 176.0, 1.0 + 9.0 * dt);
++    rt.frame(dt);
++    assert!(painted_marker_y(&rt) < start);
++}
+diff --git a/changelog/unreleased/2026-12-16-virtual-drag-paint.md b/changelog/unreleased/2026-12-16-virtual-drag-paint.md
+new file mode 100644
+index 000000000..049755709
+--- /dev/null
++++ b/changelog/unreleased/2026-12-16-virtual-drag-paint.md
+@@ -0,0 +1 @@
++- Keep virtual list rows visible during touch drags when building Rune without `layer-effects`.

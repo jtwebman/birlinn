@@ -1,5 +1,16 @@
 # Reading list comparison
 
+The [overnight UI and compact build results](ui-overnight.md) cover 896 Android and Linux
+test runs, file sizes on three platforms, and Linux startup and memory measurements.
+
+The [December 17 Pixel comparison](android-search.md) measures search and clearing across
+Birlinn, Compose, Flutter, React Native and Tauri. It also compares two stock Rune configurations.
+
+[Stock Rune dev with Tauri on Windows, Linux and Pixel 6a](stock-dev.md) covers the December 16 rerun.
+It includes compiler settings, a smaller Android APK and a pause during scripted dragging.
+The [Android scrolling follow-up](android-scrolling.md) compares the stock workaround with a
+local Rune fix and adds checks for moving book covers, editing, filters and search.
+
 We ran one reading-list workload on a Pixel 6a and a Windows PC on December 15, 2026. The screen has 10,000 in-memory entries, title and author search, three filters, a read count and 80-unit rows. Each book starts with a stable ID. Every fourth book starts as read. The apps use each framework’s usual lazy list or an equivalent windowed DOM list. There is no database or network request.
 
 This is a baseline for these particular apps and build settings. Run more devices, refresh rates and workloads before generalizing. The [Lab benchmark](../lab/benchmarks.md) exercises a different app.
@@ -374,6 +385,8 @@ The compact patch reached the visible list sooner in four of eight pairs. The me
 The public API suite had one identical failure on both revisions. In `virtual_rows_overscan` the memo key `pane` replaced the child key `viewport` expected by the test helper. In temporary test copies, changing just the wrapper key to `viewport` gave 81/81 passes upstream and 82/82 on the patch. The published patch leaves that fixture unchanged.
 
 ### Why one Windows label is large
+
+See [one label on Windows, Linux and Android](labels.md) for the newer flat-core runtime, Linux Docker launch tests, Android ARM64 APK sizes and the combined Windows compact experiments.
 
 We compiled [the same label](minimal_window.rs) with different Cargo features on Windows x64. All variants keep accessibility and the CPU painter. The starting point is a binary in the generated reading-list project with its Cargo features enabled. The label itself does not call the book UI. The lean controls are standalone Cargo projects, so building the unused reading-list library cannot pull features back in. [Full measurements](results/windows-linked-crates.json) and [reproduction steps](build.md#trace-which-crates-ship-in-a-windows-label) use Rust 1.99.1 MSVC and [Rune dev 524e234c4](https://github.com/anomalyco/rune/commit/524e234c44cdb0ee55c311e1fdaac713270fbd7f).
 

@@ -62,6 +62,62 @@ Copy-Item -LiteralPath benchmarks/electron -Destination target/bench-electron/no
 
 Run the packaged `dist/electron.exe` directly. Its [resources/app directory](https://www.electronjs.org/docs/latest/tutorial/application-distribution) supplies the app. Use a fresh distribution so a previous app or archive cannot override it.
 
+## Tauri 2
+
+[The Tauri fixture](tauri/) uses the same `index.html` and `app.js` as Electron. The preparer copies
+only those two assets, builds the icon resources from the template PNG and creates a new project with
+a locked Rust dependency graph. The Android variant adds viewport and system bar spacing. The
+[system webview](https://v2.tauri.app/concept/process-model/) is an external runtime. Count the standalone
+executable or APK and include the renderer processes when measuring memory.
+
+### Desktop
+
+Run these commands from Birlinn. Use `python3` on Linux. Install WebKitGTK 4.1 development packages
+and GTK 3 on Linux or WebView2 and the MSVC build tools on Windows.
+
+```sh
+python -B benchmarks/tauri/prepare.py target/tauri-list
+cargo +1.99.1 build --locked --release --manifest-path target/tauri-list/Cargo.toml
+```
+
+Pass `--tauri target/tauri-list/target/release/tauri-reading-list.exe` to [windows.py](windows.py).
+On Linux the executable has no extension. [linux.py](linux.py) starts its own private Xvfb instance
+and needs `xvfb` and `xauth`. Supply executable paths for any subset of at least two apps. For example,
+set `BOOKS`, `ELECTRON` and `FLUTTER` to the corresponding executable paths and run
+
+```sh
+python3 -B benchmarks/linux.py --full "$BOOKS" --electron "$ELECTRON" --flutter "$FLUTTER" \
+  --tauri target/tauri-list/target/release/tauri-reading-list --output target/linux.json
+```
+
+The runner sums process tree PSS, checks two painted list colors and counts all files in Electron's
+and Flutter's deployment folders. Use an isolated Electron distribution. For a Docker check with only
+Birlinn variants, use [label.Dockerfile](label.Dockerfile) and override the entry point with `python3`.
+Copy executables onto the container filesystem before measuring to avoid timing a Windows bind mount.
+
+### Android
+
+Use JDK 21, Android SDK 37, NDK 29.0.14206865, Node and Rust 1.99.1. Set `ANDROID_HOME`, `JAVA_HOME`,
+`NDK_HOME` and `RUSTUP_TOOLCHAIN`. These commands use the local CLI on Windows.
+
+```powershell
+python -B benchmarks/tauri/prepare.py --android target/tauri-android
+Set-Location target/tauri-android
+npm.cmd install --prefix . --save-exact --no-audit --no-fund '@tauri-apps/cli@2.13.1'
+& .\node_modules\.bin\tauri.cmd android init --ci
+```
+
+In the generated `src-tauri/gen/android/app/build.gradle.kts` set `minSdk = 32` and `targetSdk = 36`.
+For local benchmark signing add `signingConfig = signingConfigs.getByName("debug")` inside the release
+build type. Leave release optimization enabled. Then run `.\node_modules\.bin\tauri.cmd android build --target aarch64 --apk --ci`.
+Check that the APK only contains `arm64-v8a` native libraries. The app ID is `dev.birlinn.compare.tauri`.
+
+After installing all five benchmark apps on a test phone, add `--tauri` to [android.py](android.py) for
+`--phase launch` and `--phase drag`. Launch memory includes the isolated WebView renderer. Drag requires
+a device exposing per-layer SurfaceFlinger timestamps and Android's last user activity time. It counts
+presentations in the final 500 ms before touch release. The older `--phase scroll` interval test requires
+enough fresh frames to compute percentiles and will reject a stalled swipe.
+
 ## Win32 C++
 
 Use an x64 MSVC developer shell with the Windows SDK. The [Win32 app](win32/main.cpp) uses a native search box and buttons with an owner-drawn, [virtual list box](https://learn.microsoft.com/en-us/windows/win32/controls/lb-setcount). The release build statically links the C runtime. From the repository root with `target` present, run

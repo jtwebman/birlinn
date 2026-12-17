@@ -20,9 +20,9 @@ def build():
             subprocess.run(args, cwd=tmp, check=True)
 
         run(tools / "javac", "-source", "17", "-target", "17", "-classpath", api,
-            "-d", "classes", source / "ReaderProbe.java")
+            "-d", "classes", source / "ReaderProbe.java", source / "SearchProbe.java")
         run(bt / ("d8" + suffix), "--lib", api, "--min-api", "32", "--output", ".",
-            "classes/dev/birlinn/benchprobe/ReaderProbe.class")
+            *sorted((Path(tmp) / "classes").rglob("*.class")))
         run(bt / "aapt2", "link", "--manifest", source / "AndroidManifest.xml",
             "-I", api, "-o", "base.apk")
         with zipfile.ZipFile(Path(tmp) / "base.apk", "a") as apk:
