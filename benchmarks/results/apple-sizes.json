@@ -1,0 +1,75 @@
+{
+  "note": "Executable bytes before and after strip -x. 10,000-book reading list, release build with sample-library.",
+  "variants": [
+    {
+      "variant": "pin",
+      "build": "Rune pin ccadc3955, release",
+      "target": "aarch64-apple-darwin",
+      "executable_bytes": 39577376,
+      "stripped_bytes": 32718816
+    },
+    {
+      "variant": "dev",
+      "build": "Rune dev fe288ae75, release",
+      "target": "aarch64-apple-darwin",
+      "executable_bytes": 37559504,
+      "stripped_bytes": 30844624
+    },
+    {
+      "variant": "dev-compact-thin",
+      "build": "Rune dev, opt-level s, codegen-units 1, ThinLTO",
+      "target": "aarch64-apple-darwin",
+      "executable_bytes": 31495104,
+      "stripped_bytes": 27821472
+    },
+    {
+      "variant": "dev-compact-fat",
+      "build": "Rune dev, opt-level s, codegen-units 1, full LTO",
+      "target": "aarch64-apple-darwin",
+      "executable_bytes": 23096400,
+      "stripped_bytes": 18066320
+    },
+    {
+      "variant": "dev-abort",
+      "build": "Rune dev, release, panic = abort",
+      "target": "aarch64-apple-darwin",
+      "executable_bytes": 29098688,
+      "stripped_bytes": 23962392
+    },
+    {
+      "variant": "pin",
+      "build": "Rune pin ccadc3955, release",
+      "target": "aarch64-apple-ios",
+      "executable_bytes": 34611448,
+      "stripped_bytes": 29038224
+    },
+    {
+      "variant": "dev",
+      "build": "Rune dev fe288ae75, release",
+      "target": "aarch64-apple-ios",
+      "executable_bytes": 31922568,
+      "stripped_bytes": 26557976
+    },
+    {
+      "variant": "dev-compact-thin",
+      "build": "Rune dev, opt-level s, codegen-units 1, ThinLTO",
+      "target": "aarch64-apple-ios",
+      "executable_bytes": 27319112,
+      "stripped_bytes": 24404336
+    },
+    {
+      "variant": "dev-compact-fat",
+      "build": "Rune dev, opt-level s, codegen-units 1, full LTO",
+      "target": "aarch64-apple-ios",
+      "executable_bytes": 20016584,
+      "stripped_bytes": 15978784
+    },
+    {
+      "variant": "dev-abort",
+      "build": "Rune dev, release, panic = abort",
+      "target": "aarch64-apple-ios",
+      "executable_bytes": 25073264,
+      "stripped_bytes": 20998216
+    }
+  ]
+}

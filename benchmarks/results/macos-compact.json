@@ -1,0 +1,316 @@
+{
+  "platform": "macos",
+  "rounds": 12,
+  "settle_seconds": 3,
+  "apps": {
+    "release": {
+      "size": {
+        "built": {
+          "bundle": 39350195,
+          "executable": 39347408,
+          "zip": 15675105
+        },
+        "stripped": {
+          "bundle": 32544803,
+          "executable": 32542016,
+          "zip": 14582506
+        }
+      },
+      "samples": [
+        {
+          "window_ms": 202.308,
+          "app_footprint_bytes": 32719832,
+          "content_ms": 273.859916,
+          "processes": 2,
+          "footprint_bytes": 35079512
+        },
+        {
+          "app_footprint_bytes": 33194968,
+          "window_ms": 212.136125,
+          "footprint_bytes": 35456320,
+          "processes": 2,
+          "content_ms": 266.482834
+        },
+        {
+          "footprint_bytes": 35849536,
+          "processes": 2,
+          "app_footprint_bytes": 32949208,
+          "window_ms": 232.973875,
+          "content_ms": 292.313083
+        },
+        {
+          "content_ms": 652.16775,
+          "footprint_bytes": 35095872,
+          "window_ms": 590.096584,
+          "app_footprint_bytes": 32818136,
+          "processes": 2
+        },
+        {
+          "app_footprint_bytes": 33260504,
+          "window_ms": 244.463375,
+          "content_ms": 312.277583,
+          "processes": 2,
+          "footprint_bytes": 36160880
+        },
+        {
+          "window_ms": 247.035917,
+          "app_footprint_bytes": 33260504,
+          "footprint_bytes": 35587416,
+          "processes": 2,
+          "content_ms": 309.23425
+        },
+        {
+          "processes": 2,
+          "content_ms": 452.983875,
+          "footprint_bytes": 35030336,
+          "app_footprint_bytes": 32818136,
+          "window_ms": 392.777333
+        },
+        {
+          "app_footprint_bytes": 33178584,
+          "processes": 2,
+          "window_ms": 200.315541,
+          "content_ms": 254.207416,
+          "footprint_bytes": 35456344
+        },
+        {
+          "content_ms": 283.318208,
+          "window_ms": 224.387416,
+          "app_footprint_bytes": 33014744,
+          "footprint_bytes": 35407192,
+          "processes": 2
+        },
+        {
+          "processes": 2,
+          "window_ms": 212.235916,
+          "footprint_bytes": 35390832,
+          "content_ms": 277.092708,
+          "app_footprint_bytes": 33031128
+        },
+        {
+          "window_ms": 229.469,
+          "footprint_bytes": 35341632,
+          "app_footprint_bytes": 33047512,
+          "content_ms": 288.444666,
+          "processes": 2
+        },
+        {
+          "window_ms": 218.25,
+          "content_ms": 279.28725,
+          "footprint_bytes": 35243376,
+          "app_footprint_bytes": 32916440,
+          "processes": 2
+        }
+      ],
+      "window_ms": 226.92820799999998,
+      "content_ms": 285.881437,
+      "footprint_bytes": 35399012.0
+    },
+    "compact": {
+      "size": {
+        "built": {
+          "bundle": 20363831,
+          "executable": 20361040,
+          "zip": 10381949
+        },
+        "stripped": {
+          "bundle": 20363895,
+          "executable": 20361104,
+          "zip": 10381614
+        }
+      },
+      "samples": [
+        {
+          "footprint_bytes": 35276072,
+          "processes": 2,
+          "content_ms": 289.946291,
+          "window_ms": 228.193708,
+          "app_footprint_bytes": 32998360
+        },
+        {
+          "processes": 2,
+          "window_ms": 208.866542,
+          "content_ms": 264.365125,
+          "footprint_bytes": 35357992,
+          "app_footprint_bytes": 33031104
+        },
+        {
+          "processes": 2,
+          "content_ms": 377.041792,
+          "footprint_bytes": 36423024,
+          "window_ms": 319.121792,
+          "app_footprint_bytes": 33571800
+        },
+        {
+          "footprint_bytes": 35636568,
+          "content_ms": 311.806125,
+          "app_footprint_bytes": 33326040,
+          "window_ms": 256.607167,
+          "processes": 2
+        },
+        {
+          "processes": 2,
+          "footprint_bytes": 35308864,
+          "window_ms": 218.913416,
+          "app_footprint_bytes": 32981952,
+          "content_ms": 308.333875
+        },
+        {
+          "processes": 2,
+          "footprint_bytes": 35308888,
+          "content_ms": 309.571792,
+          "app_footprint_bytes": 32949208,
+          "window_ms": 250.850459
+        },
+        {
+          "window_ms": 196.144917,
+          "footprint_bytes": 35243352,
+          "processes": 2,
+          "content_ms": 248.430875,
+          "app_footprint_bytes": 32981976
+        },
+        {
+          "window_ms": 201.8625,
+          "content_ms": 255.25225,
+          "footprint_bytes": 35308864,
+          "app_footprint_bytes": 32965568,
+          "processes": 2
+        },
+        {
+          "content_ms": 253.22975,
+          "processes": 2,
+          "footprint_bytes": 35177816,
+          "window_ms": 200.488333,
+          "app_footprint_bytes": 32916440
+        },
+        {
+          "processes": 2,
+          "app_footprint_bytes": 33653696,
+          "content_ms": 346.772708,
+          "window_ms": 284.180583,
+          "footprint_bytes": 36029784
+        },
+        {
+          "content_ms": 263.925709,
+          "processes": 2,
+          "app_footprint_bytes": 32670656,
+          "footprint_bytes": 35013952,
+          "window_ms": 207.278875
+        },
+        {
+          "processes": 2,
+          "footprint_bytes": 35636544,
+          "window_ms": 222.113875,
+          "app_footprint_bytes": 33276864,
+          "content_ms": 282.297875
+        }
+      ],
+      "window_ms": 220.5136455,
+      "content_ms": 286.122083,
+      "footprint_bytes": 35308876.0
+    },
+    "compactdev": {
+      "size": {
+        "built": {
+          "bundle": 17964234,
+          "executable": 17961440,
+          "zip": 9283531
+        },
+        "stripped": {
+          "bundle": 17964234,
+          "executable": 17961440,
+          "zip": 9283531
+        }
+      },
+      "samples": [
+        {
+          "app_footprint_bytes": 33047512,
+          "content_ms": 276.714792,
+          "processes": 2,
+          "window_ms": 214.771125,
+          "footprint_bytes": 35390808
+        },
+        {
+          "window_ms": 220.04825,
+          "processes": 2,
+          "footprint_bytes": 35194176,
+          "app_footprint_bytes": 32900032,
+          "content_ms": 275.778041
+        },
+        {
+          "window_ms": 204.1335,
+          "content_ms": 257.190625,
+          "app_footprint_bytes": 33080256,
+          "footprint_bytes": 35374400,
+          "processes": 2
+        },
+        {
+          "window_ms": 227.864208,
+          "app_footprint_bytes": 32998336,
+          "processes": 2,
+          "footprint_bytes": 35341632,
+          "content_ms": 288.134667
+        },
+        {
+          "window_ms": 214.137375,
+          "app_footprint_bytes": 32670680,
+          "content_ms": 272.662459,
+          "footprint_bytes": 35538264,
+          "processes": 2
+        },
+        {
+          "window_ms": 198.601708,
+          "processes": 2,
+          "footprint_bytes": 35276096,
+          "app_footprint_bytes": 33047488,
+          "content_ms": 251.396458
+        },
+        {
+          "processes": 2,
+          "footprint_bytes": 35374400,
+          "content_ms": 277.33925,
+          "window_ms": 211.71975,
+          "app_footprint_bytes": 33063872
+        },
+        {
+          "app_footprint_bytes": 33047512,
+          "processes": 2,
+          "footprint_bytes": 35308888,
+          "content_ms": 263.927167,
+          "window_ms": 211.782459
+        },
+        {
+          "footprint_bytes": 35063104,
+          "processes": 2,
+          "app_footprint_bytes": 32719808,
+          "window_ms": 220.454541,
+          "content_ms": 275.195833
+        },
+        {
+          "content_ms": 255.223292,
+          "footprint_bytes": 35521880,
+          "processes": 2,
+          "app_footprint_bytes": 33194968,
+          "window_ms": 194.799
+        },
+        {
+          "content_ms": 255.1165,
+          "app_footprint_bytes": 32883648,
+          "footprint_bytes": 35210560,
+          "window_ms": 199.936708,
+          "processes": 2
+        },
+        {
+          "window_ms": 207.834166,
+          "footprint_bytes": 35521880,
+          "content_ms": 267.318958,
+          "app_footprint_bytes": 33194968,
+          "processes": 2
+        }
+      ],
+      "window_ms": 211.7511045,
+      "content_ms": 269.9907085,
+      "footprint_bytes": 35358016.0
+    }
+  }
+}

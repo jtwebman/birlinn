@@ -29,7 +29,7 @@ def prepare(target, android=False):
     if android:
         # Keep the desktop binary unchanged. Android loads the same view from a shared library.
         with (target / "Cargo.toml").open("a", encoding="utf8") as manifest:
-            manifest.write('\n[lib]\nname = "reading_lib"\ncrate-type = ["cdylib", "rlib"]\n')
+            manifest.write('\n[lib]\nname = "reading_lib"\ncrate-type = ["staticlib", "cdylib", "rlib"]\n')
         desktop = (target / "src/main.rs").read_text(encoding="utf8")
         body = desktop.split("fn main() {", 1)[1]
         (target / "src/lib.rs").write_text(
@@ -48,6 +48,7 @@ def prepare(target, android=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path, help="New standalone project directory")
-    parser.add_argument("--android", action="store_true")
+    parser.add_argument("--android", "--mobile", dest="android", action="store_true",
+                        help="Add the Android and iOS entry point and safe-area insets")
     args = parser.parse_args()
     prepare(args.target, args.android)

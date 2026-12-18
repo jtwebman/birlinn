@@ -136,6 +136,86 @@ dotnet publish benchmarks/wpf/ReadingList.csproj -c Release -r win-x64 --self-co
 
 Use `target/wpf/ReadingList.exe` with the other files in that folder.
 
+## macOS and iPhone
+
+We used an Apple M4 Max with macOS 27.2.1, Xcode 27.3, Swift 6.4.4, Rust 1.99.1, Node 24.22.3, CocoaPods 1.17.0 and an iPhone 14 Plus on iOS 27.3. Every app is an arm64 release build. Run the commands from the repository root unless a step says otherwise.
+
+The iPhone apps share one signing step so that signing can't account for differences. Each is built unsigned, then [apple_build.py](apple_build.py) embeds a development profile and signs nested frameworks and the app with `get-task-allow`, so Instruments can attach. Set the same variables as for `birlinn run ios --physical`. A wildcard team profile works for every bundle ID.
+
+```sh
+export BIRLINN_IOS_SIGN="Apple Development: NAME (ID)"
+export BIRLINN_IOS_PROFILE="PATH_TO.mobileprovision"
+```
+
+Install each signed app with `xcrun devicectl device install app --device UDID PATH.app`. The [runner](apple.py) measures installed apps and never installs or removes one.
+
+**Birlinn.** Use `target/benchbooks` from the [Birlinn steps](#birlinn). `birlinn run ios --physical --device UDID --release --features sample-library` builds, signs and installs the app. It also needs `BIRLINN_IOS_ENTITLEMENTS` pointing to a plist with `application-identifier` set to `TEAM.dev.birlinn.benchbooks.dev`, the matching `com.apple.developer.team-identifier` and `get-task-allow`. For macOS run `birlinn build macos --release --features sample-library`. Wrap `target/release/benchbooks` in an `.app` with `mac_bundle` from [apple_smoke.py](../testing/apple_smoke.py) and bundle ID `dev.birlinn.benchbooks.dev`, then sign it with `codesign --force --deep --sign -`.
+
+**SwiftUI.** `python3 -B benchmarks/apple_build.py swiftui target/apple-bench/swiftui` compiles [ReadingList.swift](swiftui/ReadingList.swift) with `swiftc -O` for macOS 14 and iOS 17 and signs the iPhone build. It uses SwiftUI’s lazy `List`. Bundle ID `dev.birlinn.compare.swiftui`.
+
+**Flutter.** Flutter 3.41.6 with Dart 3.11.4. That release predates the `material_ui` package, so replace the [fixture’s](flutter/main.dart) first import with `package:flutter/material.dart`. The widgets are the same.
+
+```sh
+flutter create --empty --org dev.birlinn.compare --platforms ios,macos --project-name flutterlist target/apple-bench/flutter
+```
+
+Copy the edited `main.dart` to `lib/main.dart`. Xcode 27.3 rejects the template’s deployment targets. In `macos/Runner.xcodeproj/project.pbxproj` set `MACOSX_DEPLOYMENT_TARGET = 12.0` and add `ARCHS = arm64` next to each one. In `ios/Runner.xcodeproj/project.pbxproj` set `IPHONEOS_DEPLOYMENT_TARGET = 15.0`, matching Birlinn. In `macos/Runner/MainFlutterWindow.swift` call `self.setContentSize(NSSize(width: 680, height: 760))` after `setFrame`. Then run `flutter build macos --release` and `flutter build ios --release --no-codesign`, and sign `build/ios/iphoneos/Runner.app` with `apple_build.py sign-ios`. The arm64-only Mac setting also avoids a Flutter 3.41 universal-binary check that misreads current `lipo` output.
+
+**React Native on iPhone.** Use React Native 0.89.1, React 19.3.0 and `react-native-safe-area-context` 5.11.1, as on Android.
+
+```sh
+cd target/apple-bench
+npx @react-native-community/cli@21.1.2 init ListReact --version 0.89.1 --package-name dev.birlinn.compare.react --directory rn --skip-git-init --pm npm --install-pods false
+```
+
+Copy [App.tsx](react/App.tsx) into `rn`, add `react-native-safe-area-context@5.11.1`, run `pod install` in `rn/ios`, then build Hermes release without signing and sign the result.
+
+```sh
+xcodebuild -workspace ListReact.xcworkspace -scheme ListReact -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=dev.birlinn.compare.react
+```
+
+**React Native on macOS.** [React Native for macOS](https://microsoft.github.io/react-native-macos/) 0.83.2 is the newest release and requires React Native 0.83.10 with React 19.2.0. Leave out `--package-name`. `react-native-macos-init` turns it into a Swift type name.
+
+```sh
+cd target/apple-bench
+npx @react-native-community/cli@21.1.2 init ListMac --version 0.83.10 --directory rnmac --skip-git-init --pm npm --install-pods false
+cd rnmac
+npx react-native-macos-init
+```
+
+Copy `App.tsx`, add `react-native-safe-area-context@5.11.1`, which supports macOS, and change the window in `macos/ListMac-macOS/AppDelegate.swift` to `.defaultSize(width: 680, height: 760)`. Run `pod install` in `macos`, then build `ListMac-macOS` in Release with `ARCHS=arm64 CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=dev.birlinn.compare.reactmac`. Sign `ListMac.app` ad hoc.
+
+**Tauri.** The macOS build is the standalone Linux and Windows fixture. Wrap the binary like Birlinn’s with bundle ID `dev.birlinn.compare.tauri`.
+
+```sh
+python -B benchmarks/tauri/prepare.py target/apple-bench/tauri-mac
+cargo build --locked --release --manifest-path target/apple-bench/tauri-mac/Cargo.toml
+```
+
+For iPhone, prepare the mobile project and let Tauri CLI 2.13.1 generate and archive the Xcode project. `--mobile` is the same as `--android`. Re-sign `Reading List.app` from `src-tauri/gen/apple/build/tauri-reading-list_iOS.xcarchive/Products/Applications` with `apple_build.py sign-ios`.
+
+```sh
+python -B benchmarks/tauri/prepare.py --mobile target/apple-bench/tauri-ios
+cd target/apple-bench/tauri-ios
+npm install --prefix . --save-exact --no-audit --no-fund @tauri-apps/cli@2.13.1
+APPLE_DEVELOPMENT_TEAM=TEAM ./node_modules/.bin/tauri ios init --ci
+APPLE_DEVELOPMENT_TEAM=TEAM ./node_modules/.bin/tauri ios build --target aarch64 --ci
+```
+
+### Compare Apple compact builds
+
+In `target/benchbooks` run `birlinn build macos --compact --features sample-library` and `birlinn build ios --physical --compact --features sample-library`. The executables are `target/compact/benchbooks` and `target/aarch64-apple-ios/compact/benchbooks`. To measure several builds of one app side by side, copy the signed release `.app` and replace its executable. Give each copy its own `CFBundleIdentifier`, re-sign iPhone copies with `apple_build.py sign-ios`, and wrap Mac executables with `mac_bundle` as above.
+
+For upstream Rune, copy the project without its `target` folder, add `virtual-list` to the shared Rune features and point both Rune packages at a local checkout.
+
+```toml
+[patch."https://github.com/jtwebman/rune"]
+rune = { path = "../rune-dev/crates/rune" }
+rune-notify = { path = "../rune-dev/crates/rune-notify" }
+```
+
+To separate the compiler settings, build each variant in its own `--target-dir` with `CARGO_PROFILE_RELEASE_OPT_LEVEL=s`, `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1` and `CARGO_PROFILE_RELEASE_LTO=thin` or `fat`, or with `CARGO_PROFILE_RELEASE_PANIC=abort`. Then compare `strip -x` copies. Run the [runner](apple.py) with the builds as `release=`, `compact=` and so on, and check behavior with `python3 testing/apple_smoke.py --reading-list --compact`.
+
 ## Compare release size
 
 From the generated `target/benchbooks` directory, build both versions with the same CLI, lockfile and features. The `--compact` option uses the same native capabilities and keeps its artifacts in a separate profile.

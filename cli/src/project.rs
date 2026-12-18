@@ -265,6 +265,11 @@ impl Project {
             c.arg("--features").arg(self.opt.features.join(","));
         }
         if verb != "tree" && !meta {
+            // Native desktop builds pass no target. Every iOS triple contains "-apple-ios".
+            let ios = target.is_some_and(|t| t.contains("-apple-ios"));
+            let host = target.is_none();
+            let fat_lto = ios || host && cfg!(any(target_os = "windows", target_os = "macos"));
+            let strip = ios || host && cfg!(any(target_os = "linux", target_os = "macos"));
             if self.opt.compact {
                 // Use a separate Cargo output directory, including for older generated apps.
                 c.args([
@@ -275,7 +280,7 @@ impl Project {
                     "--config",
                     r#"profile.compact.opt-level="s""#,
                     "--config",
-                    if cfg!(target_os = "windows") && target.is_none() {
+                    if fat_lto {
                         r#"profile.compact.lto="fat""#
                     } else {
                         r#"profile.compact.lto="thin""#
@@ -283,9 +288,9 @@ impl Project {
                     "--config",
                     "profile.compact.codegen-units=1",
                 ]);
-                // Linux desktop executables can carry a second, non-runtime symbol table.
-                // Mobile and web builds have their own targets and packaging steps.
-                if cfg!(target_os = "linux") && target.is_none() {
+                // Linux and Apple executables otherwise keep a symbol table nothing reads at run
+                // time. Android strips its library while packaging, and web builds have no table.
+                if strip {
                     c.args(["--config", r#"profile.compact.strip="symbols""#]);
                 }
             } else if self.opt.release {

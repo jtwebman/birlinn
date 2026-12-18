@@ -1,0 +1,313 @@
+{
+  "platform": "ios",
+  "rounds": 6,
+  "settle_seconds": 3,
+  "apps": {
+    "birlinn": {
+      "size": {
+        "built": {
+          "bundle": 34993608,
+          "executable": 34901040,
+          "zip": 14280848
+        },
+        "stripped": {
+          "bundle": 29420376,
+          "executable": 29327808,
+          "zip": 13373217
+        }
+      },
+      "bundle_id": "dev.birlinn.benchbooks.dev",
+      "samples": [
+        {
+          "launch_ms": 104.256208,
+          "first_frame_start_ms": 93.7935,
+          "footprint_bytes": 51218152,
+          "app_footprint_bytes": 51218152,
+          "processes": 1
+        },
+        {
+          "launch_ms": 106.632917,
+          "first_frame_start_ms": 96.157583,
+          "footprint_bytes": 39880448,
+          "app_footprint_bytes": 39880448,
+          "processes": 1
+        },
+        {
+          "launch_ms": 104.591208,
+          "first_frame_start_ms": 94.048166,
+          "footprint_bytes": 51250920,
+          "app_footprint_bytes": 51250920,
+          "processes": 1
+        },
+        {
+          "launch_ms": 105.017583,
+          "first_frame_start_ms": 94.18525,
+          "footprint_bytes": 39503616,
+          "app_footprint_bytes": 39503616,
+          "processes": 1
+        },
+        {
+          "launch_ms": 110.691875,
+          "first_frame_start_ms": 99.502333,
+          "footprint_bytes": 51169000,
+          "app_footprint_bytes": 51169000,
+          "processes": 1
+        },
+        {
+          "launch_ms": 106.379791,
+          "first_frame_start_ms": 96.596916,
+          "footprint_bytes": 50824936,
+          "app_footprint_bytes": 50824936,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 105.698687,
+      "footprint_bytes": 50996968.0
+    },
+    "swiftui": {
+      "size": {
+        "built": {
+          "bundle": 290073,
+          "executable": 274544,
+          "zip": 57929
+        },
+        "stripped": {
+          "bundle": 161945,
+          "executable": 146416,
+          "zip": 42998
+        }
+      },
+      "bundle_id": "dev.birlinn.compare.swiftui",
+      "samples": [
+        {
+          "launch_ms": 189.970625,
+          "first_frame_start_ms": 139.4995,
+          "footprint_bytes": 16402008,
+          "app_footprint_bytes": 16402008,
+          "processes": 1
+        },
+        {
+          "launch_ms": 189.090208,
+          "first_frame_start_ms": 137.852541,
+          "footprint_bytes": 16385624,
+          "app_footprint_bytes": 16385624,
+          "processes": 1
+        },
+        {
+          "launch_ms": 189.567709,
+          "first_frame_start_ms": 138.150834,
+          "footprint_bytes": 16352856,
+          "app_footprint_bytes": 16352856,
+          "processes": 1
+        },
+        {
+          "launch_ms": 192.201333,
+          "first_frame_start_ms": 141.307666,
+          "footprint_bytes": 16270936,
+          "app_footprint_bytes": 16270936,
+          "processes": 1
+        },
+        {
+          "launch_ms": 191.630125,
+          "first_frame_start_ms": 140.607916,
+          "footprint_bytes": 16238168,
+          "app_footprint_bytes": 16238168,
+          "processes": 1
+        },
+        {
+          "launch_ms": 193.187583,
+          "first_frame_start_ms": 141.876083,
+          "footprint_bytes": 16336472,
+          "app_footprint_bytes": 16336472,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 190.800375,
+      "footprint_bytes": 16344664.0
+    },
+    "flutter": {
+      "size": {
+        "built": {
+          "bundle": 15017187,
+          "executable": 112272,
+          "zip": 6369056
+        },
+        "stripped": {
+          "bundle": 14998803,
+          "executable": 93888,
+          "zip": 6364278
+        }
+      },
+      "bundle_id": "dev.birlinn.compare.flutterlist",
+      "samples": [
+        {
+          "launch_ms": 150.204833,
+          "first_frame_start_ms": 142.251541,
+          "footprint_bytes": 79103672,
+          "app_footprint_bytes": 79103672,
+          "processes": 1
+        },
+        {
+          "launch_ms": 165.27625,
+          "first_frame_start_ms": 157.062125,
+          "footprint_bytes": 79480504,
+          "app_footprint_bytes": 79480504,
+          "processes": 1
+        },
+        {
+          "launch_ms": 144.29825,
+          "first_frame_start_ms": 136.114375,
+          "footprint_bytes": 79496888,
+          "app_footprint_bytes": 79496888,
+          "processes": 1
+        },
+        {
+          "launch_ms": 151.807791,
+          "first_frame_start_ms": 143.4025,
+          "footprint_bytes": 79562424,
+          "app_footprint_bytes": 79562424,
+          "processes": 1
+        },
+        {
+          "launch_ms": 153.158584,
+          "first_frame_start_ms": 144.732417,
+          "footprint_bytes": 78333624,
+          "app_footprint_bytes": 78333624,
+          "processes": 1
+        },
+        {
+          "launch_ms": 154.412208,
+          "first_frame_start_ms": 146.102083,
+          "footprint_bytes": 79414968,
+          "app_footprint_bytes": 79414968,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 152.48318749999999,
+      "footprint_bytes": 79447736.0
+    },
+    "react": {
+      "size": {
+        "built": {
+          "bundle": 14561890,
+          "executable": 404144,
+          "zip": 4940914
+        },
+        "stripped": {
+          "bundle": 11590770,
+          "executable": 226896,
+          "zip": 4489370
+        }
+      },
+      "bundle_id": "dev.birlinn.compare.react",
+      "samples": [
+        {
+          "launch_ms": 151.309167,
+          "first_frame_start_ms": 144.07125,
+          "footprint_bytes": 37045896,
+          "app_footprint_bytes": 37045896,
+          "processes": 1
+        },
+        {
+          "launch_ms": 154.415916,
+          "first_frame_start_ms": 146.432125,
+          "footprint_bytes": 37078664,
+          "app_footprint_bytes": 37078664,
+          "processes": 1
+        },
+        {
+          "launch_ms": 151.847,
+          "first_frame_start_ms": 143.407916,
+          "footprint_bytes": 36390560,
+          "app_footprint_bytes": 36390560,
+          "processes": 1
+        },
+        {
+          "launch_ms": 152.503542,
+          "first_frame_start_ms": 144.72375,
+          "footprint_bytes": 37127816,
+          "app_footprint_bytes": 37127816,
+          "processes": 1
+        },
+        {
+          "launch_ms": 172.99275,
+          "first_frame_start_ms": 166.070084,
+          "footprint_bytes": 37045896,
+          "app_footprint_bytes": 37045896,
+          "processes": 1
+        },
+        {
+          "launch_ms": 152.992042,
+          "first_frame_start_ms": 144.912334,
+          "footprint_bytes": 37209736,
+          "app_footprint_bytes": 37209736,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 152.747792,
+      "footprint_bytes": 37062280.0
+    },
+    "tauri": {
+      "size": {
+        "built": {
+          "bundle": 4731561,
+          "executable": 4439568,
+          "zip": 1944576
+        },
+        "stripped": {
+          "bundle": 4731561,
+          "executable": 4439568,
+          "zip": 1944576
+        }
+      },
+      "bundle_id": "dev.birlinn.compare.tauri",
+      "samples": [
+        {
+          "launch_ms": 175.543458,
+          "first_frame_start_ms": 141.333375,
+          "footprint_bytes": 77454504,
+          "app_footprint_bytes": 16320232,
+          "processes": 4
+        },
+        {
+          "launch_ms": 181.401667,
+          "first_frame_start_ms": 147.972042,
+          "footprint_bytes": 78027968,
+          "app_footprint_bytes": 16451352,
+          "processes": 4
+        },
+        {
+          "launch_ms": 176.283459,
+          "first_frame_start_ms": 153.311042,
+          "footprint_bytes": 77913232,
+          "app_footprint_bytes": 16336616,
+          "processes": 4
+        },
+        {
+          "launch_ms": 175.588125,
+          "first_frame_start_ms": 147.340791,
+          "footprint_bytes": 78044256,
+          "app_footprint_bytes": 16451304,
+          "processes": 4
+        },
+        {
+          "launch_ms": 181.266958,
+          "first_frame_start_ms": 150.994917,
+          "footprint_bytes": 77847672,
+          "app_footprint_bytes": 16500480,
+          "processes": 4
+        },
+        {
+          "launch_ms": 176.646917,
+          "first_frame_start_ms": 148.376709,
+          "footprint_bytes": 77814976,
+          "app_footprint_bytes": 16140080,
+          "processes": 4
+        }
+      ],
+      "launch_ms": 176.465188,
+      "footprint_bytes": 77880452.0
+    }
+  },
+  "note": "Two sessions of three rounds each. A lost device connection ended the first session. Tauri was remeasured alone afterwards to count its WebKit processes. iOS attributes them to launchd."
+}

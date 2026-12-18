@@ -356,6 +356,16 @@ icon="icon.png"
         assert!(binary.starts_with(b"\x7fELF"));
         assert!(!binary.windows(8).any(|bytes| bytes == b".symtab\0"));
     }
+    #[cfg(target_os = "macos")]
+    {
+        // Stripping keeps only the exported symbols a Mach-O executable needs.
+        let nm = Command::new("nm")
+            .arg(dir.join("out/compact/compact-check"))
+            .output()
+            .unwrap();
+        assert!(nm.status.success(), "{nm:?}");
+        assert!(!String::from_utf8_lossy(&nm.stdout).contains("compact_check"));
+    }
     assert!(!dir.join("out/release").exists());
     fs::remove_dir_all(dir).unwrap();
 }

@@ -6,6 +6,8 @@ test runs, file sizes on three platforms, and Linux startup and memory measureme
 The [December 17 Pixel comparison](android-search.md) measures search and clearing across
 Birlinn, Compose, Flutter, React Native and Tauri. It also compares two stock Rune configurations.
 
+The [macOS](#macos) and [iPhone](#iphone) sections compare Birlinn with SwiftUI, Flutter, React Native and Tauri on December 17.
+
 [Stock Rune dev with Tauri on Windows, Linux and Pixel 6a](stock-dev.md) covers the December 16 rerun.
 It includes compiler settings, a smaller Android APK and a pause during scripted dragging.
 The [Android scrolling follow-up](android-scrolling.md) compares the stock workaround with a
@@ -137,6 +139,45 @@ We also isolated the [Rust search loop](search.rs) from the UI. Across 12 timed 
 
 Ordinary integer overflow checks and debug assertions are already disabled in both release and compact builds. Explicit operations such as `checked_add` still report overflow. Compiling the domain module alone with `rustc -O` on this machine showed no overflow panic path in `Library::search`. The index in `Library::toggle` still had a bounds check. [Repeat both comparisons](build.md#compare-compiler-settings).
 
+## macOS
+
+On an Apple M4 Max with macOS 27.2.1, the [runner](apple.py) primed each of the five arm64 release apps once, then rotated the order across 12 launches per app, reversing it halfway. Times and memory are medians. SwiftUI is the native comparison. [See all 60 samples](results/macos.json).
+
+| App | Window | List shown | Footprint | Stripped bundle | Stripped zip |
+| --- | --- | --- | --- | --- | --- |
+| Birlinn | 250 ms | 311 ms | 33.8 MiB | 31.04 MiB | 13.91 MiB |
+| Flutter | 271 ms | 325 ms | 53.7 MiB | 18.97 MiB | 7.57 MiB |
+| React Native | 258 ms | 336 ms | 48.8 MiB | 9.30 MiB | 3.45 MiB |
+| SwiftUI | 335 ms | 389 ms | 43.3 MiB | 0.11 MiB | 0.03 MiB |
+| Tauri | 315 ms | 545 ms | 93.8 MiB | 6.27 MiB | 2.15 MiB |
+
+Birlinn showed the list first and used the least memory, but it had the largest bundle. The middle half of Birlinn’s launches took 290–562 ms, overlapping Flutter (312–407 ms) and React Native (296–361 ms), so the order of the first three is inconclusive. Every app had at least one slow launch, the worst a 5.7 s React Native outlier. Medians hide these. Tauri’s window appeared at a similar time to the others, but WebKit drew the list about 230 ms later.
+
+- The clock starts immediately before [NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace/openapplication(at:configuration:completionhandler:)) asks LaunchServices to open the bundle, as Finder does. The [probe](mac_probe.swift) records when the app’s first window exists, then captures it until the selected tab’s teal color appears. Capturing adds overhead.
+- Footprint is the [physical footprint](https://developer.apple.com/documentation/xcode/gathering-information-about-memory-use) three seconds after the list appears, summed over the app and every process macOS holds it responsible for. Launching through LaunchServices matters. A process started directly by the runner would make the terminal responsible for WebKit’s helpers. Tauri’s total includes WebKit’s page, GPU and network processes, and its app process alone used 29.8 MiB. Each other app had one small extra process, which added about 2.2 MiB to its total.
+- Size counts the whole `.app` after `strip -x` on every Mach-O file, and a maximally deflated zip of it as a rough download size. As built, Birlinn was 37.53 MiB and React Native 17.22 MiB. The other bundles changed by less than 0.1 MiB, except Tauri at 9.37 MiB. SwiftUI uses frameworks the OS already ships.
+- Each app opened at 680 × 760 points. React Native used [React Native for macOS](https://microsoft.github.io/react-native-macos/) 0.83.2, three versions behind the iPhone app. See the [build notes](build.md#macos-and-iphone).
+
+## iPhone
+
+On an iPhone 14 Plus with iOS 27.3, the runner primed each app once, then rotated five apps through six rounds. The phone stayed unlocked and untouched. Times and memory are medians. [See the samples](results/ios.json).
+
+| App | Launch | Footprint | Stripped bundle | Stripped zip |
+| --- | --- | --- | --- | --- |
+| Birlinn | 106 ms | 48.6 MiB | 28.06 MiB | 12.75 MiB |
+| Flutter | 152 ms | 75.8 MiB | 14.30 MiB | 6.07 MiB |
+| React Native | 153 ms | 35.3 MiB | 11.05 MiB | 4.28 MiB |
+| Tauri | 176 ms | 74.3 MiB | 4.51 MiB | 1.85 MiB |
+| SwiftUI | 191 ms | 15.6 MiB | 0.15 MiB | 0.04 MiB |
+
+Birlinn reached the foreground first. Each app’s launch times were within 25 ms of each other, so the order holds. Native SwiftUI was slowest by this measure but used the least memory, a third of Birlinn’s. Birlinn had the largest bundle. Two of Birlinn’s six memory samples were near 38 MiB instead of 48.6 MiB. We did not find out why.
+
+- Launch is Apple’s [App Launch](https://developer.apple.com/documentation/xcode/reducing-your-app-s-launch-time) trace, from the first life-cycle period until “Foreground - Active”. It misses work after that point, such as Flutter’s first Dart frame, React Native’s JavaScript render or Tauri’s web page. The JSON also records when initial frame rendering began.
+- Footprint comes from an Instruments Activity Monitor trace three seconds after a separate launch. iOS names `launchd`, not the app, as responsible for WebKit’s processes, so the runner adds WebKit processes started after the app. Tauri’s web content used 42.3 MiB of its total, and the app process 15.6 MiB. Tauri was measured on its own after this was fixed, with six launches.
+- One session lost its connection to the phone after three rounds. The JSON combines those three complete rounds with three from a second session.
+- Size is measured as on macOS. Every app is signed the same way with a development profile, so the bundles include `embedded.mobileprovision`. These are not App Store downloads, which Apple thins and encrypts.
+- Scroll frame timing is not measured yet. It needs touch injection on the physical phone.
+
 ## Build size
 
 The original `--compact` comparison used Rust size optimization, thin link-time optimization and one code generation unit per crate. Both builds have the same features, assets, 10,000 entries and development configuration. The [desktop follow-up](#desktop-compact-builds) below covers the current CLI. The [build instructions](build.md#compare-release-size) and [section sizes](results/sizes.json) let you repeat the comparison.
@@ -168,6 +209,36 @@ Each test primed both executables and alternated their order. On Windows we ran 
 In a [separate Windows run](results/windows-compact.json), the regular build displayed the list in a median **93 ms** and the compact build in **136 ms**. The runner primed both builds, then measured four launches each, rotating the order. This small sample suggests a startup cost for the smaller build. The ordinary release remains the default optimized profile.
 
 On the Pixel 6a, both variants started at book one and reached book 34 after five swipes. The [Android checks](results/android-compact.json) recorded p95 presentation intervals of 16.84 ms for release and 16.78 ms for compact. We ran each build separately and saw launch times fall within each batch. Treat these as functionality checks. The batches don’t establish a startup advantage on Android.
+
+### macOS and iPhone compact builds
+
+On macOS and iOS, `--compact` now also strips the symbol table, as on Linux, and uses full LTO, as on Windows. Before this change, no Apple build was stripped. The executable is almost the whole bundle, and 5.3 MiB (iPhone) to 6.5 MiB (Mac) of it was a symbol table that is unused at run time. Regular releases are unchanged.
+
+| 10,000-book reading list | macOS bundle | macOS zip | iPhone bundle | iPhone zip |
+| --- | ---: | ---: | ---: | ---: |
+| Release | 37.53 MiB | 14.95 MiB | 33.37 MiB | 13.62 MiB |
+| `--compact` | 19.42 MiB | 9.90 MiB | 17.45 MiB | 9.09 MiB |
+| `--compact` on Rune `dev` | 17.13 MiB | 8.85 MiB | 15.46 MiB | 8.20 MiB |
+
+The compact builds have about half the bundle size and a third less to download. The third row points the same app at upstream [Rune dev fe288ae75](https://github.com/anomalyco/rune/commit/fe288ae75df835adb6328c0458299d6d9b78db2b) through a Cargo `[patch]`, with `virtual-list` added to the shared Rune features. It built without code changes. Birlinn’s Rune pin is unchanged.
+
+Launch and memory did not change. On the Mac with [12 rotated launches per build](results/macos-compact.json), the median time until the list appeared was 286, 286 and 270 ms, and the median footprint was 33.8, 33.7 and 33.7 MiB. On the iPhone 14 Plus with [six rounds](results/ios-compact.json), the median launch was 108, 107 and 105 ms and each range was within 8 ms. The median footprint was 48.8, 48.9 and 48.7 MiB. The release and current-pin compact builds each had one sample at 38.1 MiB, and the compact build also had one at 59.7 MiB. Counter and reading-list UI tests passed on macOS and the iPhone Simulator with `apple_smoke.py --compact`. We did not measure scrolling. On Windows, size optimization increased scroll work by a few percent.
+
+We then repeated the five-framework comparison with Birlinn’s smallest build, `--compact` on Rune `dev`. The other apps used the release builds from the [macOS](#macos) and [iPhone](#iphone) sections. Medians come from 12 rotated launches per app on the Mac and six on the iPhone. Bundles are stripped.
+
+| App | Mac list shown | Mac footprint | Mac bundle | iPhone launch | iPhone footprint | iPhone bundle |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Birlinn compact on Rune `dev` | 279 ms | 34.2 MiB | 17.13 MiB | 107 ms | 37.8–59.6 MiB | 15.46 MiB |
+| React Native | 308 ms | 49.1 MiB | 9.30 MiB | 161 ms | 35.4 MiB | 11.05 MiB |
+| Flutter | 312 ms | 53.6 MiB | 18.97 MiB | 152 ms | 75.8 MiB | 14.30 MiB |
+| SwiftUI | 369 ms | 43.6 MiB | 0.11 MiB | 191 ms | 15.6 MiB | 0.15 MiB |
+| Tauri | 452 ms | 94.4 MiB | 6.27 MiB | 187 ms | 73.7 MiB | 4.51 MiB |
+
+Birlinn showed the Mac list first. The middle half of its launches took 249–306 ms, overlapping React Native at 290–330 ms. It also used the least memory on the Mac. On the iPhone it reached the foreground first in every launch. Its bundle went from the largest to between Flutter and React Native on both platforms. [Mac samples](results/macos-smallest.json), [iPhone samples](results/ios-smallest.json). The iPhone file combines four rounds from one session with two from another, after an empty launch trace stopped the first.
+
+Every Birlinn iPhone footprint in these runs, release or compact, fell at about 37.8, 48.7 or 59.6 MiB. These levels are 10.9 MiB apart. This looks like a whole buffer, probably the number of display buffers in flight, rather than an effect of the build. The table therefore gives the range. Four of six samples in this run landed on the lowest level, so its 37.8 MiB median is not a memory improvement.
+
+We separated the settings using [stripped executables](results/apple-sizes.json) built on Rune `dev`. On macOS, ThinLTO with `opt-level = "s"` and one codegen unit took the stripped executable from 29.42 to 26.53 MiB. Full LTO brought it to 17.23 MiB. On iOS the steps were 25.33, 23.27 and 15.24 MiB. On its own, `panic = "abort"` reached 22.85 MiB on macOS and 20.03 MiB on iOS. We left it out because it would disable Rune’s per-window panic recovery. With full LTO, a clean compact build of the reading list took three to five minutes on an M4 Max.
 
 ## Testing Rune dev
 
@@ -432,3 +503,10 @@ python -B benchmarks/windows.py --birlinn PATH_TO_BENCHBOOKS_EXE --flutter PATH_
 ```
 
 Supply `--birlinn` and at least one other build. Use `--compact` to include a compact Birlinn executable. Each included app gets one unmeasured launch and two measured launches per position in the rotation. Clear any renderer overrides for this comparison. Runs write JSON under `target/comparison-*.json`. No hosted device service or release workflow is involved.
+
+On macOS and a physical iPhone, pass each `.app` as `NAME=PATH`. The macOS runner opens and force-quits only the bundles it is given. For the iPhone, install the signed apps first, keep the phone unlocked with Auto-Lock off, and don’t touch it while the runner launches and closes them. Use the UDID from `xcrun devicectl list devices`.
+
+```sh
+python3 -B benchmarks/apple.py macos --rounds 12 --output benchmarks/results/macos.json birlinn=PATH_TO_BENCHBOOKS_APP swiftui=PATH_TO_READINGLIST_APP
+python3 -B benchmarks/apple.py ios --device UDID --rounds 6 --output benchmarks/results/ios.json birlinn=PATH_TO_BENCHBOOKS_APP swiftui=PATH_TO_READINGLIST_APP
+```

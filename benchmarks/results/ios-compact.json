@@ -1,0 +1,190 @@
+{
+  "platform": "ios",
+  "rounds": 6,
+  "settle_seconds": 3,
+  "apps": {
+    "release": {
+      "size": {
+        "built": {
+          "bundle": 34993608,
+          "executable": 34901040,
+          "zip": 14280848
+        },
+        "stripped": {
+          "bundle": 29420376,
+          "executable": 29327808,
+          "zip": 13373217
+        }
+      },
+      "bundle_id": "dev.birlinn.benchbooks.dev",
+      "samples": [
+        {
+          "launch_ms": 104.265583,
+          "first_frame_start_ms": 93.573083,
+          "footprint_bytes": 51250944,
+          "app_footprint_bytes": 51250944,
+          "processes": 1
+        },
+        {
+          "launch_ms": 101.959792,
+          "first_frame_start_ms": 92.777583,
+          "footprint_bytes": 51365680,
+          "app_footprint_bytes": 51365680,
+          "processes": 1
+        },
+        {
+          "launch_ms": 108.263291,
+          "first_frame_start_ms": 97.832416,
+          "footprint_bytes": 51349224,
+          "app_footprint_bytes": 51349224,
+          "processes": 1
+        },
+        {
+          "launch_ms": 110.31925,
+          "first_frame_start_ms": 99.435833,
+          "footprint_bytes": 51169048,
+          "app_footprint_bytes": 51169048,
+          "processes": 1
+        },
+        {
+          "launch_ms": 108.082542,
+          "first_frame_start_ms": 97.378959,
+          "footprint_bytes": 39913216,
+          "app_footprint_bytes": 39913216,
+          "processes": 1
+        },
+        {
+          "launch_ms": 108.388042,
+          "first_frame_start_ms": 99.16,
+          "footprint_bytes": 51119848,
+          "app_footprint_bytes": 51119848,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 108.1729165,
+      "footprint_bytes": 51209996.0
+    },
+    "compact": {
+      "size": {
+        "built": {
+          "bundle": 18296267,
+          "executable": 18205440,
+          "zip": 9531344
+        },
+        "stripped": {
+          "bundle": 18296315,
+          "executable": 18205488,
+          "zip": 9531184
+        }
+      },
+      "bundle_id": "dev.birlinn.benchbooks.compact",
+      "samples": [
+        {
+          "launch_ms": 103.898833,
+          "first_frame_start_ms": 93.389916,
+          "footprint_bytes": 51119848,
+          "app_footprint_bytes": 51119848,
+          "processes": 1
+        },
+        {
+          "launch_ms": 110.058333,
+          "first_frame_start_ms": 99.502167,
+          "footprint_bytes": 39913216,
+          "app_footprint_bytes": 39913216,
+          "processes": 1
+        },
+        {
+          "launch_ms": 106.87275,
+          "first_frame_start_ms": 96.820625,
+          "footprint_bytes": 51234560,
+          "app_footprint_bytes": 51234560,
+          "processes": 1
+        },
+        {
+          "launch_ms": 103.966458,
+          "first_frame_start_ms": 94.521333,
+          "footprint_bytes": 51267328,
+          "app_footprint_bytes": 51267328,
+          "processes": 1
+        },
+        {
+          "launch_ms": 106.930125,
+          "first_frame_start_ms": 96.096458,
+          "footprint_bytes": 62588648,
+          "app_footprint_bytes": 62588648,
+          "processes": 1
+        },
+        {
+          "launch_ms": 107.477542,
+          "first_frame_start_ms": 96.894,
+          "footprint_bytes": 51332840,
+          "app_footprint_bytes": 51332840,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 106.9014375,
+      "footprint_bytes": 51250944.0
+    },
+    "compactdev": {
+      "size": {
+        "built": {
+          "bundle": 16213662,
+          "executable": 16122832,
+          "zip": 8598043
+        },
+        "stripped": {
+          "bundle": 16213662,
+          "executable": 16122832,
+          "zip": 8598043
+        }
+      },
+      "bundle_id": "dev.birlinn.benchbooks.compactdev",
+      "samples": [
+        {
+          "launch_ms": 103.625167,
+          "first_frame_start_ms": 92.936709,
+          "footprint_bytes": 51218152,
+          "app_footprint_bytes": 51218152,
+          "processes": 1
+        },
+        {
+          "launch_ms": 104.265375,
+          "first_frame_start_ms": 94.878458,
+          "footprint_bytes": 51021520,
+          "app_footprint_bytes": 51021520,
+          "processes": 1
+        },
+        {
+          "launch_ms": 105.41275,
+          "first_frame_start_ms": 94.849542,
+          "footprint_bytes": 51087080,
+          "app_footprint_bytes": 51087080,
+          "processes": 1
+        },
+        {
+          "launch_ms": 106.357667,
+          "first_frame_start_ms": 96.099542,
+          "footprint_bytes": 51037952,
+          "app_footprint_bytes": 51037952,
+          "processes": 1
+        },
+        {
+          "launch_ms": 104.717291,
+          "first_frame_start_ms": 93.791791,
+          "footprint_bytes": 51037928,
+          "app_footprint_bytes": 51037928,
+          "processes": 1
+        },
+        {
+          "launch_ms": 108.979542,
+          "first_frame_start_ms": 98.743375,
+          "footprint_bytes": 51201768,
+          "app_footprint_bytes": 51201768,
+          "processes": 1
+        }
+      ],
+      "launch_ms": 105.0650205,
+      "footprint_bytes": 51062516.0
+    }
+  }
+}
