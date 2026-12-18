@@ -11,7 +11,7 @@ import unittest
 
 from birlinn_ui import view
 import apple_smoke
-from ui_apple import Apple, ELEMENT
+from ui_apple import Apple, ELEMENT, controls
 
 
 XML = """<AppiumAUT>
@@ -70,6 +70,7 @@ class Adapter(unittest.TestCase):
                               "appium/context": "NATIVE_APP",
                               "elements": [{ELEMENT: "one"}] * self.matches,
                               "element/active": {ELEMENT: self.focus},
+                              "element/one/attribute/focused": "true",
                               "element/one/enabled": True, "element/one/displayed": True}.get(path)
                 handler.send_response(200)
                 handler.end_headers()
@@ -97,12 +98,15 @@ class Adapter(unittest.TestCase):
             self.assertNotIn(private, str(screen))
         driver.perform(dict(action="tap"), nodes[2])
         self.assertIn(("element/one/click", {}), self.calls)
-        self.assertIn("concat(", next(b["value"] for p, b in self.calls if p == "elements"))
+        self.assertTrue(any("concat(" in b["value"] for p, b in self.calls if p == "elements"))
         driver.perform(dict(action="type", text="June"), nodes[3])
         self.assertIn(("element/one/value", {"text": "June"}), self.calls)
         driver.perform(dict(action="swipe"), nodes[4])
-        self.assertIn(("execute/sync", {"script": "mobile: swipe",
-                                        "args": [{"elementId": "one", "direction": "up"}]}), self.calls)
+        drag = next(b for p, b in self.calls if p == "actions")["actions"][0]["actions"]
+        self.assertEqual([(a.get("x"), a.get("y")) for a in drag if a["type"] == "pointerMove"],
+                         [(150, 710), (150, 410)])  # A slow drag up, as on Android
+        driver.act(dict(action="back"))
+        self.assertIn(("execute/sync", {"script": "mobile: hideKeyboard", "args": [{}]}), self.calls)
 
     def test_wrong_session_or_changed_target(self):
         self.args.bundle = "different.app"
@@ -128,10 +132,32 @@ class Adapter(unittest.TestCase):
         driver.launch()
         self.assertEqual([b["script"] for p, b in self.calls if p == "execute/sync"],
                          ["macos: queryAppState", "macos: terminateApp", "macos: launchApp"])
+        editor = next(n for n in driver.read() if n["role"] == "EditText")
+        self.assertTrue(editor["focused"])
+        self.assertIn(("element/one/attribute/focused", {}), self.calls)
+        driver.perform(dict(action="backspace"), editor)
+        self.assertIn(("execute/sync", {"script": "macos: keys",
+                                        "args": [{"elementId": "one", "keys": ["\x7f"]}]}), self.calls)
+        self.calls.clear()
         self.state = 3
         with self.assertRaisesRegex(RuntimeError, "foreground"):
             driver.read()
         self.assertFalse(any(p == "source" for p, _ in self.calls))
+
+    def test_mac_status_group_reads_as_text(self):
+        xml = """<XCUIElementTypeGroup title="" width="80" height="80">
+  <XCUIElementTypeGroup title="2500 read" x="0" y="0" width="80" height="20"/>
+  <XCUIElementTypeGroup title="" x="0" y="20" width="80" height="20"/>
+</XCUIElementTypeGroup>"""
+        self.assertEqual([(n["role"], n["name"]) for n in controls(xml)], [("Text", "2500 read")])
+        ios = """<XCUIElementTypeOther x="0" y="0" width="400" height="800">
+  <XCUIElementTypeButton label="All" x="0" y="0" width="100" height="40"/>
+  <XCUIElementTypeButton label="1. Book" x="0" y="300" width="400" height="80"/>
+  <XCUIElementTypeButton label="9. Book" x="0" y="0" width="0" height="0"/>
+</XCUIElementTypeOther>"""
+        host, _, row = controls(ios)
+        self.assertEqual((host["role"], host["_selector"], host["_rect"], row["name"]),
+                         ("ListView", '//XCUIElementTypeOther[*[@width="0"]]', (0, 300, 400, 380), "1. Book"))
 
     def test_mac_driver_with_unrelated_platform_is_rejected(self):
         self.platform, self.args.platform = "other", "macos"

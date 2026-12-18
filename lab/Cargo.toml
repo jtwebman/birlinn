@@ -55,7 +55,7 @@ wasm-bindgen = "=0.2.130"
 rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["webgl", "web-browser"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["wgpu-metal-fallback"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["metal-backend"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false, features = ["x11", "wayland-csd-title"] }

@@ -71,6 +71,9 @@ npm install --prefix "$PWD/target/apple-tools" appium
 
 Keep the server running. Follow the [Mac2 accessibility instructions](https://appium.github.io/appium-mac2-driver/latest/guides/accessibility-permission/)
 if macOS prompts for permission or the driver cannot interact with the app.
+If Appium reports `Timed out while enabling automation mode`, run
+`sudo automationmodetool enable-automationmode-without-authentication` in a terminal, or
+watch for the password prompt each time the Mac driver starts.
 The helper creates and closes a [Mac2](https://appium.github.io/appium-mac2-driver/latest/reference/capabilities/)
 or [XCUITest](https://appium.github.io/appium-xcuitest-driver/latest/reference/capabilities/)
 session for each app. It uses the local server's default base path.
@@ -88,7 +91,11 @@ The Mac app is packaged and signed locally with an ad hoc signature. For iOS the
 prefers a booted iPhone simulator, otherwise it boots the first available iPhone simulator.
 To select one, append `--simulator <UDID>` using the ID from `xcrun simctl list devices available`.
 To isolate a failure, append `--platform macos` or `--platform ios`. Omit `--reading-list`
-for a quick counter check. Stop the Appium server with Ctrl+C when finished.
+for a quick counter check. Append `--compact` to test the stripped, full-LTO builds from
+`birlinn build --compact` instead of debug builds. Stop the Appium server with Ctrl+C when finished.
+
+If a Mac case waits four minutes and then reports HTTP 500, the Mac2 helper from an earlier session
+has stopped responding. Restart the Appium server and run the Mac cases again.
 
 | Expected result | What runs on each platform |
 | --- | --- |

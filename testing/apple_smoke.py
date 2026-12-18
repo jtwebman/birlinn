@@ -37,6 +37,10 @@ def session(port, platform, bundle, udid):
             "appium:newCommandTimeout": 300}
     if ios:
         caps["appium:udid"] = udid
+    else:
+        # The helper already opened the app. Without noReset, WDA Mac relaunches it through
+        # XCTest, which sometimes waited minutes and then reported "Failed to launch".
+        caps["appium:noReset"] = True
     result = appium(port, "POST", "/session", {"capabilities": {"alwaysMatch": caps}})
     sid = result["sessionId"]
     try:
@@ -96,6 +100,7 @@ def main():
     parser.add_argument("--port", type=int, default=4723)
     parser.add_argument("--reading-list", action="store_true", help="Also test 10,000 books")
     parser.add_argument("--build-only", action="store_true", help="Skip Appium and all launches")
+    parser.add_argument("--compact", action="store_true", help="Test size-optimized release builds")
     args = parser.parse_args()
     if sys.platform != "darwin" or sys.version_info < (3, 10):
         parser.error("Run on a Mac with Python 3.10 or newer")
@@ -120,7 +125,7 @@ def main():
         bundle = f"dev.birlinn.{name}.dev"
         project = output / name
         subprocess.run([cli, "new", project, "--template", template], check=True)
-        options = ["--features", "sample-library"] if large else []
+        options = (["--features", "sample-library"] if large else []) + (["--compact"] if args.compact else [])
         for platform in platforms:
             case = f"{platform}-{template}"
             folder = output / case
@@ -138,7 +143,7 @@ def main():
                     subprocess.run([cli, "build", platform, *options], cwd=project, check=True)
                 if not args.build_only:
                     if platform == "macos":
-                        app = mac_bundle(build / "debug" / name, bundle, folder)
+                        app = mac_bundle(build / ("compact" if args.compact else "debug") / name, bundle, folder)
                         subprocess.run(["codesign", "--sign", "-", "--force", app], check=True)
                         subprocess.run(["open", "-n", app], check=True)
                     exercise(cli, project, folder, platform, bundle, udid, args.port, large)

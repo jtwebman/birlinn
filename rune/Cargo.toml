@@ -34,7 +34,7 @@ icu_experimental = { version = "0.7", optional = true }
 rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", optional = true, default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", optional = true, default-features = false, features = ["wgpu-metal-fallback", "macos-standard-menus"] }
+rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", optional = true, default-features = false, features = ["metal-backend", "macos-standard-menus"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { version = "=0.2.130", optional = true }

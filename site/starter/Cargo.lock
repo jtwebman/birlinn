@@ -210,6 +210,7 @@ dependencies = [
  "rune-gpu",
  "rune-image",
  "rune-layout",
+ "rune-media",
  "rune-motion",
  "rune-objc",
  "rune-paint",
@@ -352,6 +353,21 @@ version = "0.0.1"
 source = "git+https://github.com/jtwebman/rune?rev=ccadc3955e009a0d3e08c62f49ffe9dc93aadad3#ccadc3955e009a0d3e08c62f49ffe9dc93aadad3"
 
 [[package]]
+name = "rune-media"
+version = "0.0.1"
+source = "git+https://github.com/jtwebman/rune?rev=ccadc3955e009a0d3e08c62f49ffe9dc93aadad3#ccadc3955e009a0d3e08c62f49ffe9dc93aadad3"
+dependencies = [
+ "bytemuck",
+ "libc",
+ "rune-core",
+ "rune-gpu",
+ "rune-image",
+ "rune-objc",
+ "rune-staging",
+ "rune-win32",
+]
+
+[[package]]
 name = "rune-motion"
 version = "0.1.0"
 source = "git+https://github.com/jtwebman/rune?rev=ccadc3955e009a0d3e08c62f49ffe9dc93aadad3#ccadc3955e009a0d3e08c62f49ffe9dc93aadad3"
@@ -403,6 +419,7 @@ dependencies = [
  "rune-core",
  "rune-gpu",
  "rune-image",
+ "rune-media",
  "rune-motion",
  "rune-objc",
  "rune-paint",
