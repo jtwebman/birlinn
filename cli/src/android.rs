@@ -114,7 +114,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") {
+    if has("notifications") || has("sharing") || has("android-context") {
         host = host.replace("// binding: ", "");
     }
     if has("notifications") {

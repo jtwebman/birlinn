@@ -22,6 +22,8 @@ network = []
 files = ["dep:birlinn-dialogs"]
 photos = ["dep:birlinn-dialogs"]
 sharing = ["dep:jni", "rune/desktop-shell"]
+# Sets ndk-context's Android context, which crates such as cpal read to reach the JVM.
+android-context = ["dep:jni", "dep:ndk-context"]
 
 [dependencies]
 birlinn = { path = "..", features = ["plugins"] }
@@ -30,6 +32,7 @@ rune-notify = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21.1", optional = true }
+ndk-context = { version = "0.1.1", optional = true }
 
 [target.'cfg(any(target_os = "windows",target_os = "macos",target_os = "linux"))'.dependencies]
 birlinn-dialogs = { path = "dialogs", optional = true }
