@@ -27,8 +27,8 @@ android-context = ["dep:jni", "dep:ndk-context"]
 
 [dependencies]
 birlinn = { path = "..", features = ["plugins"] }
-rune = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", default-features = false }
-rune-notify = { git = "https://github.com/jtwebman/rune", rev = "ccadc3955e009a0d3e08c62f49ffe9dc93aadad3", optional = true }
+rune = { git = "https://github.com/jtwebman/rune", rev = "524e234c44cdb0ee55c311e1fdaac713270fbd7f", default-features = false }
+rune-notify = { git = "https://github.com/jtwebman/rune", rev = "524e234c44cdb0ee55c311e1fdaac713270fbd7f", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21.1", optional = true }
