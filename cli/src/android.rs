@@ -114,8 +114,11 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") || has("android-context") {
+    if has("notifications") || has("sharing") {
         host = host.replace("// binding: ", "");
+    }
+    if has("android-context") {
+        host = host.replace("// context: ", "");
     }
     if has("notifications") {
         host = host.replace("// notifications: ", "");
@@ -182,6 +185,22 @@ fn compile(p: &Project, sdk: &Android, abi: &str, stage: &Path) -> Result<()> {
     )
 }
 
+/// Names the generated build folder by every feature that changes generated native sources.
+fn variant(features: &[String]) -> String {
+    let variant = PERMISSIONS
+        .iter()
+        .map(|(f, _)| *f)
+        .chain(["sharing", "android-context"])
+        .filter(|s| features.iter().any(|f| f == s))
+        .collect::<Vec<_>>()
+        .join("-");
+    if variant.is_empty() {
+        "base".into()
+    } else {
+        variant
+    }
+}
+
 fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
     let sdk = Android::find()?;
     let t = triple(abi)?;
@@ -195,19 +214,11 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
     };
     let stage_profile = if p.opt.compact { p.profile() } else { mode };
     // Keep each set of generated native sources isolated, including a return to no features.
-    let variant = PERMISSIONS
-        .iter()
-        .map(|(f, _)| *f)
-        .chain(["sharing"])
-        .filter(|s| features.iter().any(|f| f == s))
-        .collect::<Vec<_>>()
-        .join("-");
-    let variant = if variant.is_empty() { "base" } else { &variant };
     let stage = p
         .target
         .join("birlinn/android")
         .join(&p.id)
-        .join(format!("{abi}-{stage_profile}-{variant}"));
+        .join(format!("{abi}-{stage_profile}-{}", variant(&features)));
     compile(p, &sdk, abi, &stage)?;
     generate(p, &m, &stage, &features)?;
     let mut gradle = sdk.command(&sdk.gradle);
@@ -440,5 +451,11 @@ mod tests {
             permissions(&[], true).into_iter().next().unwrap(),
             "android.permission.INTERNET"
         );
+    }
+    #[test]
+    fn every_source_feature_names_its_build_folder() {
+        assert_eq!(variant(&[]), "base");
+        let f = ["android-context", "sharing", "notifications"].map(str::to_owned);
+        assert_eq!(variant(&f), "notifications-sharing-android-context");
     }
 }

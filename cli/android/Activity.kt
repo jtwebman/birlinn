@@ -7,8 +7,12 @@ import dev.rune.RuneActivity
 class BirlinnActivity : RuneActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Os.setenv("BIRLINN_FILES", filesDir.absolutePath, true)
+        // context: System.loadLibrary(nativeLibraryName())
+        // context: bindContext()
         super.onCreate(savedInstanceState)
     }
+
+    // context: private external fun bindContext()
 
     // probes: private val probes by lazy { listOf<Probe>(/* PROBES */) }
     // binding: private external fun bindHost(active: Boolean)

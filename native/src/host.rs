@@ -4,16 +4,13 @@ use jni::{JNIEnv, objects::JObject};
 static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
     std::sync::Mutex::new(None);
 
+#[cfg(any(feature = "sharing", feature = "notifications"))]
 #[unsafe(no_mangle)]
 extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
-    #[allow(unused_mut, reason = "only android-context borrows it mutably")] mut env: JNIEnv,
+    env: JNIEnv,
     activity: JObject,
     active: jni::sys::jboolean,
 ) {
-    #[cfg(feature = "android-context")]
-    if active != 0 {
-        android_context(&mut env, &activity);
-    }
     let Ok(vm) = env.get_java_vm() else { return };
     #[cfg(feature = "notifications")]
     // SAFETY: this is an instance method called by BirlinnActivity on the JVM UI thread.
@@ -36,37 +33,44 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
         };
     }
 }
-#[cfg(feature = "android-context")]
-static APPLICATION: std::sync::OnceLock<jni::objects::GlobalRef> = std::sync::OnceLock::new();
 
-/// Gives ndk-context the JVM and the application context once, which outlives every activity.
+/// Gives ndk-context the JVM and the application context, which outlives every activity, once.
+/// BirlinnActivity calls this from onCreate before Rune starts the app.
 #[cfg(feature = "android-context")]
-fn android_context(env: &mut JNIEnv, activity: &JObject) {
-    if APPLICATION.get().is_some() {
-        return;
-    }
-    let Ok(application) = env
-        .call_method(
-            activity,
-            "getApplicationContext",
-            "()Landroid/content/Context;",
-            &[],
-        )
-        .and_then(|value| value.l())
-        .and_then(|context| env.new_global_ref(context))
-    else {
-        return;
-    };
-    let Ok(vm) = env.get_java_vm() else { return };
-    let context = APPLICATION.get_or_init(|| application);
-    // SAFETY: the JavaVM pointer lives for the process, and the global reference is kept in
-    // APPLICATION for the process, so both stay valid as ndk-context requires.
-    unsafe {
-        ndk_context::initialize_android_context(
-            vm.get_java_vm_pointer().cast(),
-            context.as_obj().as_raw().cast(),
-        );
-    }
+#[unsafe(no_mangle)]
+extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindContext(
+    mut env: JNIEnv,
+    activity: JObject,
+) {
+    static APPLICATION: std::sync::OnceLock<Option<jni::objects::GlobalRef>> =
+        std::sync::OnceLock::new();
+    APPLICATION.get_or_init(|| {
+        let vm = env.get_java_vm().ok()?;
+        let context = env
+            .call_method(
+                &activity,
+                "getApplicationContext",
+                "()Landroid/content/Context;",
+                &[],
+            )
+            .and_then(|value| value.l())
+            .and_then(|context| env.new_global_ref(context));
+        let Ok(context) = context else {
+            // Never return to Java with the exception still pending.
+            let _ = env.exception_clear();
+            return None;
+        };
+        // SAFETY: the JavaVM pointer lives for the process, and the global reference is kept in
+        // APPLICATION for the process, so both stay valid as ndk-context requires. OnceLock runs
+        // this at most once, and a second initialization would panic.
+        unsafe {
+            ndk_context::initialize_android_context(
+                vm.get_java_vm_pointer().cast(),
+                context.as_obj().as_raw().cast(),
+            );
+        }
+        Some(context)
+    });
 }
 
 #[cfg(feature = "notifications")]

@@ -19,6 +19,7 @@ birlinn run android --features photos,location
 | `secure-storage` | `SecureStorageV1` | Worker for Keychain, Credential Manager, Android Keystore or Linux Secret Service. Unregistered on web. |
 | `notifications` | `NotificationsV1` | Requests permission and posts a local message through Rune where available. Requires Android `POST_NOTIFICATIONS`. Remote push is outside this provider. |
 | `network` | `NetworkV1` | The current network path as reported by Rune. Requires Android `ACCESS_NETWORK_STATE`. An online path does not guarantee server reachability. |
+| `android-context` | None | Android only. Sets [ndk-context](https://crates.io/crates/ndk-context) to the JVM and application context in `onCreate`, before the app starts, for crates such as cpal that call `ndk_context::android_context()`. No permission. |
 
 The table describes what the providers call. Platform services, runtime permissions and hardware determine what is available on a given device. A provider can be missing, unsupported, waiting for permission or unavailable at runtime. Check `services.availability::<C>()` and handle errors and cancellation.
 

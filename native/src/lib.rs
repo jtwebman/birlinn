@@ -66,7 +66,11 @@ pub use system::*;
 
 #[cfg(all(
     target_os = "android",
-    any(feature = "sharing", feature = "notifications")
+    any(
+        feature = "sharing",
+        feature = "notifications",
+        feature = "android-context"
+    )
 ))]
 mod host;
 
