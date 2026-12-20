@@ -285,7 +285,7 @@ Negative reductions indicate slower frames. The [paired results](results/windows
 
 ### Small vertical scroll copies on Rune dev
 
-The integration branch now pins [Rune dev ccadc3955](https://github.com/anomalyco/rune/commit/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3). We compared that build with [an experimental change to vertical copying](https://github.com/jtwebman/rune/compare/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3...2a6e75f108c0c200345d89ff4587a463dc61fb26) on a Windows x64 Core i9-12900K. The app, CLI and Lab keep upstream scheduling. See the [reproduction steps](build.md#compare-scroll-copies-and-full-repaints) and [measurements](results/windows-rune-scroll.json).
+When this was measured, the integration branch pinned [Rune dev ccadc3955](https://github.com/anomalyco/rune/commit/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3). We compared that build with [an experimental change to vertical copying](https://github.com/jtwebman/rune/compare/ccadc3955e009a0d3e08c62f49ffe9dc93aadad3...2a6e75f108c0c200345d89ff4587a463dc61fb26) on a Windows x64 Core i9-12900K. The app, CLI and Lab keep upstream scheduling. See the [reproduction steps](build.md#compare-scroll-copies-and-full-repaints) and [measurements](results/windows-rune-scroll.json).
 
 Rune copies vertically shifted pixels in batches of disjoint rows. Each batch finishes before the next starts. With a 64 px shift, one frame can need many rounds of worker synchronization. The experiment keeps an existing sequential path for Windows when the client is under 8 MiB of visible RGBA pixels and even the widest batch has less than 80 KiB per participating thread. Larger copies keep the original policy. These are trial thresholds chosen from one machine.
 
