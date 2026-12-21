@@ -132,7 +132,9 @@ pub fn dispatch(args: &[OsString]) -> Result<(), String> {
             .replace("First Birlinn app", name)
             .replace("dev.birlinn.example", &id);
         let contents = if template == "reading-list" && path == "Cargo.toml" {
-            contents.replace("[features]", "[features]\nsample-library = []")
+            contents
+                .replace("[features]", "[features]\nsample-library = []")
+                .replace("\"text-edit\"]", "\"text-edit\", \"virtual-list\"]")
         } else {
             contents
         };

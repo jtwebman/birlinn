@@ -33,11 +33,11 @@ Rune chooses a renderer **per window**. You can request CPU painting for an edit
 
 Set `RUNE_GPU_LOG=1` for a diagnostic launch. Check for a GPU selection and the reason a frame needed it. Rune’s `marks::notes()` can identify `cpu_first.needs_gpu` and the keyed element. On Windows, look for `frame.first.cpu` and `gpu.window.handed` in `rune::marks::marks()`. A CPU-painted window can still use the OS compositor.
 
-See the pinned [Rune window policy](https://github.com/jtwebman/rune/blob/524e234c44cdb0ee55c311e1fdaac713270fbd7f/crates/rune/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/jtwebman/rune/blob/524e234c44cdb0ee55c311e1fdaac713270fbd7f/crates/rune/src/platform/android/prewarm.rs) for exceptions.
+See the pinned [Rune window policy](https://github.com/anomalyco/rune/blob/63456bcc49afe3f0eb6123f08aeeee81921fc920/crates/rune-host/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/anomalyco/rune/blob/63456bcc49afe3f0eb6123f08aeeee81921fc920/crates/rune/src/platform/android/prewarm.rs) for exceptions.
 
 ## Keep the features your app uses
 
-Birlinn opts into Rune features explicitly. The app templates keep `retained-paint` and `partial-damage` for reuse between frames, `text-edit` for editable fields, and `accessibility` for platform assistive tools. Disabling those features can change behavior even when a project still compiles. The tray, file picker, sharing and secure storage integrations enable `desktop-shell` where needed. If you use Rune's native menus or other shell services directly, include `desktop-shell` on the Rune dependency for that target.
+Birlinn opts into Rune features explicitly. The app templates keep `retained-paint` and `partial-damage` for reuse between frames, `text-edit` for editable fields, and `accessibility` for platform assistive tools. Disabling those features can change behavior even when a project still compiles. Rune also gates virtual lists (`virtual-list`), CSS grid layout (`css-grid`), SVG icons (`icons`), animated images (`animated`) and drag previews (`app-drag`) behind features that `default-features = false` turns off; their APIs still compile and do nothing. `desktop-shell` turns on `css-grid`, `icons` and `app-drag`, so a view can work on a desktop target and not on Android. Text hinting (`autohint`, `tt-hinting`) and Apple shaping (`aat`) are off too. The reading-list template adds `virtual-list`, and Lab adds `virtual-list` and `icons`. The tray, file picker, sharing and secure storage integrations enable `desktop-shell` where needed. If you use Rune's native menus or other shell services directly, include `desktop-shell` on the Rune dependency for that target.
 
 ## Measure when to switch
 

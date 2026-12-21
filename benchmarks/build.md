@@ -209,7 +209,7 @@ In `target/benchbooks` run `birlinn build macos --compact --features sample-libr
 For upstream Rune, copy the project without its `target` folder, add `virtual-list` to the shared Rune features and point both Rune packages at a local checkout.
 
 ```toml
-[patch."https://github.com/jtwebman/rune"]
+[patch."https://github.com/anomalyco/rune"]
 rune = { path = "../rune-dev/crates/rune" }
 rune-notify = { path = "../rune-dev/crates/rune-notify" }
 ```
@@ -307,7 +307,7 @@ git -C target/paint-rune apply ../../benchmarks/windows-threads.patch
 Copy-Item benchmarks/paint_window.rs target/paintbooks/src/bin/paint_window.rs
 @'
 
-[patch."https://github.com/jtwebman/rune"]
+[patch."https://github.com/anomalyco/rune"]
 rune = { path = "../paint-rune/crates/rune" }
 rune-notify = { path = "../paint-rune/crates/rune-notify" }
 '@ | Add-Content -Encoding ascii target/paintbooks/Cargo.toml
