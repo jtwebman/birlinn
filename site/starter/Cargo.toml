@@ -20,7 +20,7 @@ rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb612
 rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["cpu-boot"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["metal-backend"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["metal-backend", "aat"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["x11", "wayland-csd-title"] }
