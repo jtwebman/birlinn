@@ -10,6 +10,7 @@ import android.hardware.camera2.CameraManager
 import android.view.Surface
 import android.view.TextureView
 import android.view.ViewGroup
+import android.view.WindowManager
 
 class CameraProbe(host: BirlinnActivity) : Probe(host, 1, Manifest.permission.CAMERA) {
     private val manager = host.getSystemService(CameraManager::class.java)
@@ -27,6 +28,7 @@ class CameraProbe(host: BirlinnActivity) : Probe(host, 1, Manifest.permission.CA
             .setView(preview)
             .setPositiveButton(android.R.string.ok, null)
             .create()
+        window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
         dialog = window
         window.setOnDismissListener { if (window === dialog) finish(READY) }
         preview.surfaceTextureListener = object : TextureView.SurfaceTextureListener {

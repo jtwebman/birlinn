@@ -27,8 +27,8 @@ android-context = ["dep:jni", "dep:ndk-context"]
 
 [dependencies]
 birlinn = { path = "..", features = ["plugins"] }
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["full-runtime"] }
-rune-notify = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", optional = true }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["full-runtime"] }
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21.1", optional = true }

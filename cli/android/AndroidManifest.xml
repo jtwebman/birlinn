@@ -5,6 +5,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".BirlinnActivity" android:exported="true"
             android:launchMode="singleTop" android:windowSoftInputMode="adjustNothing"
+            android:hardwareAccelerated="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|density|locale|layoutDirection">
             <meta-data android:name="dev.rune.lib_name" android:value="{{lib}}" />
             <intent-filter>

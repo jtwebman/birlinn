@@ -29,11 +29,12 @@ Rune chooses a renderer **per window**. You can request CPU painting for an edit
 - **Windows and Linux** can switch the entire window to the GPU for a shader, native surface or other required GPU feature. Transparent windows, a device already in use or a pinned adapter can also affect selection. Some effects, including blur and rotated layers, can lose visual detail on the CPU. Check the result visually and budget for the whole window to stay on the GPU after a switch.
 - **macOS** stays on the CPU with `Only`. Choose `auto` or `gpu` up front for a window that needs Metal effects.
 - **Android and iOS** keep their mobile GPU paths. On Android, `Only` skips automatic GPU prewarming. The surface still needs a GPU renderer. iOS ignores this desktop choice.
+- **The Android activity window** draws in software; Rune's own surface still uses the GPU. The generated activity sets `android:hardwareAccelerated="false"` because a hardware window renders a frame for each step of the soft keyboard animation and then keeps two extra full-screen buffers, about 20 MB on a 1080x2400 phone. Dialogs and popups opened from the activity draw in software too. The camera preview dialog turns hardware drawing back on for its own window with `window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)` before `show()`, since a `TextureView` needs it. Do the same for any dialog you add that hosts a `TextureView`, `WebView` or another view that needs hardware drawing.
 - **Web** keeps its own configuration. Separate canvases can select different policies when created. A canvas with an established rendering context has separate constraints from a desktop window.
 
 Set `RUNE_GPU_LOG=1` for a diagnostic launch. Check for a GPU selection and the reason a frame needed it. Rune’s `marks::notes()` can identify `cpu_first.needs_gpu` and the keyed element. On Windows, look for `frame.first.cpu` and `gpu.window.handed` in `rune::marks::marks()`. A CPU-painted window can still use the OS compositor.
 
-See the pinned [Rune window policy](https://github.com/anomalyco/rune/blob/63456bcc49afe3f0eb6123f08aeeee81921fc920/crates/rune-host/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/anomalyco/rune/blob/63456bcc49afe3f0eb6123f08aeeee81921fc920/crates/rune/src/platform/android/prewarm.rs) for exceptions.
+See the pinned [Rune window policy](https://github.com/anomalyco/rune/blob/06c053ee25b9c39dbb2510f71d6378f7b3747d4e/crates/rune-host/src/window/cpu_first.rs) and [Android prewarming code](https://github.com/anomalyco/rune/blob/06c053ee25b9c39dbb2510f71d6378f7b3747d4e/crates/rune/src/platform/android/prewarm.rs) for exceptions.
 
 ## Keep the features your app uses
 
