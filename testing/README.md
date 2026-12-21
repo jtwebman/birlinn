@@ -145,10 +145,16 @@ For structured input pipe a JSON action to `birlinn ui act -`.
 | `swipe up` | `{"action":"swipe","role":"ListView","direction":"up"}` |
 
 Selectors must match one enabled control. Improve the app's accessible labels when a name
-and role are ambiguous. Text entry requires one focused, non-password text field and accepts
-1 to 80 ASCII letters, digits or spaces per action. Android Back may exit the app.
-Password fields are redacted or omitted. Other values, labels and input can appear in traces
-and caches. Keep test artifacts private and use synthetic data.
+and role are ambiguous. Text entry requires one focused text field and accepts 1 to 80 ASCII
+letters, digits, spaces, `@`, `.` or `_` per action. Android Back may exit the app.
+On Android a password field keeps its label and `"password": true` but never its text, and
+takes typed input; desktop and Apple adapters omit password fields. Typed text, a password
+included, appears in traces, as do other values and labels. Keep test artifacts private and
+use test accounts and synthetic data.
+
+On Android, controls under the soft keyboard are clipped to the part above its top edge and
+left out when it covers them, so taps aim above it. Right after a tap on a field the keyboard
+may still be sliding in; `wait` before tapping near the bottom. Close it with `back`.
 
 ## Write and reproduce properties
 
@@ -170,6 +176,13 @@ def check(before, action, screen):
     if before is not None and current["checked"] == favorite(before)["checked"]:
         raise AssertionError("Favorite did not toggle")
 ```
+
+A scripted journey can offer one action per screen. Two actions exist only for journeys:
+`{"action": "wait"}` observes again after half a second, for a screen still loading, and
+`{"action": "stop"}` ends the journey as passed once its goal is on screen. `--steps` then
+bounds the journey, and more than 40 waits in a row fail it. `check` sees each wait like any
+other action. A replay runs recorded waits and also waits, as its spec offers, for a slower
+screen to offer the next recorded action.
 
 The runner calls `check(None, None, screen)` on launch and `check(before, action, screen)`
 after each action. Raise `AssertionError` with a stable message for a broken property.

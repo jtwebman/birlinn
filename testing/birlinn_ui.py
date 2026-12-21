@@ -14,8 +14,9 @@ import time
 from xml.etree import ElementTree as ET
 
 
-def controls(xml, package):
-    """Return visible controls in reading order. Keep touch geometry local to the driver."""
+def controls(xml, package, keyboard=None):
+    """Return visible controls in reading order. Keep touch geometry local to the driver.
+    Controls under the soft keyboard's top edge are clipped to the part above it."""
     start, end = xml.find("<hierarchy"), xml.find("</hierarchy>")
     if start < 0 or end < start:
         return []
@@ -24,12 +25,14 @@ def controls(xml, package):
         if node.get("package") != package or node.get("visible-to-user") == "false":
             continue
         rect = tuple(map(int, re.findall(r"-?\d+", node.get("bounds", ""))))
+        if len(rect) == 4 and keyboard is not None and rect[3] > keyboard:
+            rect = (*rect[:3], keyboard)
         if len(rect) != 4 or rect[0] >= rect[2] or rect[1] >= rect[3]:
             continue
         role = node.get("class", "").rsplit(".", 1)[-1]
         private = node.get("password") == "true"
         text = "" if private else node.get("text", "")
-        name = "" if private else node.get("content-desc") or text
+        name = node.get("content-desc") or text
         if not name and role not in ("EditText", "ListView") and node.get("scrollable") != "true":
             continue
         item = dict(role=role, name=name, _rect=rect)
@@ -40,7 +43,9 @@ def controls(xml, package):
         for key in ("focused", "scrollable", "selected"):
             if node.get(key) == "true":
                 item[key] = True
-        if node.get("enabled") == "false" or private:
+        if private:
+            item["password"] = True
+        if node.get("enabled") == "false":
             item["disabled"] = True
         result.append(item)
     return sorted(result, key=lambda n: (n["_rect"][1], n["_rect"][0]))
@@ -59,12 +64,12 @@ def gesture(nodes, action):
         editors = [n for n in nodes if n["role"] == "EditText" and n.get("focused")
                    and not n.get("disabled")]
         if len(editors) != 1:
-            raise ValueError("Expected one focused, non-password text field")
+            raise ValueError("Expected one focused text field")
         if kind == "backspace":
             return "input keyevent KEYCODE_DEL"
         text = action["text"]
-        if not re.fullmatch(r"[a-zA-Z0-9 ]{1,80}", text):
-            raise ValueError("Use 1 to 80 ASCII letters, digits or spaces")
+        if not re.fullmatch(r"[a-zA-Z0-9 @._]{1,80}", text):
+            raise ValueError("Use 1 to 80 ASCII letters, digits, spaces, @, . or _")
         return "input text " + text.replace(" ", "%s")
     if kind not in ("tap", "swipe") or not (action.get("name") or action.get("role")):
         raise ValueError("Specify tap or swipe with a control name or role")
@@ -81,6 +86,15 @@ def gesture(nodes, action):
         raise ValueError("Expected up or down on a scrollable area")
     offset = distance if direction == "up" else -distance
     return f"input swipe {x} {y + offset} {x} {y - offset} 850"
+
+
+def keyboard_top(dump):
+    """Top of the shown input method window's touchable region in `dumpsys window InputMethod`."""
+    for window in dump.split("Window #")[1:]:
+        region = re.search(r"touchable region=SkRegion\(\(-?\d+,(-?\d+),", window)
+        if "isVisible=true" in window and region:
+            return int(region.group(1))
+    return None
 
 
 class Android:
@@ -113,10 +127,16 @@ class Android:
     def launch(self):
         self.adb("shell", "am start -W -S -n " + shlex.quote(self.activity))
 
+    def keyboard(self):
+        """Top edge of the soft keyboard when it is up. The app's own tree can't see it."""
+        return keyboard_top(self.adb("shell", "dumpsys window InputMethod"))
+
     def observe(self):
         for _ in range(3):
             self.adb("shell", self.guard)
-            nodes = controls(self.adb("exec-out", "uiautomator", "dump", "/dev/stdout"), self.package)
+            keyboard = self.keyboard()
+            nodes = controls(self.adb("exec-out", "uiautomator", "dump", "/dev/stdout"), self.package,
+                             keyboard)
             if nodes:
                 self.adb("shell", self.guard)
                 return nodes
@@ -128,6 +148,23 @@ class Android:
         command = gesture(self.observe() if nodes is None else nodes, action)
         self.adb("shell", self.guard + " && " + command)
         return self.observe()
+
+
+# Journey-only actions. A spec offers wait while the app loads and stop once its journey is done.
+WAIT = {"action": "wait"}
+STOP = {"action": "stop"}
+WAIT_SECONDS = .5
+MAX_WAITS = 40
+
+
+def perform(driver, action, nodes=None):
+    """Run one action, including wait and stop, and return the new observation."""
+    if action == WAIT:
+        time.sleep(WAIT_SECONDS)
+        return driver.observe()
+    if action == STOP:
+        return driver.observe() if nodes is None else nodes
+    return driver.act(action, nodes)
 
 
 class PropertyFailure(AssertionError):
@@ -169,6 +206,7 @@ def exercise(driver, choices, check, *, seed, steps, replay=None, journal=None, 
         screen = view(nodes)
         report["initial"] = screen
         verify(None, None, screen)
+        waits = 0
         for i in range(steps if replay is None else len(replay)):
             if replay is None:
                 options = list(choices(screen))
@@ -177,15 +215,28 @@ def exercise(driver, choices, check, *, seed, steps, replay=None, journal=None, 
                 action = rng.choice(options)
             else:
                 action = replay[i]
-                if action not in list(choices(screen)):
+                # Loading takes its own time on each run: a recorded wait always runs,
+                # and a recorded action may wait for the screen that offers it.
+                for tries in range(MAX_WAITS + 1):
+                    offered = list(choices(screen))
+                    if action == WAIT or action in offered or WAIT not in offered or tries == MAX_WAITS:
+                        break
+                    nodes = perform(driver, WAIT)
+                    screen = view(nodes)
+                if action != WAIT and action not in offered:
                     raise Diverged(f"Replay diverged before step {i + 1}")
+            waits = waits + 1 if action == WAIT else 0
+            if waits > MAX_WAITS:
+                raise AssertionError("Screen still loading")
             event = {"action": action}
             report["events"].append(event)
             save()
             before = screen
-            nodes = driver.act(action, nodes)
+            nodes = perform(driver, action, nodes)
             screen = view(nodes)
             event["screen"] = screen
+            if action == STOP:
+                break
             verify(before, action, screen)
         report["status"] = "passed"
     except Exception as error:
@@ -242,7 +293,7 @@ def run_cli(choices, check):
             nodes = driver.observe()
         else:
             action = json.load(sys.stdin) if args.json == "-" else json.loads(args.json)
-            nodes = driver.act(action)
+            nodes = perform(driver, action)
         screen = view(nodes)
         data = dict(screen=screen)
         if choices:

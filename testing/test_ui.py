@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from birlinn_ui import Android, controls, explore, gesture, view
+from birlinn_ui import Android, controls, explore, gesture, keyboard_top, view
 import reading_list
 import reading_scroll
 from ui_desktop import Linux
@@ -45,8 +45,33 @@ class Tests(unittest.TestCase):
             gesture(nodes, {"action": "type", "text": "?"})
         password = controls(XML.replace('text="June"', 'text="June" password="true"'), "test")
         self.assertNotIn("June", str(password))
-        with self.assertRaises(ValueError):
-            gesture(password, {"action": "type", "text": "sample"})
+        self.assertEqual(view(password)[0], {"role": "EditText", "name": "Search", "focused": True,
+                                             "password": True})
+        self.assertEqual(gesture(password, {"action": "type", "text": "me@example.com"}),
+                         "input text me@example.com")
+
+    def test_keyboard_top_from_dumpsys(self):
+        # Trimmed from `dumpsys window InputMethod` on a Pixel 6a, keyboard shown, then hidden.
+        shown = """WINDOW MANAGER WINDOWS (dumpsys window windows)
+  Window #0 Window{1 u0 InputMethod}:
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion((0,1501,1080,2400))
+    isVisible=true
+"""
+        hidden = shown.replace("0x0", "0x8").replace("((0,1501,1080,2400))", "()").replace(
+            "isVisible=true", "isVisible=false")
+        self.assertEqual(keyboard_top(shown), 1501)
+        self.assertIsNone(keyboard_top(hidden))
+        other = "  Window #1 Window{2 u0 Other}:\n    isVisible=true\n"
+        self.assertIsNone(keyboard_top(hidden + other))
+
+    def test_keyboard_clips_and_hides_controls(self):
+        nodes = view(controls(XML, "test", keyboard=100))
+        self.assertEqual([n["name"] for n in nodes], ["Search", "All"])
+        rects = {n["name"]: n["_rect"] for n in controls(XML, "test", keyboard=100)}
+        self.assertEqual(rects["All"], (10, 80, 70, 100))
+        self.assertEqual([n["name"] for n in view(controls(XML, "test", keyboard=60))], ["Search"])
 
     def test_focus_guard_and_no_screenshots(self):
         d = Android("test", "test/.Main")
@@ -87,6 +112,37 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 explore(d, options, check, seed=0, steps=1, output=Path(tmp) / "invalid",
                         replay=[{"action": "back"}])
+
+    @patch("birlinn_ui.time.sleep")
+    def test_wait_observes_again_and_stop_ends_the_journey(self, sleep):
+        loading = [dict(role="View", name="Loading", _rect=(0, 0, 10, 10))]
+        ready = controls(XML, "test")
+        d = Mock(activity="test/.Main")
+        d.observe.side_effect = [loading, ready]
+        d.act.return_value = ready
+
+        def choices(screen):
+            if screen[0]["name"] == "Loading":
+                yield {"action": "wait"}
+            elif screen[1]["checked"]:
+                yield {"action": "stop"}
+
+        with TemporaryDirectory() as tmp:
+            trace = explore(d, choices, lambda *_: None, seed=1, steps=50,
+                            output=Path(tmp) / "run.json")
+        self.assertEqual(trace["status"], "passed")
+        self.assertEqual([e["action"]["action"] for e in trace["events"]], ["wait", "stop"])
+        d.act.assert_not_called()
+        sleep.assert_called_once()
+
+        # A replay waits for a slower load, and skips a wait the screen no longer needs.
+        for loads in (0, 2):
+            d.observe.side_effect = [loading] * (loads + 1) + [ready] * 3
+            with TemporaryDirectory() as tmp:
+                again = explore(d, choices, lambda *_: None, seed=1, steps=50,
+                                output=Path(tmp) / "replay.json",
+                                replay=[e["action"] for e in trace["events"]])
+            self.assertEqual(again["status"], "passed")
 
     def test_reading_list_rejects_stale_results(self):
         screen = [dict(role="EditText", name="Search books", value="June")]

@@ -6,7 +6,7 @@ from pathlib import Path
 import runpy
 import sys
 
-from birlinn_ui import Android, PropertyFailure, explore, view
+from birlinn_ui import Android, PropertyFailure, explore, perform, view
 from ui_tools import encode, reduce_failure, revision, update_screen
 
 PRESETS = ("reading-list", "reading-scroll")
@@ -105,7 +105,7 @@ def interact(driver, args):
                     or state.get("target") != target or state.get("screen") != view(nodes)
                     or state.get("revision") != revision(view(nodes))):
                 raise ValueError("The screen changed. Observe again before acting")
-        nodes = driver.act(action(args), nodes)
+        nodes = perform(driver, action(args), nodes)
     screen = view(nodes)
     data = update_screen(args.state, target, screen)
     if choices:
