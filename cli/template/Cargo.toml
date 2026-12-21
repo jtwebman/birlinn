@@ -26,23 +26,23 @@ hot = ["rune/hot"]
 tooling = ["rune/tooling", "rune/png"]
 
 [dependencies]
-birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "673992b0f64fd82f4d2588bcf8440fe9c2618469", features = ["plugins"] }
-birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "673992b0f64fd82f4d2588bcf8440fe9c2618469" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint", "text-edit"] }
+birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "82c821e2f00c2b6c41bfd5167cbcf959f871adc8", features = ["plugins"] }
+birlinn-native = { git = "https://github.com/jtwebman/birlinn", rev = "82c821e2f00c2b6c41bfd5167cbcf959f871adc8" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint", "text-edit"] }
 
 # Compile the software renderer only for the supported desktop targets.
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["cpu-boot"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["cpu-boot"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["metal-backend", "aat"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["metal-backend", "aat"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["x11", "wayland-csd-title"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.130"
-rune = { git = "https://github.com/anomalyco/rune", rev = "63456bcc49afe3f0eb6123f08aeeee81921fc920", default-features = false, features = ["webgl", "web-browser"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "06c053ee25b9c39dbb2510f71d6378f7b3747d4e", default-features = false, features = ["webgl", "web-browser"] }
 
 [profile.dev]
 debug = 0
