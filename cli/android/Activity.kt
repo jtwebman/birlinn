@@ -10,6 +10,7 @@ class BirlinnActivity : RuneActivity() {
         // context: System.loadLibrary(nativeLibraryName())
         // context: bindContext()
         super.onCreate(savedInstanceState)
+        // push: BirlinnPush.ask()
     }
 
     // context: private external fun bindContext()

@@ -44,3 +44,4 @@ android {
     }
     packaging { jniLibs { keepDebugSymbols += ['**/*.so'] } }
 }
+// push: dependencies { implementation 'com.google.firebase:firebase-messaging:26.0.3' }

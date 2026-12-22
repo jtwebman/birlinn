@@ -22,6 +22,8 @@ network = []
 files = ["dep:birlinn-dialogs"]
 photos = ["dep:birlinn-dialogs"]
 sharing = ["dep:jni", "rune/desktop-shell"]
+# FCM's push token on Android, from firebase-messaging; the CLI needs BIRLINN_GOOGLE_SERVICES.
+push = ["dep:jni"]
 # Sets ndk-context's Android context, which crates such as cpal read to reach the JVM.
 android-context = ["dep:jni", "dep:ndk-context"]
 

@@ -32,8 +32,27 @@ fn permissions(features: &[String], internet: bool) -> BTreeSet<String> {
         .chain(internet.then(|| "android.permission.INTERNET".to_owned()))
         .collect()
 }
-pub fn report(features: &[String], internet: bool) {
-    let list = permissions(features, internet);
+/// What the merged manifest holds: the app's own permissions and, with push, those
+/// firebase-messaging and the libraries it pulls in add.
+fn merged(features: &[String], internet: bool, id: &str) -> BTreeSet<String> {
+    let mut list = permissions(features, internet);
+    if features.iter().any(|f| f == "push") {
+        list.extend(
+            [
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.WAKE_LOCK",
+                "com.google.android.c2dm.permission.RECEIVE",
+            ]
+            .map(str::to_owned),
+        );
+        list.insert(format!("{id}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"));
+    }
+    list
+}
+pub fn report(features: &[String], internet: bool, id: &str) {
+    let list = merged(features, internet, id);
     if list.is_empty() {
         println!("Android permissions: none")
     }
@@ -52,7 +71,6 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             "settings.gradle",
             include_str!("../android/settings.gradle"),
         ),
-        ("build.gradle", include_str!("../android/build.gradle")),
         (
             "gradle.properties",
             include_str!("../android/gradle.properties"),
@@ -60,6 +78,25 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     ] {
         fs::write(stage.join(path), text).map_err(io)?;
     }
+    let mut gradle = include_str!("../android/build.gradle").to_owned();
+    let mut services = String::new();
+    if has("push") {
+        let file = env::var_os("BIRLINN_GOOGLE_SERVICES").ok_or(
+            "the push feature needs BIRLINN_GOOGLE_SERVICES, the path to the Firebase project's google-services.json",
+        )?;
+        let json = fs::read_to_string(&file)
+            .map_err(|e| format!("BIRLINN_GOOGLE_SERVICES {} ({e})", file.display()))?;
+        let values = stage.join("res/values");
+        fs::create_dir_all(&values).map_err(io)?;
+        fs::write(
+            values.join("google-services.xml"),
+            firebase_values(&json, &p.id)?,
+        )
+        .map_err(io)?;
+        gradle = gradle.replace("// push: ", "");
+        services += r#"<service android:name=".BirlinnPushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>"#;
+    }
+    fs::write(stage.join("build.gradle"), gradle).map_err(io)?;
     let res = stage.join("res/drawable-nodpi");
     fs::create_dir_all(&res).map_err(io)?;
     fs::copy(&p.icon, res.join("birlinn.png"))
@@ -82,6 +119,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     }
     let manifest = include_str!("../android/AndroidManifest.xml")
         .replace("<!-- PERMISSIONS -->", &tags)
+        .replace("<!-- SERVICES -->", &services)
         .replace("{{lib}}", &p.lib)
         .replace("{{name}}", &crate::escape(&p.name));
     fs::write(stage.join("AndroidManifest.xml"), manifest).map_err(io)?;
@@ -126,7 +164,59 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     if has("sharing") {
         host = host.replace("/* SHARE */", include_str!("../android/share.kt"));
     }
+    if has("push") {
+        fs::copy(
+            m.directory("birlinn-native")?
+                .join("android/PushService.kt"),
+            kotlin.join("PushService.kt"),
+        )
+        .map_err(io)?;
+        host = host.replace("// push: ", "");
+    }
     fs::write(kotlin.join("Activity.kt"), host).map_err(io)
+}
+
+/// The string resources Google's gradle plugin would make from google-services.json, for the
+/// Android client whose package is `id`; Firebase starts from them.
+fn firebase_values(json: &str, id: &str) -> Result<String> {
+    let doc: serde_json::Value =
+        serde_json::from_str(json).map_err(|e| format!("google-services.json: {e}"))?;
+    let client = doc["client"]
+        .as_array()
+        .and_then(|clients| {
+            clients.iter().find(|c| {
+                c["client_info"]["android_client_info"]["package_name"].as_str() == Some(id)
+            })
+        })
+        .ok_or_else(|| format!("google-services.json has no Android client for {id}"))?;
+    let api_key = client["api_key"][0]["current_key"].as_str();
+    let required = [
+        (
+            "google_app_id",
+            client["client_info"]["mobilesdk_app_id"].as_str(),
+        ),
+        (
+            "gcm_defaultSenderId",
+            doc["project_info"]["project_number"].as_str(),
+        ),
+        ("google_api_key", api_key),
+        ("google_crash_reporting_api_key", api_key),
+        ("project_id", doc["project_info"]["project_id"].as_str()),
+    ];
+    let bucket = doc["project_info"]["storage_bucket"].as_str();
+    let mut xml = String::from("<resources>");
+    for value in required
+        .into_iter()
+        .map(|(name, value)| value.map(|v| (name, v)).ok_or(name))
+        .chain(bucket.map(|v| Ok(("google_storage_bucket", v))))
+    {
+        let (name, value) = value.map_err(|name| format!("google-services.json has no {name}"))?;
+        xml += &format!(
+            r#"<string name="{name}" translatable="false">{}</string>"#,
+            crate::escape(value)
+        );
+    }
+    Ok(xml + "</resources>")
 }
 
 pub fn check(p: &Project) -> Result<()> {
@@ -190,7 +280,7 @@ fn variant(features: &[String]) -> String {
     let variant = PERMISSIONS
         .iter()
         .map(|(f, _)| *f)
-        .chain(["sharing", "android-context"])
+        .chain(["sharing", "push", "android-context"])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
         .join("-");
@@ -219,8 +309,9 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .join("birlinn/android")
         .join(&p.id)
         .join(format!("{abi}-{stage_profile}-{}", variant(&features)));
-    compile(p, &sdk, abi, &stage)?;
+    fs::create_dir_all(&stage).map_err(io)?;
     generate(p, &m, &stage, &features)?;
+    compile(p, &sdk, abi, &stage)?;
     let mut gradle = sdk.command(&sdk.gradle);
     gradle
         .arg("-p")
@@ -253,10 +344,10 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .filter(|s| s.trim().starts_with("uses-permission"))
         .filter_map(|s| Some(s.split_once("name='")?.1.split_once('\'')?.0.to_owned()))
         .collect();
-    if actual != permissions(&features, p.internet) {
+    let expected = merged(&features, p.internet, &p.id);
+    if actual != expected {
         return Err(format!(
-            "unexpected merged permissions {actual:?}, expected {:?}",
-            permissions(&features, p.internet)
+            "unexpected merged permissions {actual:?}, expected {expected:?}"
         ));
     }
     if !p.opt.production {
@@ -453,9 +544,49 @@ mod tests {
         );
     }
     #[test]
+    fn firebase_values_come_from_the_apps_own_client() {
+        let json = r#"{
+            "project_info": {"project_number": "123", "project_id": "demo", "storage_bucket": "demo.appspot.com"},
+            "client": [
+                {"client_info": {"mobilesdk_app_id": "1:123:android:other", "android_client_info": {"package_name": "dev.other"}},
+                 "api_key": [{"current_key": "other-key"}]},
+                {"client_info": {"mobilesdk_app_id": "1:123:android:app", "android_client_info": {"package_name": "dev.app"}},
+                 "api_key": [{"current_key": "a&b"}]}
+            ]
+        }"#;
+        let xml = firebase_values(json, "dev.app").unwrap();
+        assert!(xml.contains(
+            r#"<string name="google_app_id" translatable="false">1:123:android:app</string>"#
+        ));
+        assert!(
+            xml.contains(r#"<string name="gcm_defaultSenderId" translatable="false">123</string>"#)
+        );
+        assert!(
+            xml.contains(r#"<string name="google_api_key" translatable="false">a&amp;b</string>"#)
+        );
+        assert!(!xml.contains("other"));
+        assert!(firebase_values(json, "dev.missing").is_err());
+        let bucketless = json.replace(r#", "storage_bucket": "demo.appspot.com""#, "");
+        let xml = firebase_values(&bucketless, "dev.app").unwrap();
+        assert!(!xml.contains("google_storage_bucket"));
+        assert!(xml.contains("project_id"));
+    }
+    #[test]
+    fn push_expects_what_firebase_merges_in() {
+        let push = ["push".to_owned()];
+        let list = merged(&push, false, "dev.app");
+        assert!(list.contains("com.google.android.c2dm.permission.RECEIVE"));
+        assert!(list.contains("dev.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"));
+        assert!(
+            permissions(&push, false).is_empty(),
+            "the manifest itself asks for none"
+        );
+        assert_eq!(merged(&[], true, "dev.app"), permissions(&[], true));
+    }
+    #[test]
     fn every_source_feature_names_its_build_folder() {
         assert_eq!(variant(&[]), "base");
-        let f = ["android-context", "sharing", "notifications"].map(str::to_owned);
-        assert_eq!(variant(&f), "notifications-sharing-android-context");
+        let f = ["android-context", "push", "sharing", "notifications"].map(str::to_owned);
+        assert_eq!(variant(&f), "notifications-sharing-push-android-context");
     }
 }

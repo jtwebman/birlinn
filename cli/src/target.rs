@@ -128,7 +128,7 @@ pub fn dispatch(cmd: &str, platform: &str, args: &[String]) -> Result<()> {
             }
         );
         if platform == "android" {
-            android::report(&features, p.internet)
+            android::report(&features, p.internet, &p.id)
         } else {
             println!(
                 "Provider availability depends on the host. No Android manifest on this target."
