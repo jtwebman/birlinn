@@ -1,5 +1,6 @@
 package dev.birlinn.host
 
+import android.content.Intent
 import android.os.Bundle
 import android.system.Os
 import dev.rune.RuneActivity
@@ -11,7 +12,10 @@ class BirlinnActivity : RuneActivity() {
         // context: bindContext()
         super.onCreate(savedInstanceState)
         // push: BirlinnPush.ask()
+        // push: if (savedInstanceState == null) BirlinnPush.tapped(intent)
     }
+
+    // push: override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); BirlinnPush.tapped(intent) }
 
     // context: private external fun bindContext()
 
