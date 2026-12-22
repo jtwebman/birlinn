@@ -88,9 +88,16 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .map_err(|e| format!("BIRLINN_GOOGLE_SERVICES {} ({e})", file.display()))?;
         let values = stage.join("res/values");
         fs::create_dir_all(&values).map_err(io)?;
+        let key = match env::var("BIRLINN_GOOGLE_API_KEY_INDEX") {
+            Ok(index) => index
+                .parse()
+                .map_err(|e| format!("BIRLINN_GOOGLE_API_KEY_INDEX {index:?} ({e})"))?,
+            Err(env::VarError::NotPresent) => 0,
+            Err(e) => return Err(format!("BIRLINN_GOOGLE_API_KEY_INDEX ({e})")),
+        };
         fs::write(
             values.join("google-services.xml"),
-            firebase_values(&json, &p.id)?,
+            firebase_values(&json, &p.id, key)?,
         )
         .map_err(io)?;
         gradle = gradle.replace("// push: ", "");
@@ -177,8 +184,10 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
 }
 
 /// The string resources Google's gradle plugin would make from google-services.json, for the
-/// Android client whose package is `id`; Firebase starts from them.
-fn firebase_values(json: &str, id: &str) -> Result<String> {
+/// Android client whose package is `id`; Firebase starts from them. The plugin takes the
+/// client's first API key; `key`, counted from 0, picks another, for a project whose first key
+/// may not call Firebase Installations.
+fn firebase_values(json: &str, id: &str, key: usize) -> Result<String> {
     let doc: serde_json::Value =
         serde_json::from_str(json).map_err(|e| format!("google-services.json: {e}"))?;
     let client = doc["client"]
@@ -189,7 +198,9 @@ fn firebase_values(json: &str, id: &str) -> Result<String> {
             })
         })
         .ok_or_else(|| format!("google-services.json has no Android client for {id}"))?;
-    let api_key = client["api_key"][0]["current_key"].as_str();
+    let api_key = client["api_key"][key]["current_key"]
+        .as_str()
+        .ok_or_else(|| format!("google-services.json's client for {id} has no API key {key}"))?;
     let required = [
         (
             "google_app_id",
@@ -199,8 +210,8 @@ fn firebase_values(json: &str, id: &str) -> Result<String> {
             "gcm_defaultSenderId",
             doc["project_info"]["project_number"].as_str(),
         ),
-        ("google_api_key", api_key),
-        ("google_crash_reporting_api_key", api_key),
+        ("google_api_key", Some(api_key)),
+        ("google_crash_reporting_api_key", Some(api_key)),
         ("project_id", doc["project_info"]["project_id"].as_str()),
     ];
     let bucket = doc["project_info"]["storage_bucket"].as_str();
@@ -551,10 +562,10 @@ mod tests {
                 {"client_info": {"mobilesdk_app_id": "1:123:android:other", "android_client_info": {"package_name": "dev.other"}},
                  "api_key": [{"current_key": "other-key"}]},
                 {"client_info": {"mobilesdk_app_id": "1:123:android:app", "android_client_info": {"package_name": "dev.app"}},
-                 "api_key": [{"current_key": "a&b"}]}
+                 "api_key": [{"current_key": "a&b"}, {"current_key": "second"}]}
             ]
         }"#;
-        let xml = firebase_values(json, "dev.app").unwrap();
+        let xml = firebase_values(json, "dev.app", 0).unwrap();
         assert!(xml.contains(
             r#"<string name="google_app_id" translatable="false">1:123:android:app</string>"#
         ));
@@ -565,9 +576,15 @@ mod tests {
             xml.contains(r#"<string name="google_api_key" translatable="false">a&amp;b</string>"#)
         );
         assert!(!xml.contains("other"));
-        assert!(firebase_values(json, "dev.missing").is_err());
+        let second = firebase_values(json, "dev.app", 1).unwrap();
+        assert!(
+            second
+                .contains(r#"<string name="google_api_key" translatable="false">second</string>"#)
+        );
+        assert!(firebase_values(json, "dev.app", 2).is_err());
+        assert!(firebase_values(json, "dev.missing", 0).is_err());
         let bucketless = json.replace(r#", "storage_bucket": "demo.appspot.com""#, "");
-        let xml = firebase_values(&bucketless, "dev.app").unwrap();
+        let xml = firebase_values(&bucketless, "dev.app", 0).unwrap();
         assert!(!xml.contains("google_storage_bucket"));
         assert!(xml.contains("project_id"));
     }
