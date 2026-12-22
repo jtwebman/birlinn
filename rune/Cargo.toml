@@ -19,10 +19,10 @@ tray = ["dep:birlinn", "birlinn/plugins", "dep:rune", "rune/dbus", "rune/desktop
 web = ["dep:rune", "dep:wasm-bindgen", "dep:web-sys", "rune/webgl", "rune/web-browser"]
 
 [dependencies]
-rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", optional = true }
+rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", optional = true }
 iso_currency = { version = "0.7", optional = true }
 birlinn = { path = "..", optional = true }
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", optional = true, default-features = false, features = ["accessibility", "embedded-fonts"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", optional = true, default-features = false, features = ["accessibility", "embedded-fonts"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 icu_calendar = { version = "2.4", optional = true }
@@ -31,21 +31,21 @@ icu_locale = { version = "2.4", optional = true }
 icu_experimental = { version = "0.7", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", optional = true, default-features = false, features = ["x11", "wayland-csd-title"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", optional = true, default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", optional = true, default-features = false, features = ["metal-backend", "macos-standard-menus"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", optional = true, default-features = false, features = ["metal-backend", "macos-standard-menus"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { version = "=0.2.130", optional = true }
 web-sys = { version = "0.3", optional = true, features = ["Window", "Document", "Element", "HtmlCanvasElement", "FormData", "HtmlFormElement", "Event", "EventTarget"] }
 
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dev-dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", default-features = false, features = ["cpu-boot"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", default-features = false, features = ["cpu-boot"] }
 
 # PNG decoding is only needed by the native example's app and tray icons.
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe770668b5e5eae4ef579a07049b28ad80a062bc", default-features = false, features = ["png"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "703c46f814d954ba385e0b53ba13188f3d7714c9", default-features = false, features = ["png"] }
 
 [[example]]
 name = "signal"
