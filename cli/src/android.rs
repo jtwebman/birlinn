@@ -126,6 +126,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     }
     let manifest = include_str!("../android/AndroidManifest.xml")
         .replace("<!-- PERMISSIONS -->", &tags)
+        .replace("<!-- SCHEMES -->", &url_filters(&p.schemes))
         .replace("<!-- SERVICES -->", &services)
         .replace("{{lib}}", &p.lib)
         .replace("{{name}}", &crate::escape(&p.name));
@@ -506,9 +507,43 @@ pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
     }
 }
 
+/// An intent filter per scheme, so a link on it opens the activity, which
+/// hands it to the app (`RuneActivity`, Rune's `on_open_url`).
+fn url_filters(schemes: &[String]) -> String {
+    schemes
+        .iter()
+        .map(|scheme| {
+            format!(
+                r#"<intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="{scheme}" /></intent-filter>"#
+            )
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_filter_per_url_scheme() {
+        assert_eq!(url_filters(&[]), "");
+        let filters = url_filters(&["drops-rust".to_owned(), "x".to_owned()]);
+        assert_eq!(filters.matches("<intent-filter>").count(), 2);
+        assert!(filters.contains(r#"<data android:scheme="drops-rust" />"#));
+        for needed in [
+            "android.intent.action.VIEW",
+            "android.intent.category.DEFAULT",
+            "android.intent.category.BROWSABLE",
+        ] {
+            assert_eq!(filters.matches(needed).count(), 2, "{needed}");
+        }
+        let manifest = include_str!("../android/AndroidManifest.xml");
+        let activity =
+            &manifest[manifest.find("<activity").unwrap()..manifest.find("</activity>").unwrap()];
+        assert!(
+            activity.contains("<!-- SCHEMES -->"),
+            "the filters go in the activity"
+        );
+    }
     #[test]
     fn verifies_the_exact_resumed_host() {
         let app = "dev.birlinn.lab.dev";

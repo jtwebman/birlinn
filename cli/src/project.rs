@@ -84,6 +84,17 @@ pub fn valid_id(id: &str) -> bool {
         })
 }
 
+/// A URL scheme an app opens: a letter, then letters, digits, `+`, `-` or
+/// `.`, lowercase as Android matches them; never the web's own, which need
+/// verified app links.
+pub fn valid_scheme(scheme: &str) -> bool {
+    scheme.starts_with(|c: char| c.is_ascii_lowercase())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "+-.".contains(c))
+        && !["http", "https", "file", "content", "intent"].contains(&scheme)
+}
+
 pub struct Project {
     pub opt: Options,
     pub name: String,
@@ -97,6 +108,9 @@ pub struct Project {
     pub target: PathBuf,
     pub port: u16,
     pub internet: bool,
+    /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
+    /// the platform.
+    pub schemes: Vec<String>,
 }
 
 fn document(file: &str) -> Result<toml_edit::Document<String>> {
@@ -190,6 +204,20 @@ impl Project {
         }
         opt.features.sort();
         opt.features.dedup();
+        let mut schemes = vec![];
+        for section in ["app", profile, platform] {
+            if let Some(list) = field(section, "schemes") {
+                for entry in list.as_array().ok_or("schemes must be a list")? {
+                    let scheme = entry.as_str().ok_or("expected a URL scheme")?;
+                    if !valid_scheme(scheme) {
+                        return Err(format!("invalid URL scheme {scheme:?}"));
+                    }
+                    schemes.push(scheme.to_owned());
+                }
+            }
+        }
+        schemes.sort();
+        schemes.dedup();
         if opt.features.iter().any(|s| {
             s.is_empty()
                 || s.starts_with('-')
@@ -230,6 +258,7 @@ impl Project {
                 .map(|v| v.as_bool().ok_or("android.internet must be true or false"))
                 .transpose()?
                 .unwrap_or(false),
+            schemes,
         })
     }
     pub fn configure(&self, command: &mut Command) {
@@ -379,6 +408,14 @@ mod tests {
         assert!(Options::parse(&["--device", "a", "--emulator", "b"].map(str::to_owned)).is_err());
         for bad in ["app", "bad../a", "com.3test", "dev.a;echo", "org."] {
             assert!(!valid_id(bad));
+        }
+        for good in ["drops-rust", "x", "a1+b.c"] {
+            assert!(valid_scheme(good));
+        }
+        for bad in [
+            "", "1a", "Drops", "a b", "a\"", "https", "http", "intent", "a:b",
+        ] {
+            assert!(!valid_scheme(bad));
         }
     }
 }
