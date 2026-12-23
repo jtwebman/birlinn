@@ -306,6 +306,10 @@ fn icon_id(id: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
+/// Rune's `RuneActivity` reads the library to load from the meta-data of the component that
+/// started it, which for a launcher entry is the alias, not `BirlinnActivity`.
+const ALIAS_LIB: &str = r#"<meta-data android:name="dev.rune.lib_name" android:value="{{lib}}" />"#;
+
 /// A launcher entry for each icon, which the host switches between: the app's own icon enabled,
 /// the rest disabled.
 fn icon_aliases(ids: &[String]) -> String {
@@ -317,7 +321,7 @@ fn icon_aliases(ids: &[String]) -> String {
                 ("false", format!("@mipmap/birlinn_icon_{id}"))
             };
             format!(
-                r#"<activity-alias android:name=".AppIcon_{id}" android:enabled="{enabled}" android:exported="true" android:icon="{icon}" android:targetActivity=".BirlinnActivity">{LAUNCHER}</activity-alias>"#
+                r#"<activity-alias android:name=".AppIcon_{id}" android:enabled="{enabled}" android:exported="true" android:icon="{icon}" android:targetActivity=".BirlinnActivity">{ALIAS_LIB}{LAUNCHER}</activity-alias>"#
             )
         })
         .collect()
@@ -792,6 +796,11 @@ mod tests {
         let aliases = icon_aliases(&["default".to_owned(), "tiger_night".to_owned()]);
         assert_eq!(aliases.matches("<activity-alias ").count(), 2);
         assert_eq!(aliases.matches(LAUNCHER).count(), 2);
+        assert_eq!(
+            aliases.matches(ALIAS_LIB).count(),
+            2,
+            "each alias names the library"
+        );
         assert!(aliases.contains(
             r#"android:name=".AppIcon_default" android:enabled="true" android:exported="true" android:icon="@drawable/birlinn""#
         ));
