@@ -246,8 +246,19 @@ fn launcher_icons(dir: &Path, res: &Path) -> Result<Vec<String>> {
     ids.sort();
     let layers = res.join("drawable-nodpi");
     let mipmap = res.join("mipmap");
-    fs::create_dir_all(&layers).map_err(io)?;
-    fs::create_dir_all(&mipmap).map_err(io)?;
+    for folder in [&layers, &mipmap] {
+        fs::create_dir_all(folder).map_err(io)?;
+        for old in fs::read_dir(folder).map_err(io)? {
+            let old = old.map_err(io)?;
+            if old
+                .file_name()
+                .to_string_lossy()
+                .starts_with("birlinn_icon_")
+            {
+                fs::remove_file(old.path()).map_err(io)?;
+            }
+        }
+    }
     for id in &ids {
         if !icon_id(id) {
             return Err(format!(
@@ -796,6 +807,48 @@ mod tests {
         for bad in ["default", "Tiger", "1a", "_a", "a-b", "a.b", ""] {
             assert!(!icon_id(bad), "{bad}");
         }
+    }
+    #[test]
+    fn icon_layers_are_copied_and_a_rebuild_leaves_none_from_before() {
+        let root = env::temp_dir().join(format!("birlinn-icons-{}", std::process::id()));
+        let (dir, res) = (root.join("icons"), root.join("res"));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(dir.join("tiger")).unwrap();
+        for layer in ["foreground.png", "background.png", "monochrome.webp"] {
+            fs::write(dir.join("tiger").join(layer), layer).unwrap();
+        }
+        assert_eq!(launcher_icons(&dir, &res).unwrap(), ["default", "tiger"]);
+        let xml = fs::read_to_string(res.join("mipmap/birlinn_icon_tiger.xml")).unwrap();
+        assert!(xml.contains(
+            r#"<background android:drawable="@drawable/birlinn_icon_tiger_background" />"#
+        ));
+        assert!(xml.contains(
+            r#"<monochrome android:drawable="@drawable/birlinn_icon_tiger_monochrome" />"#
+        ));
+        fs::remove_file(dir.join("tiger/foreground.png")).unwrap();
+        fs::write(dir.join("tiger/foreground.webp"), "webp").unwrap();
+        fs::remove_file(dir.join("tiger/monochrome.webp")).unwrap();
+        launcher_icons(&dir, &res).unwrap();
+        let mut layers: Vec<_> = fs::read_dir(res.join("drawable-nodpi"))
+            .unwrap()
+            .map(|f| f.unwrap().file_name().into_string().unwrap())
+            .collect();
+        layers.sort();
+        assert_eq!(
+            layers,
+            [
+                "birlinn_icon_tiger_background.png",
+                "birlinn_icon_tiger_foreground.webp"
+            ]
+        );
+        fs::remove_file(dir.join("tiger/background.png")).unwrap();
+        assert!(
+            launcher_icons(&dir, &res).is_err(),
+            "a background is needed"
+        );
+        fs::create_dir_all(dir.join("default")).unwrap();
+        assert!(launcher_icons(&dir, &res).is_err());
+        fs::remove_dir_all(&root).unwrap();
     }
     #[test]
     fn every_source_feature_names_its_build_folder() {

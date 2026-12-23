@@ -22,8 +22,20 @@ private val appIcons = listOf(/* APP_ICONS */)
         return (points.indices step 3).joinToString(" ") { "${points[it + 1]} ${points[it + 2]}" }
     }
 
+    // An update that drops the chosen icon's alias leaves no launcher entry; the app's own comes back.
+    private fun keepAppIcon() {
+        if (appIcons.none { appIconEnabled(it) }) {
+            packageManager.setComponentEnabledSetting(appIconComponent("default"),
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP)
+        }
+    }
+
+    // Only once the task leaves the screen: a picker, chooser or Custom Tab over it stops the activity too, and
+    // switching then would close the task under them and lose their answer.
     // Enables before disabling, so the launcher never sees the app with no entry.
     private fun applyAppIcon() {
+        val tasks = getSystemService(android.app.ActivityManager::class.java).appTasks
+        if (tasks.any { it.taskInfo.taskId == taskId && it.taskInfo.isVisible }) return
         val id = pendingAppIcon() ?: return
         getSharedPreferences("birlinn", MODE_PRIVATE).edit().remove("icon.pending").apply()
         val pm = packageManager
@@ -39,12 +51,13 @@ private val appIcons = listOf(/* APP_ICONS */)
     private fun pendingAppIcon(): String? =
         getSharedPreferences("birlinn", MODE_PRIVATE).getString("icon.pending", null)?.takeIf { it in appIcons }
 
-    private fun enabledAppIcon(): String = appIcons.firstOrNull { id ->
+    private fun enabledAppIcon(): String = appIcons.firstOrNull { appIconEnabled(it) } ?: "default"
+
+    private fun appIconEnabled(id: String): Boolean =
         when (packageManager.getComponentEnabledSetting(appIconComponent(id))) {
             android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
             android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> id == "default"
             else -> false
         }
-    } ?: "default"
 
     private fun appIconComponent(id: String) = android.content.ComponentName(this, "dev.birlinn.host.AppIcon_$id")

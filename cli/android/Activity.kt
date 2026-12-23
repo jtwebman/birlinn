@@ -11,6 +11,7 @@ class BirlinnActivity : RuneActivity() {
         // context: System.loadLibrary(nativeLibraryName())
         // context: bindContext()
         super.onCreate(savedInstanceState)
+        // icons: keepAppIcon()
         // push: BirlinnPush.ask()
         // push: if (savedInstanceState == null) BirlinnPush.tapped(intent)
     }
