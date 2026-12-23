@@ -7,11 +7,26 @@ fun contactsAccess(): String {
     }
 
     fun requestContacts(): Boolean {
-        runOnUiThread {
-            getSharedPreferences("birlinn", MODE_PRIVATE).edit().putBoolean("contacts.asked", true).apply()
-            requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS), CONTACTS_REQUEST)
-        }
+        runOnUiThread { requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS), CONTACTS_REQUEST) }
         return true
+    }
+
+    // The answer comes before onResume binds the activity again, so the app hears of it there.
+    // An empty answer is a request Android cancelled: nobody was asked.
+    private var contactsAnswer = false
+
+    private fun contactsResult(results: IntArray) {
+        if (results.isNotEmpty()) {
+            getSharedPreferences("birlinn", MODE_PRIVATE).edit().putBoolean("contacts.asked", true).apply()
+        }
+        contactsAnswer = true
+    }
+
+    private fun contactsResumed() {
+        if (contactsAnswer) {
+            contactsAnswer = false
+            contactsAnswered()
+        }
     }
 
     // One row a number: contact id, name, number and 1 for a mobile label, tab separated.

@@ -41,10 +41,15 @@ pub fn contacts_access() -> ContactsAccess {
 /// Shows the system prompt for contacts access; `wake` runs once it is answered, when
 /// [`contacts_access`] reads the answer. An error when no activity is shown.
 pub fn contacts_request(wake: &rune::Waker) -> Result<(), &'static str> {
-    *WAKE
+    let mut slot = WAKE
         .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(std::sync::Arc::clone(wake));
-    request()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *slot = Some(std::sync::Arc::clone(wake));
+    let asked = request();
+    if asked.is_err() {
+        *slot = None;
+    }
+    asked
 }
 
 /// Every contact with a phone number, in the address book's order by name; empty without access.
@@ -205,7 +210,7 @@ mod tests {
     }
 
     #[test]
-    fn an_answer_wakes_the_app_once() {
+    fn an_answer_wakes_the_app_once_and_a_failed_request_never() {
         let woken = Arc::new(AtomicUsize::new(0));
         let count = Arc::clone(&woken);
         let wake: rune::Waker = Arc::new(move || {
@@ -213,6 +218,9 @@ mod tests {
         });
         assert!(contacts_request(&wake).is_err());
         assert_eq!(contacts_access(), ContactsAccess::Blocked);
+        answered();
+        assert_eq!(woken.load(Ordering::SeqCst), 0);
+        *WAKE.lock().unwrap() = Some(wake);
         answered();
         answered();
         assert_eq!(woken.load(Ordering::SeqCst), 1);

@@ -27,6 +27,7 @@ class BirlinnActivity : RuneActivity() {
     override fun onResume() {
         super.onResume()
         // binding: bindHost(true)
+        // contacts: contactsResumed()
         // probes: probes.forEach { it.resume() }
     }
 
@@ -40,7 +41,7 @@ class BirlinnActivity : RuneActivity() {
         super.onRequestPermissionsResult(code, permissions, results)
         // probes: probes.firstOrNull { it.requestCode == code }?.permissionResult()
         // notifications: notificationPermission(code, results.firstOrNull() ?: 1)
-        // contacts: if (code == CONTACTS_REQUEST) contactsAnswered()
+        // contacts: if (code == CONTACTS_REQUEST) contactsResult(results)
     }
 
     /* SHARE */
