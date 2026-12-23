@@ -127,10 +127,10 @@ fn pairs(
             })
             .collect()
     };
-    let (keys, values) = (strings(keys), strings(values));
-    let data = keys
-        .zip(values)
-        .map(|(keys, values)| keys.into_iter().zip(values).collect());
+    let data = strings(keys).and_then(|keys| {
+        let values = strings(values)?;
+        Some(keys.into_iter().zip(values).collect())
+    });
     if data.is_none() {
         let _ = env.exception_clear();
     }
