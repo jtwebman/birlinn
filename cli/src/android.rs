@@ -559,6 +559,18 @@ mod tests {
         );
     }
     #[test]
+    fn rune_can_share_files() {
+        let manifest = include_str!("../android/AndroidManifest.xml");
+        let application = &manifest
+            [manifest.find("<application").unwrap()..manifest.find("</application>").unwrap()];
+        assert!(application.contains(
+            r#"<provider android:name="dev.rune.RuneShareProvider" android:authorities="${applicationId}.rune.share""#
+        ));
+        assert!(
+            application.contains(r#"android:exported="false" android:grantUriPermissions="true""#)
+        );
+    }
+    #[test]
     fn verifies_the_exact_resumed_host() {
         let app = "dev.birlinn.lab.dev";
         let good = "topResumedActivity=ActivityRecord{123 u0 dev.birlinn.lab.dev/dev.birlinn.host.BirlinnActivity t42}";
@@ -654,6 +666,9 @@ mod tests {
     fn every_source_feature_names_its_build_folder() {
         assert_eq!(variant(&[]), "base");
         let f = ["android-context", "push", "sharing", "notifications", "web"].map(str::to_owned);
-        assert_eq!(variant(&f), "notifications-sharing-push-android-context-web");
+        assert_eq!(
+            variant(&f),
+            "notifications-sharing-push-android-context-web"
+        );
     }
 }

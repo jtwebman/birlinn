@@ -15,7 +15,7 @@ birlinn run android --features photos,location
 | `biometrics` | `BiometricsV1` | Android system prompt for a strong biometric. Requires `USE_BIOMETRIC`. `SetupRequired` means no qualifying biometric is enrolled. Only a successful match sends a value. |
 | `photos` | `PhotosV1` | Native photo picker on iOS and an image-filtered file picker elsewhere. No blanket Android media permission. |
 | `files` | `FilesV1` | Open and save sheets for user-selected file handles. Desktop builds enable Rune dialogs. |
-| `sharing` | `SharingV1` | Text chooser on Android, Rune sharing on iOS, macOS and capable browsers. Unsupported on Windows and Linux. |
+| `sharing` | `SharingV1` | Text chooser on Android, Rune sharing on iOS, macOS and capable browsers. Unsupported on Windows and Linux. Apps share files with Rune's `Tx::share` and `Share::file` directly; the Android host declares Rune's `RuneShareProvider` for it in every build. |
 | `secure-storage` | `SecureStorageV1` | Worker for Keychain, Credential Manager, Android Keystore or Linux Secret Service. Unregistered on web. |
 | `notifications` | `NotificationsV1` | Requests permission and posts a local message through Rune where available. Requires Android `POST_NOTIFICATIONS`. Remote push is outside this provider. |
 | `network` | `NetworkV1` | The current network path as reported by Rune. Requires Android `ACCESS_NETWORK_STATE`. An online path does not guarantee server reachability. |
