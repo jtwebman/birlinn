@@ -3,6 +3,7 @@ package dev.birlinn.host
 import android.content.Intent
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
 
 class BirlinnPushService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
@@ -10,11 +11,21 @@ class BirlinnPushService : FirebaseMessagingService() {
         // the next onCreate asks again.
         try { BirlinnPush.token(token) } catch (_: UnsatisfiedLinkError) { }
     }
+
+    // FCM calls this for a message with a notification payload only while the app is in the
+    // foreground, and for a data-only one at any time.
+    override fun onMessageReceived(message: RemoteMessage) {
+        val data = message.data.entries.toList()
+        try {
+            BirlinnPush.received(data.map { it.key }.toTypedArray(), data.map { it.value }.toTypedArray())
+        } catch (_: UnsatisfiedLinkError) { }
+    }
 }
 
 object BirlinnPush {
     @JvmStatic external fun token(token: String)
     @JvmStatic external fun tap(keys: Array<String>, values: Array<String>)
+    @JvmStatic external fun received(keys: Array<String>, values: Array<String>)
 
     // FCM opens the app from a tapped notification with the message's data as string extras,
     // beside its own google.* ones.
