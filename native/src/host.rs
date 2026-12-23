@@ -1,10 +1,15 @@
-//! Android-specific activity lifecycle for notifications, ACTION_SEND and web pages.
+//! Android-specific activity lifecycle for notifications, ACTION_SEND, web pages and contacts.
 use jni::{JNIEnv, objects::JObject};
-#[cfg(any(feature = "sharing", feature = "web"))]
+#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
 static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
     std::sync::Mutex::new(None);
 
-#[cfg(any(feature = "sharing", feature = "notifications", feature = "web"))]
+#[cfg(any(
+    feature = "sharing",
+    feature = "notifications",
+    feature = "web",
+    feature = "contacts"
+))]
 #[unsafe(no_mangle)]
 extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
     env: JNIEnv,
@@ -21,7 +26,7 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
             rune_notify::android::set_activity(std::ptr::null_mut());
         }
     }
-    #[cfg(any(feature = "sharing", feature = "web"))]
+    #[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
     if let Ok(mut slot) = ACTIVITY.lock() {
         *slot = if active == 0 {
             None
@@ -95,33 +100,54 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_notificationPermission(
 
 /// Calls a method of the resumed activity that takes strings and returns a boolean; false when
 /// none is resumed or the call threw.
-#[cfg(any(feature = "sharing", feature = "web"))]
+#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
 pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
-    let Ok(slot) = ACTIVITY.lock() else {
-        return false;
-    };
-    let Some((vm, weak)) = slot.as_ref() else {
-        return false;
-    };
-    let Ok(mut env) = vm.attach_current_thread() else {
-        return false;
-    };
-    let result = env.with_local_frame(8, |env| -> jni::errors::Result<bool> {
+    with_activity(method, signature, args, |_, value| value.z()) == Some(true)
+}
+
+/// Calls a method of the resumed activity that takes strings and returns a string; `None` when
+/// none is resumed, the call threw or it returned null.
+#[cfg(feature = "contacts")]
+pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<String> {
+    with_activity(method, signature, args, |env, value| {
+        let text = jni::objects::JString::from(value.l()?);
+        if text.is_null() {
+            return Ok(None);
+        }
+        Ok(Some(env.get_string(&text)?.into()))
+    })
+    .flatten()
+}
+
+#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
+fn with_activity<T>(
+    method: &str,
+    signature: &str,
+    args: &[&str],
+    answer: impl FnOnce(&mut JNIEnv, jni::objects::JValueOwned) -> jni::errors::Result<T>,
+) -> Option<T> {
+    let slot = ACTIVITY.lock().ok()?;
+    let (vm, weak) = slot.as_ref()?;
+    let mut env = vm.attach_current_thread().ok()?;
+    let result = env.with_local_frame(8, |env| -> jni::errors::Result<Option<T>> {
         let Some(activity) = weak.upgrade_local(env)? else {
-            return Ok(false);
+            return Ok(None);
         };
         let mut values = vec![];
         for arg in args {
             values.push(JObject::from(env.new_string(arg)?));
         }
         let args: Vec<_> = values.iter().map(jni::objects::JValue::Object).collect();
-        env.call_method(activity, method, signature, &args)?.z()
+        let value = env.call_method(activity, method, signature, &args)?;
+        answer(env, value).map(Some)
     });
-    if !matches!(result, Ok(true)) {
-        let _ = env.exception_clear();
-        return false;
+    match result {
+        Ok(Some(value)) => Some(value),
+        Ok(None) | Err(_) => {
+            let _ = env.exception_clear();
+            None
+        }
     }
-    true
 }
 
 #[cfg(feature = "sharing")]

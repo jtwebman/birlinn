@@ -22,6 +22,7 @@ class BirlinnActivity : RuneActivity() {
     // probes: private val probes by lazy { listOf<Probe>(/* PROBES */) }
     // binding: private external fun bindHost(active: Boolean)
     // notifications: private external fun notificationPermission(code: Int, result: Int)
+    // contacts: private external fun contactsAnswered()
 
     override fun onResume() {
         super.onResume()
@@ -39,9 +40,12 @@ class BirlinnActivity : RuneActivity() {
         super.onRequestPermissionsResult(code, permissions, results)
         // probes: probes.firstOrNull { it.requestCode == code }?.permissionResult()
         // notifications: notificationPermission(code, results.firstOrNull() ?: 1)
+        // contacts: if (code == CONTACTS_REQUEST) contactsAnswered()
     }
 
     /* SHARE */
 
     /* WEB */
+
+    /* CONTACTS */
 }

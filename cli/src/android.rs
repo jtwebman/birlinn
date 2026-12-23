@@ -17,12 +17,13 @@ pub fn triple(abi: &str) -> Result<&'static str> {
     }
 }
 
-const PERMISSIONS: [(&str, &str); 5] = [
+const PERMISSIONS: [(&str, &str); 6] = [
     ("camera", "CAMERA"),
     ("location", "ACCESS_COARSE_LOCATION"),
     ("biometrics", "USE_BIOMETRIC"),
     ("network", "ACCESS_NETWORK_STATE"),
     ("notifications", "POST_NOTIFICATIONS"),
+    ("contacts", "READ_CONTACTS"),
 ];
 fn permissions(features: &[String], internet: bool) -> BTreeSet<String> {
     PERMISSIONS
@@ -160,7 +161,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") || has("web") {
+    if has("notifications") || has("sharing") || has("web") || has("contacts") {
         host = host.replace("// binding: ", "");
     }
     if has("android-context") {
@@ -179,6 +180,11 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         )
         .map_err(io)?;
         host = host.replace("/* WEB */", include_str!("../android/web.kt"));
+    }
+    if has("contacts") {
+        host = host
+            .replace("// contacts: ", "")
+            .replace("/* CONTACTS */", include_str!("../android/contacts.kt"));
     }
     if has("push") {
         fs::copy(
@@ -583,12 +589,13 @@ mod tests {
     #[test]
     fn optional_permissions() {
         assert!(permissions(&[], false).is_empty());
-        let f = ["files", "photos", "camera", "location"].map(str::to_owned);
+        let f = ["files", "photos", "camera", "location", "contacts"].map(str::to_owned);
         assert_eq!(
             permissions(&f, false).into_iter().collect::<Vec<_>>(),
             [
                 "android.permission.ACCESS_COARSE_LOCATION",
-                "android.permission.CAMERA"
+                "android.permission.CAMERA",
+                "android.permission.READ_CONTACTS"
             ]
         );
         assert!(triple("arm32").is_err());

@@ -74,13 +74,22 @@ mod web;
 #[cfg(feature = "web")]
 pub use web::{web_close, web_link, web_show, web_tab};
 
+#[cfg(feature = "contacts")]
+mod contacts;
+#[cfg(feature = "contacts")]
+pub use contacts::{
+    Contact, ContactsAccess, Phone, contacts_access, contacts_read, contacts_request,
+    open_app_settings,
+};
+
 #[cfg(all(
     target_os = "android",
     any(
         feature = "sharing",
         feature = "notifications",
         feature = "android-context",
-        feature = "web"
+        feature = "web",
+        feature = "contacts"
     )
 ))]
 mod host;
