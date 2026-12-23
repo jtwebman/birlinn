@@ -14,7 +14,8 @@ static WEB: Mutex<Web> = Mutex::new(Web {
 });
 
 fn web() -> std::sync::MutexGuard<'static, Web> {
-    WEB.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    WEB.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Shows `url` in a full-screen web view over the app, in place of one already shown. The first
@@ -24,15 +25,18 @@ fn web() -> std::sync::MutexGuard<'static, Web> {
 /// itself with `window.<bridge>.dismiss()`, the only call it gets, and so can the user with the
 /// back gesture or the close button, which reads `close_label` to a screen reader. Cookies from
 /// other sites, DOM storage, the web database and the cache are off, and file and content URLs
-/// are refused, so nothing the page keeps outlives it.
+/// are refused, so nothing the page keeps outlives it. `trust`, a PEM certificate or empty, is an
+/// extra authority for a development server: a certificate it signed directly for the right host
+/// is accepted beside the system's.
 pub fn web_show(
     url: &str,
     bridge: &str,
     close_label: &str,
+    trust: &str,
     wake: &rune::Waker,
 ) -> Result<(), &'static str> {
     web().wake = Some(std::sync::Arc::clone(wake));
-    show(url, bridge, close_label)
+    show(url, bridge, close_label, trust)
 }
 
 /// The next link tapped in the web view, oldest first; `None` when there are no more. The page
@@ -54,9 +58,9 @@ pub fn web_tab(url: &str) -> Result<(), &'static str> {
 }
 
 #[cfg(target_os = "android")]
-fn show(url: &str, bridge: &str, close_label: &str) -> Result<(), &'static str> {
-    let signature = "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z";
-    if crate::host::call("showWeb", signature, &[url, bridge, close_label]) {
+fn show(url: &str, bridge: &str, close_label: &str, trust: &str) -> Result<(), &'static str> {
+    let signature = "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z";
+    if crate::host::call("showWeb", signature, &[url, bridge, close_label, trust]) {
         Ok(())
     } else {
         Err("could not show the page")
@@ -78,7 +82,7 @@ fn tab(url: &str) -> Result<(), &'static str> {
 }
 
 #[cfg(not(target_os = "android"))]
-fn show(_: &str, _: &str, _: &str) -> Result<(), &'static str> {
+fn show(_: &str, _: &str, _: &str, _: &str) -> Result<(), &'static str> {
     Err("unsupported")
 }
 
@@ -130,7 +134,7 @@ mod tests {
         let wake: rune::Waker = Arc::new(move || {
             count.fetch_add(1, Ordering::SeqCst);
         });
-        assert!(web_show("https://example.com", "app", "Close", &wake).is_err());
+        assert!(web_show("https://example.com", "app", "Close", "", &wake).is_err());
         assert_eq!(web_link(), None);
         tapped("app://home".into());
         tapped("https://example.com/next".into());

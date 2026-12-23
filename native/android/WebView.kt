@@ -5,6 +5,8 @@ import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.http.SslCertificate
+import android.net.http.SslError
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -12,12 +14,15 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
 
 // A page over the app in a full-screen dialog. The first page and its redirects load in the
 // view; every other top-level navigation is cancelled and handed to the app. The page can close
@@ -28,7 +33,7 @@ object BirlinnWeb {
     private var dialog: Dialog? = null
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    fun show(host: Activity, url: String, bridge: String, closeLabel: String) {
+    fun show(host: Activity, url: String, bridge: String, closeLabel: String, trust: String) {
         close()
         val window = Dialog(host, android.R.style.Theme_Black_NoTitleBar)
         val web = WebView(host)
@@ -60,6 +65,16 @@ object BirlinnWeb {
 
             override fun onPageFinished(view: WebView, url: String) {
                 loaded = true
+            }
+
+            override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                val untrusted = error.primaryError == SslError.SSL_UNTRUSTED &&
+                    !error.hasError(SslError.SSL_IDMISMATCH)
+                if (untrusted && signed(error.certificate, trust)) {
+                    handler.proceed()
+                } else {
+                    handler.cancel()
+                }
             }
         }
         val density = host.resources.displayMetrics.density
@@ -110,6 +125,21 @@ object BirlinnWeb {
         dialog = window
         window.show()
         web.loadUrl(url)
+    }
+
+    // Whether the app's extra authority, a PEM certificate, signed this server certificate.
+    private fun signed(certificate: SslCertificate, trust: String): Boolean {
+        if (trust.isEmpty()) return false
+        return try {
+            val server = certificate.x509Certificate ?: return false
+            val authority = CertificateFactory.getInstance("X.509")
+                .generateCertificate(trust.byteInputStream()) as X509Certificate
+            server.checkValidity()
+            server.verify(authority.publicKey)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun close() {

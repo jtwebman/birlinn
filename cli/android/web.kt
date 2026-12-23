@@ -1,5 +1,5 @@
-fun showWeb(url: String, bridge: String, closeLabel: String): Boolean {
-        runOnUiThread { BirlinnWeb.show(this, url, bridge, closeLabel) }
+fun showWeb(url: String, bridge: String, closeLabel: String, trust: String): Boolean {
+        runOnUiThread { BirlinnWeb.show(this, url, bridge, closeLabel, trust) }
         return true
     }
 
