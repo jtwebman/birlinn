@@ -145,6 +145,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         .replace("<!-- ALIASES -->", &aliases)
         .replace("<!-- PERMISSIONS -->", &tags)
         .replace("<!-- SCHEMES -->", &url_filters(&p.schemes))
+        .replace("<!-- REDIRECTS -->", &redirect_activity(&p.redirects))
         .replace("<!-- SERVICES -->", &services)
         .replace("{{lib}}", &p.lib)
         .replace("{{name}}", &crate::escape(&p.name));
@@ -222,6 +223,13 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         )
         .map_err(io)?;
         host = host.replace("// push: ", "");
+    }
+    if !p.redirects.is_empty() {
+        fs::write(
+            kotlin.join("Redirect.kt"),
+            include_str!("../android/Redirect.kt"),
+        )
+        .map_err(io)?;
     }
     fs::write(kotlin.join("Activity.kt"), host).map_err(io)
 }
@@ -663,9 +671,47 @@ fn url_filters(schemes: &[String]) -> String {
         .collect()
 }
 
+/// The activity a browser tab's sign-in redirects to (`Redirect.kt`), one filter for every
+/// `scheme://host`, so only those come back to it.
+fn redirect_activity(redirects: &[(String, String)]) -> String {
+    if redirects.is_empty() {
+        return String::new();
+    }
+    let data: String = redirects
+        .iter()
+        .map(|(scheme, host)| {
+            format!(r#"<data android:scheme="{scheme}" android:host="{host}" />"#)
+        })
+        .collect();
+    format!(
+        r#"<activity android:name=".BirlinnRedirect" android:exported="true" android:theme="@android:style/Theme.NoDisplay"><intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />{data}</intent-filter></activity>"#
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn redirects_come_back_to_their_own_activity() {
+        assert_eq!(redirect_activity(&[]), "");
+        let activity = redirect_activity(&[
+            ("gotdrops".to_owned(), "tidal".to_owned()),
+            ("gotdrops".to_owned(), "qobuz".to_owned()),
+        ]);
+        assert!(
+            activity.starts_with(
+                r#"<activity android:name=".BirlinnRedirect" android:exported="true""#
+            )
+        );
+        assert_eq!(activity.matches("<intent-filter>").count(), 1);
+        assert!(activity.contains(r#"<data android:scheme="gotdrops" android:host="tidal" />"#));
+        assert!(activity.contains(r#"<data android:scheme="gotdrops" android:host="qobuz" />"#));
+        assert!(include_str!("../android/Redirect.kt").contains("class BirlinnRedirect"));
+        let manifest = include_str!("../android/AndroidManifest.xml");
+        let application = &manifest
+            [manifest.find("<application").unwrap()..manifest.find("</application>").unwrap()];
+        assert!(application.contains("<!-- REDIRECTS -->"));
+    }
     #[test]
     fn a_filter_per_url_scheme() {
         assert_eq!(url_filters(&[]), "");

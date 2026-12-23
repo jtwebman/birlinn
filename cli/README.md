@@ -152,6 +152,8 @@ Set `icons` in `[android]` to a folder of launcher icons the app can switch to, 
 
 Set a `schemes` array in `[app]`, `[development]`, `[production]` or `[android]` for the URL schemes the app opens, such as `schemes = ["myapp"]` in `[development]`. Keep a scheme to one profile when both builds may be installed, or Android asks which should open a link. On Android each scheme gets an intent filter, and a link on it reaches Rune's `on_open_url`; iOS builds ignore it for now. A scheme is lowercase and starts with a letter; `http`, `https`, `file`, `content` and `intent` are refused.
 
+Set a `redirects` array the same way for where a sign-in opened with `birlinn_native::web_auth` comes back to, each `scheme://host`, such as `redirects = ["myapp://login"]`. On Android they share one small activity, which closes the browser tab and hands the redirect to the running app's `on_open_url`. Only the listed hosts are claimed, so another app may keep other hosts of the same scheme.
+
 See [provider availability and examples](../native/README.md). A flag enables registration. Your UI chooses when to call a service.
 
 ## Inspect the UI

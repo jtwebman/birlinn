@@ -72,7 +72,7 @@ pub use push::{push_received, push_tapped, push_token};
 #[cfg(feature = "web")]
 mod web;
 #[cfg(feature = "web")]
-pub use web::{web_close, web_link, web_show, web_tab};
+pub use web::{web_auth, web_close, web_link, web_show, web_tab};
 
 #[cfg(feature = "contacts")]
 mod contacts;

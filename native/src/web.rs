@@ -55,7 +55,16 @@ pub fn web_close() {
 /// Opens an http or https `url` in the system's in-app browser tab (Custom Tabs on Android), or
 /// in the browser when none supports them; an error for any other scheme or with no browser.
 pub fn web_tab(url: &str) -> Result<(), &'static str> {
-    tab(url)
+    tab(url, false)
+}
+
+/// Opens a sign-in `url` in a private in-app browser tab: Custom Tabs on Android, ephemeral where
+/// the browser offers it, so it shares no cookies with the browser. When the sign-in redirects to
+/// a `scheme://host` listed in `redirects` in birlinn.toml, the tab closes and the redirect URL
+/// reaches the app through Rune's `on_open_url`. Closing the tab tells the app nothing. An error
+/// for a scheme other than http or https, or with no browser.
+pub fn web_auth(url: &str) -> Result<(), &'static str> {
+    tab(url, true)
 }
 
 #[cfg(target_os = "android")]
@@ -74,8 +83,9 @@ fn close() {
 }
 
 #[cfg(target_os = "android")]
-fn tab(url: &str) -> Result<(), &'static str> {
-    if crate::host::call("openTab", "(Ljava/lang/String;)Z", &[url]) {
+fn tab(url: &str, private: bool) -> Result<(), &'static str> {
+    let method = if private { "openAuth" } else { "openTab" };
+    if crate::host::call(method, "(Ljava/lang/String;)Z", &[url]) {
         Ok(())
     } else {
         Err("could not open the page")
@@ -91,7 +101,7 @@ fn show(_: &str, _: &str, _: &str, _: &str) -> Result<(), &'static str> {
 fn close() {}
 
 #[cfg(not(target_os = "android"))]
-fn tab(_: &str) -> Result<(), &'static str> {
+fn tab(_: &str, _: bool) -> Result<(), &'static str> {
     Err("unsupported")
 }
 

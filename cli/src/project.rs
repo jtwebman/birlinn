@@ -95,6 +95,16 @@ pub fn valid_scheme(scheme: &str) -> bool {
         && !["http", "https", "file", "content", "intent"].contains(&scheme)
 }
 
+/// A `scheme://host` redirect, split.
+pub fn redirect(entry: &str) -> Option<(String, String)> {
+    let (scheme, host) = entry.split_once("://")?;
+    let host_ok = !host.is_empty()
+        && host
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-.".contains(c));
+    (valid_scheme(scheme) && host_ok).then(|| (scheme.to_owned(), host.to_owned()))
+}
+
 pub struct Project {
     pub opt: Options,
     pub name: String,
@@ -114,6 +124,9 @@ pub struct Project {
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
     /// the platform.
     pub schemes: Vec<String>,
+    /// Where a sign-in in the browser tab comes back to, `(scheme, host)` from `redirects` in
+    /// `[app]`, the profile and the platform.
+    pub redirects: Vec<(String, String)>,
 }
 
 fn document(file: &str) -> Result<toml_edit::Document<String>> {
@@ -207,20 +220,36 @@ impl Project {
         }
         opt.features.sort();
         opt.features.dedup();
-        let mut schemes = vec![];
-        for section in ["app", profile, platform] {
-            if let Some(list) = field(section, "schemes") {
-                for entry in list.as_array().ok_or("schemes must be a list")? {
-                    let scheme = entry.as_str().ok_or("expected a URL scheme")?;
-                    if !valid_scheme(scheme) {
-                        return Err(format!("invalid URL scheme {scheme:?}"));
+        let list = |key: &str| -> Result<Vec<String>> {
+            let mut all = vec![];
+            for section in ["app", profile, platform] {
+                if let Some(list) = field(section, key) {
+                    for entry in list.as_array().ok_or(format!("{key} must be a list"))? {
+                        all.push(
+                            entry
+                                .as_str()
+                                .ok_or(format!("expected strings in {key}"))?
+                                .to_owned(),
+                        );
                     }
-                    schemes.push(scheme.to_owned());
                 }
             }
+            all.sort();
+            all.dedup();
+            Ok(all)
+        };
+        let schemes = list("schemes")?;
+        if let Some(bad) = schemes.iter().find(|scheme| !valid_scheme(scheme)) {
+            return Err(format!("invalid URL scheme {bad:?}"));
         }
-        schemes.sort();
-        schemes.dedup();
+        let redirects = list("redirects")?
+            .iter()
+            .map(|entry| {
+                redirect(entry).ok_or(format!(
+                    "invalid redirect {entry:?}, expected scheme://host"
+                ))
+            })
+            .collect::<Result<Vec<_>>>()?;
         if opt.features.iter().any(|s| {
             s.is_empty()
                 || s.starts_with('-')
@@ -266,6 +295,7 @@ impl Project {
                 .transpose()?
                 .map(PathBuf::from),
             schemes,
+            redirects,
         })
     }
     pub fn configure(&self, command: &mut Command) {
@@ -423,6 +453,20 @@ mod tests {
             "", "1a", "Drops", "a b", "a\"", "https", "http", "intent", "a:b",
         ] {
             assert!(!valid_scheme(bad));
+        }
+        assert_eq!(
+            redirect("gotdrops://tidal"),
+            Some(("gotdrops".to_owned(), "tidal".to_owned()))
+        );
+        for bad in [
+            "gotdrops",
+            "gotdrops://",
+            "https://a.com",
+            "a://b/c",
+            "a://B",
+            "a://b\"/>",
+        ] {
+            assert!(redirect(bad).is_none(), "{bad}");
         }
     }
 }

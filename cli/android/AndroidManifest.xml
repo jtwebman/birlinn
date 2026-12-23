@@ -12,6 +12,7 @@
             <!-- SCHEMES -->
         </activity>
         <!-- ALIASES -->
+        <!-- REDIRECTS -->
         <provider android:name="dev.rune.RuneShareProvider" android:authorities="${applicationId}.rune.share"
             android:exported="false" android:grantUriPermissions="true" />
         <!-- SERVICES -->
