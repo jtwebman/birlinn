@@ -125,6 +125,10 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             );
         }
     }
+    if has("web") {
+        // Lets web.kt see which browser opens a sign-in, for the Auth Tab's version check.
+        tags += r#"<queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>"#;
+    }
     let icons = match (has("app-icons"), &p.icons) {
         (true, Some(dir)) => launcher_icons(dir, &stage.join("res"))?,
         (false, None) => vec![],
@@ -197,7 +201,11 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             kotlin.join("WebView.kt"),
         )
         .map_err(io)?;
-        host = host.replace("/* WEB */", include_str!("../android/web.kt"));
+        host = host.replace(
+            "/* WEB */",
+            &include_str!("../android/web.kt")
+                .replace("{{auth_scheme}}", auth_scheme(&p.redirects)),
+        );
     }
     if has("contacts") {
         host = host
@@ -688,9 +696,28 @@ fn redirect_activity(redirects: &[(String, String)]) -> String {
     )
 }
 
+/// The scheme the Auth Tab catches: the redirects' one scheme, or none when they have several.
+fn auth_scheme(redirects: &[(String, String)]) -> &str {
+    match redirects {
+        [(scheme, _), rest @ ..] if rest.iter().all(|(s, _)| s == scheme) => scheme,
+        _ => "",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_auth_tab_catches_the_one_redirect_scheme() {
+        let pair = |s: &str, h: &str| (s.to_owned(), h.to_owned());
+        assert_eq!(auth_scheme(&[]), "");
+        assert_eq!(
+            auth_scheme(&[pair("gotdrops", "tidal"), pair("gotdrops", "qobuz")]),
+            "gotdrops"
+        );
+        assert_eq!(auth_scheme(&[pair("a", "x"), pair("b", "x")]), "");
+        assert!(include_str!("../android/web.kt").contains("\"{{auth_scheme}}\""));
+    }
     #[test]
     fn redirects_come_back_to_their_own_activity() {
         assert_eq!(redirect_activity(&[]), "");

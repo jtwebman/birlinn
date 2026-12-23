@@ -58,10 +58,11 @@ pub fn web_tab(url: &str) -> Result<(), &'static str> {
     tab(url, false)
 }
 
-/// Opens a sign-in `url` in a private in-app browser tab: Custom Tabs on Android, ephemeral where
-/// the browser offers it, so it shares no cookies with the browser. When the sign-in redirects to
-/// a `scheme://host` listed in `redirects` in birlinn.toml, the tab closes and the redirect URL
-/// reaches the app through Rune's `on_open_url`. Closing the tab tells the app nothing. An error
+/// Opens a sign-in `url` in a private in-app browser tab: on Android Chrome's Auth Tab where the
+/// browser keeps it ephemeral, else Custom Tabs, ephemeral where the browser offers it, so it
+/// shares no cookies with the browser. When the sign-in redirects to a `scheme://host` listed in
+/// `redirects` in birlinn.toml, the tab closes and the redirect URL reaches the app through Rune's
+/// `on_open_url`. Closing the tab tells the app nothing. An error
 /// for a scheme other than http or https, or with no browser.
 pub fn web_auth(url: &str) -> Result<(), &'static str> {
     tab(url, true)

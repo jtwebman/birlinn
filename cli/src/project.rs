@@ -250,6 +250,12 @@ impl Project {
                 ))
             })
             .collect::<Result<Vec<_>>>()?;
+        // Both filters on one link would make Android ask which activity opens it.
+        if let Some((scheme, _)) = redirects.iter().find(|(s, _)| schemes.contains(s)) {
+            return Err(format!(
+                "URL scheme {scheme:?} is in both schemes and redirects; list it in one"
+            ));
+        }
         if opt.features.iter().any(|s| {
             s.is_empty()
                 || s.starts_with('-')
