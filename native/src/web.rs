@@ -19,15 +19,16 @@ fn web() -> std::sync::MutexGuard<'static, Web> {
 }
 
 /// Shows `url` in a full-screen web view over the app, in place of one already shown. The first
-/// page and its redirects load in the view. Every later top-level navigation, and any to a scheme
+/// page and its redirects load in the view. Every later link or redirect, and any to a scheme
 /// other than http or https, is cancelled and handed to the app through [`web_link`], with `wake`
-/// run each time; the view stays open until the app calls [`web_close`]. The page can close it
-/// itself with `window.<bridge>.dismiss()`, the only call it gets, and so can the user with the
-/// back gesture or the close button, which reads `close_label` to a screen reader. Cookies from
-/// other sites, DOM storage, the web database and the cache are off, and file and content URLs
-/// are refused, so nothing the page keeps outlives it. `trust`, a PEM certificate or empty, is an
-/// extra authority for a development server: a certificate it signed directly for the right host
-/// is accepted beside the system's.
+/// run each time, and the view stays open. Form posts load in the view: WebView never asks about
+/// them, and `javascript:` links run as the page's own script. The app closes the view with
+/// [`web_close`]; the user closes it with the back gesture or the close button, which reads
+/// `close_label` to a screen reader, and the page with `window.<bridge>.dismiss()`, the only call
+/// it gets. The app is not told of those. DOM storage, the cache and other sites' cookies are off,
+/// and file and content URLs refused; the site's own cookies stay in the app's cookie store.
+/// `trust`, a PEM certificate or empty, is an extra authority for a development server: a
+/// certificate it signed directly for the right host is accepted beside the system's.
 pub fn web_show(
     url: &str,
     bridge: &str,
@@ -51,8 +52,8 @@ pub fn web_close() {
     close();
 }
 
-/// Opens `url` in the system's in-app browser tab (Custom Tabs on Android), or in the browser
-/// when none supports it.
+/// Opens an http or https `url` in the system's in-app browser tab (Custom Tabs on Android), or
+/// in the browser when none supports them; an error for any other scheme or with no browser.
 pub fn web_tab(url: &str) -> Result<(), &'static str> {
     tab(url)
 }

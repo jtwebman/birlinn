@@ -9,14 +9,13 @@ fun showWeb(url: String, bridge: String, closeLabel: String, trust: String): Boo
     }
 
     // Custom Tabs' session extra, null for no session, asks for an in-app browser tab; a browser
-    // without them opens the link as a plain view.
+    // without them opens the link as a plain view. Only web links: the page may choose the link.
+    // Package visibility hides browsers from resolveActivity, so start it and catch instead.
     fun openTab(url: String): Boolean {
-        val view = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        val uri = android.net.Uri.parse(url)
+        if (uri.scheme != "https" && uri.scheme != "http") return false
+        val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
             .putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
-        if (view.resolveActivity(packageManager) == null) return false
-        runOnUiThread {
-            try { startActivity(view) }
-            catch (_: android.content.ActivityNotFoundException) { }
-        }
-        return true
+        return try { startActivity(view); true }
+        catch (_: android.content.ActivityNotFoundException) { false }
     }
