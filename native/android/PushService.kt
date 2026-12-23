@@ -16,9 +16,7 @@ class BirlinnPushService : FirebaseMessagingService() {
     // foreground, and for a data-only one at any time.
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data.entries.toList()
-        try {
-            BirlinnPush.received(data.map { it.key }.toTypedArray(), data.map { it.value }.toTypedArray())
-        } catch (_: UnsatisfiedLinkError) { }
+        BirlinnPush.receive(data.map { it.key }.toTypedArray(), data.map { it.value }.toTypedArray())
     }
 }
 
@@ -26,6 +24,19 @@ object BirlinnPush {
     @JvmStatic external fun token(token: String)
     @JvmStatic external fun tap(keys: Array<String>, values: Array<String>)
     @JvmStatic external fun received(keys: Array<String>, values: Array<String>)
+
+    private val held = ArrayDeque<Pair<Array<String>, Array<String>>>()
+
+    // A data-only message can start the process with no activity, so before the app's library is
+    // loaded; it waits here for ask(), which the activity calls once it is.
+    @Synchronized fun receive(keys: Array<String>, values: Array<String>) {
+        try {
+            received(keys, values)
+        } catch (_: UnsatisfiedLinkError) {
+            if (held.size == 64) held.removeFirst()
+            held.addLast(keys to values)
+        }
+    }
 
     // FCM opens the app from a tapped notification with the message's data as string extras,
     // beside its own google.* ones.
@@ -40,6 +51,9 @@ object BirlinnPush {
     }
 
     fun ask() {
+        synchronized(this) {
+            while (held.isNotEmpty()) held.removeFirst().let { received(it.first, it.second) }
+        }
         FirebaseMessaging.getInstance().token.addOnSuccessListener { token(it) }
     }
 }

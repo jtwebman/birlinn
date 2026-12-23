@@ -45,10 +45,10 @@ pub fn push_tapped() -> Option<Vec<(String, String)>> {
     push().tapped.take()
 }
 
-/// The data of each push that reached the app while its library was loaded, oldest first, since
-/// the last call: FCM hands over a message with a `notification` payload only while the app is in
-/// the foreground (in the background Firebase shows it instead), and a data-only one at any time.
-/// At most the last 64 are held. Firebase's own entries are not part of `RemoteMessage.data`.
+/// The data of each push that reached the app, oldest first, since the last call: FCM hands over
+/// a message with a `notification` payload only while the app is in the foreground (in the
+/// background Firebase shows it instead), and a data-only one at any time, one that started the
+/// process before the app's library loaded included. At most the last 64 are held. Firebase's own entries are not part of `RemoteMessage.data`.
 /// Read on each wake of `push_token`.
 pub fn push_received() -> Vec<Vec<(String, String)>> {
     std::mem::take(&mut push().received)
