@@ -1,10 +1,10 @@
-//! Android-specific activity lifecycle for notifications and ACTION_SEND.
+//! Android-specific activity lifecycle for notifications, ACTION_SEND and web pages.
 use jni::{JNIEnv, objects::JObject};
-#[cfg(feature = "sharing")]
+#[cfg(any(feature = "sharing", feature = "web"))]
 static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
     std::sync::Mutex::new(None);
 
-#[cfg(any(feature = "sharing", feature = "notifications"))]
+#[cfg(any(feature = "sharing", feature = "notifications", feature = "web"))]
 #[unsafe(no_mangle)]
 extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
     env: JNIEnv,
@@ -21,7 +21,7 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
             rune_notify::android::set_activity(std::ptr::null_mut());
         }
     }
-    #[cfg(feature = "sharing")]
+    #[cfg(any(feature = "sharing", feature = "web"))]
     if let Ok(mut slot) = ACTIVITY.lock() {
         *slot = if active == 0 {
             None
@@ -93,27 +93,42 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_notificationPermission(
     );
 }
 
-#[cfg(feature = "sharing")]
-pub fn share(text: &str) -> Result<(), &'static str> {
-    let slot = ACTIVITY.lock().map_err(|_| "activity unavailable")?;
-    let (vm, weak) = slot.as_ref().ok_or("activity paused")?;
-    let mut env = vm.attach_current_thread().map_err(|_| "JVM unavailable")?;
-    let result = env.with_local_frame(4, |env| -> jni::errors::Result<bool> {
+/// Calls a method of the resumed activity that takes strings and returns a boolean; false when
+/// none is resumed or the call threw.
+#[cfg(any(feature = "sharing", feature = "web"))]
+pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
+    let Ok(slot) = ACTIVITY.lock() else {
+        return false;
+    };
+    let Some((vm, weak)) = slot.as_ref() else {
+        return false;
+    };
+    let Ok(mut env) = vm.attach_current_thread() else {
+        return false;
+    };
+    let result = env.with_local_frame(8, |env| -> jni::errors::Result<bool> {
         let Some(activity) = weak.upgrade_local(env)? else {
             return Ok(false);
         };
-        let value = env.new_string(text)?;
-        env.call_method(
-            activity,
-            "shareText",
-            "(Ljava/lang/String;)Z",
-            &[jni::objects::JValue::Object(&value)],
-        )?
-        .z()
+        let mut values = vec![];
+        for arg in args {
+            values.push(JObject::from(env.new_string(arg)?));
+        }
+        let args: Vec<_> = values.iter().map(jni::objects::JValue::Object).collect();
+        env.call_method(activity, method, signature, &args)?.z()
     });
     if !matches!(result, Ok(true)) {
         let _ = env.exception_clear();
-        return Err("could not open share chooser");
+        return false;
     }
-    Ok(())
+    true
+}
+
+#[cfg(feature = "sharing")]
+pub fn share(text: &str) -> Result<(), &'static str> {
+    if call("shareText", "(Ljava/lang/String;)Z", &[text]) {
+        Ok(())
+    } else {
+        Err("could not open share chooser")
+    }
 }

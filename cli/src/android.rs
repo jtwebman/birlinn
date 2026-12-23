@@ -160,7 +160,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") {
+    if has("notifications") || has("sharing") || has("web") {
         host = host.replace("// binding: ", "");
     }
     if has("android-context") {
@@ -171,6 +171,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     }
     if has("sharing") {
         host = host.replace("/* SHARE */", include_str!("../android/share.kt"));
+    }
+    if has("web") {
+        fs::copy(
+            m.directory("birlinn-native")?.join("android/WebView.kt"),
+            kotlin.join("WebView.kt"),
+        )
+        .map_err(io)?;
+        host = host.replace("/* WEB */", include_str!("../android/web.kt"));
     }
     if has("push") {
         fs::copy(
@@ -292,7 +300,7 @@ fn variant(features: &[String]) -> String {
     let variant = PERMISSIONS
         .iter()
         .map(|(f, _)| *f)
-        .chain(["sharing", "push", "android-context"])
+        .chain(["sharing", "push", "android-context", "web"])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
         .join("-");
@@ -638,7 +646,7 @@ mod tests {
     #[test]
     fn every_source_feature_names_its_build_folder() {
         assert_eq!(variant(&[]), "base");
-        let f = ["android-context", "push", "sharing", "notifications"].map(str::to_owned);
-        assert_eq!(variant(&f), "notifications-sharing-push-android-context");
+        let f = ["android-context", "push", "sharing", "notifications", "web"].map(str::to_owned);
+        assert_eq!(variant(&f), "notifications-sharing-push-android-context-web");
     }
 }

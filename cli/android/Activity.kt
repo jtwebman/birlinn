@@ -42,4 +42,6 @@ class BirlinnActivity : RuneActivity() {
     }
 
     /* SHARE */
+
+    /* WEB */
 }

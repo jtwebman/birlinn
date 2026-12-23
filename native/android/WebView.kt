@@ -1,0 +1,120 @@
+package dev.birlinn.host
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.TextView
+
+// A page over the app in a full-screen dialog. The first page and its redirects load in the
+// view; every other top-level navigation is cancelled and handed to the app. The page can close
+// the dialog with window.<bridge>.dismiss(), and nothing it stores outlives the dialog.
+object BirlinnWeb {
+    @JvmStatic external fun link(url: String)
+
+    private var dialog: Dialog? = null
+
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+    fun show(host: Activity, url: String, bridge: String, closeLabel: String) {
+        close()
+        val window = Dialog(host, android.R.style.Theme_Black_NoTitleBar)
+        val web = WebView(host)
+        var loaded = false
+        web.settings.apply {
+            javaScriptEnabled = true
+            javaScriptCanOpenWindowsAutomatically = false
+            mediaPlaybackRequiresUserGesture = true
+            domStorageEnabled = false
+            cacheMode = WebSettings.LOAD_NO_CACHE
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
+        web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun dismiss() {
+                web.post { if (dialog === window) close() }
+            }
+        }, bridge)
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (!request.isForMainFrame) return false
+                val scheme = request.url.scheme
+                if (!loaded && (scheme == "https" || scheme == "http")) return false
+                link(request.url.toString())
+                return true
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                loaded = true
+            }
+        }
+        val density = host.resources.displayMetrics.density
+        val size = (40 * density).toInt()
+        val margin = (8 * density).toInt()
+        val closer = TextView(host).apply {
+            text = "\u00d7"
+            textSize = 24f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            contentDescription = closeLabel
+            isClickable = true
+            isFocusable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(v: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(v, info)
+                    info.className = android.widget.Button::class.java.name
+                }
+            }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(128, 0, 0, 0))
+            }
+            setOnClickListener { if (dialog === window) close() }
+        }
+        val root = FrameLayout(host).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(closer, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.END).apply {
+                setMargins(margin, margin, margin, margin)
+            })
+            setOnApplyWindowInsetsListener { view, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                WindowInsets.CONSUMED
+            }
+        }
+        window.setContentView(root)
+        // The activity window draws in software; a WebView needs hardware drawing.
+        window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
+        window.window?.setLayout(MATCH_PARENT, MATCH_PARENT)
+        window.setOnDismissListener {
+            if (dialog === window) dialog = null
+            web.clearCache(true)
+            web.destroy()
+        }
+        dialog = window
+        window.show()
+        web.loadUrl(url)
+    }
+
+    fun close() {
+        val open = dialog ?: return
+        dialog = null
+        open.dismiss()
+    }
+}
