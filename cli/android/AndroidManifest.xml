@@ -8,12 +8,10 @@
             android:hardwareAccelerated="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|density|locale|layoutDirection">
             <meta-data android:name="dev.rune.lib_name" android:value="{{lib}}" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- LAUNCHER -->
             <!-- SCHEMES -->
         </activity>
+        <!-- ALIASES -->
         <provider android:name="dev.rune.RuneShareProvider" android:authorities="${applicationId}.rune.share"
             android:exported="false" android:grantUriPermissions="true" />
         <!-- SERVICES -->

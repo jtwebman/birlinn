@@ -37,6 +37,11 @@ class BirlinnActivity : RuneActivity() {
         super.onPause()
     }
 
+    override fun onStop() {
+        // icons: applyAppIcon()
+        super.onStop()
+    }
+
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)
         // probes: probes.firstOrNull { it.requestCode == code }?.permissionResult()
@@ -49,4 +54,6 @@ class BirlinnActivity : RuneActivity() {
     /* WEB */
 
     /* CONTACTS */
+
+    /* APP_ICONS */
 }

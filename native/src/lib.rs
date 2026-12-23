@@ -82,6 +82,11 @@ pub use contacts::{
     open_app_settings,
 };
 
+#[cfg(feature = "app-icons")]
+mod app_icons;
+#[cfg(feature = "app-icons")]
+pub use app_icons::{DEFAULT_APP_ICON, app_icon, app_icon_mask, app_icon_set};
+
 #[cfg(all(
     target_os = "android",
     any(
@@ -89,7 +94,8 @@ pub use contacts::{
         feature = "notifications",
         feature = "android-context",
         feature = "web",
-        feature = "contacts"
+        feature = "contacts",
+        feature = "app-icons"
     )
 ))]
 mod host;

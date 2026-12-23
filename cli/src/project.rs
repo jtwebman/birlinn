@@ -108,6 +108,9 @@ pub struct Project {
     pub target: PathBuf,
     pub port: u16,
     pub internet: bool,
+    /// The folder of launcher icons the app can switch to, from `icons` in `[android]`: one
+    /// folder of adaptive icon layers per icon, named by its id.
+    pub icons: Option<PathBuf>,
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
     /// the platform.
     pub schemes: Vec<String>,
@@ -258,6 +261,10 @@ impl Project {
                 .map(|v| v.as_bool().ok_or("android.internet must be true or false"))
                 .transpose()?
                 .unwrap_or(false),
+            icons: field("android", "icons")
+                .map(|v| v.as_str().ok_or("android.icons must be a folder path"))
+                .transpose()?
+                .map(PathBuf::from),
             schemes,
         })
     }

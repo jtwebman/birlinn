@@ -1,6 +1,12 @@
-//! Android-specific activity lifecycle for notifications, ACTION_SEND, web pages and contacts.
+//! Android-specific activity lifecycle for notifications, ACTION_SEND, web pages, contacts and
+//! launcher icons.
 use jni::{JNIEnv, objects::JObject};
-#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
+#[cfg(any(
+    feature = "sharing",
+    feature = "web",
+    feature = "contacts",
+    feature = "app-icons"
+))]
 static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
     std::sync::Mutex::new(None);
 
@@ -8,7 +14,8 @@ static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> 
     feature = "sharing",
     feature = "notifications",
     feature = "web",
-    feature = "contacts"
+    feature = "contacts",
+    feature = "app-icons"
 ))]
 #[unsafe(no_mangle)]
 extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
@@ -26,7 +33,12 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
             rune_notify::android::set_activity(std::ptr::null_mut());
         }
     }
-    #[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
+    #[cfg(any(
+        feature = "sharing",
+        feature = "web",
+        feature = "contacts",
+        feature = "app-icons"
+    ))]
     if let Ok(mut slot) = ACTIVITY.lock() {
         *slot = if active == 0 {
             None
@@ -100,14 +112,19 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_notificationPermission(
 
 /// Calls a method of the resumed activity that takes strings and returns a boolean; false when
 /// none is resumed or the call threw.
-#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
+#[cfg(any(
+    feature = "sharing",
+    feature = "web",
+    feature = "contacts",
+    feature = "app-icons"
+))]
 pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
     with_activity(method, signature, args, |_, value| value.z()) == Some(true)
 }
 
 /// Calls a method of the resumed activity that takes strings and returns a string; `None` when
 /// none is resumed, the call threw or it returned null.
-#[cfg(feature = "contacts")]
+#[cfg(any(feature = "contacts", feature = "app-icons"))]
 pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<String> {
     with_activity(method, signature, args, |env, value| {
         let text = jni::objects::JString::from(value.l()?);
@@ -119,7 +136,12 @@ pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<Strin
     .flatten()
 }
 
-#[cfg(any(feature = "sharing", feature = "web", feature = "contacts"))]
+#[cfg(any(
+    feature = "sharing",
+    feature = "web",
+    feature = "contacts",
+    feature = "app-icons"
+))]
 fn with_activity<T>(
     method: &str,
     signature: &str,

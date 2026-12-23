@@ -125,7 +125,24 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             );
         }
     }
+    let icons = match (has("app-icons"), &p.icons) {
+        (true, Some(dir)) => launcher_icons(dir, &stage.join("res"))?,
+        (false, None) => vec![],
+        (true, None) => {
+            return Err("the app-icons feature needs icons in [android], a folder of icons".into());
+        }
+        (false, Some(_)) => {
+            return Err("android.icons needs birlinn-native's app-icons feature".into());
+        }
+    };
+    let (launcher, aliases) = if icons.is_empty() {
+        (LAUNCHER.to_owned(), String::new())
+    } else {
+        (String::new(), icon_aliases(&icons))
+    };
     let manifest = include_str!("../android/AndroidManifest.xml")
+        .replace("<!-- LAUNCHER -->", &launcher)
+        .replace("<!-- ALIASES -->", &aliases)
         .replace("<!-- PERMISSIONS -->", &tags)
         .replace("<!-- SCHEMES -->", &url_filters(&p.schemes))
         .replace("<!-- SERVICES -->", &services)
@@ -161,7 +178,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") || has("web") || has("contacts") {
+    if has("notifications") || has("sharing") || has("web") || has("contacts") || has("app-icons") {
         host = host.replace("// binding: ", "");
     }
     if has("android-context") {
@@ -186,6 +203,17 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// contacts: ", "")
             .replace("/* CONTACTS */", include_str!("../android/contacts.kt"));
     }
+    if !icons.is_empty() {
+        let ids = icons
+            .iter()
+            .map(|id| format!("{id:?}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        host = host.replace("// icons: ", "").replace(
+            "/* APP_ICONS */",
+            &include_str!("../android/app_icons.kt").replace("/* APP_ICONS */", &ids),
+        );
+    }
     if has("push") {
         fs::copy(
             m.directory("birlinn-native")?
@@ -196,6 +224,92 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         host = host.replace("// push: ", "");
     }
     fs::write(kotlin.join("Activity.kt"), host).map_err(io)
+}
+
+const LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>"#;
+
+/// The id of the app's own icon among its launcher icons.
+const DEFAULT_ICON: &str = "default";
+
+/// Copies each icon's adaptive layers from `dir/<id>/` (`foreground` and `background`, and
+/// optionally `monochrome`, each PNG or WebP) into `res`, and gives every id, the app's own icon
+/// first.
+fn launcher_icons(dir: &Path, res: &Path) -> Result<Vec<String>> {
+    let read = |e: std::io::Error| format!("android.icons {} ({e})", dir.display());
+    let mut ids = vec![];
+    for entry in fs::read_dir(dir).map_err(read)? {
+        let entry = entry.map_err(read)?;
+        if entry.file_type().map_err(read)?.is_dir() {
+            ids.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+    ids.sort();
+    let layers = res.join("drawable-nodpi");
+    let mipmap = res.join("mipmap");
+    fs::create_dir_all(&layers).map_err(io)?;
+    fs::create_dir_all(&mipmap).map_err(io)?;
+    for id in &ids {
+        if !icon_id(id) {
+            return Err(format!(
+                "android.icons: {id:?} must be lowercase letters, digits and _, and not {DEFAULT_ICON}"
+            ));
+        }
+        let mut xml = String::from(
+            r#"<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">"#,
+        );
+        for (layer, required) in [
+            ("background", true),
+            ("foreground", true),
+            ("monochrome", false),
+        ] {
+            let found = ["png", "webp"]
+                .into_iter()
+                .map(|ext| (ext, dir.join(id).join(format!("{layer}.{ext}"))))
+                .find(|(_, path)| path.is_file());
+            match found {
+                Some((ext, path)) => {
+                    let name = format!("birlinn_icon_{id}_{layer}");
+                    fs::copy(&path, layers.join(format!("{name}.{ext}"))).map_err(io)?;
+                    xml += &format!(r#"<{layer} android:drawable="@drawable/{name}" />"#);
+                }
+                None if required => {
+                    return Err(format!(
+                        "android.icons: {id} has no {layer}.png or {layer}.webp"
+                    ));
+                }
+                None => {}
+            }
+        }
+        xml += "</adaptive-icon>";
+        fs::write(mipmap.join(format!("birlinn_icon_{id}.xml")), xml).map_err(io)?;
+    }
+    ids.insert(0, DEFAULT_ICON.to_owned());
+    Ok(ids)
+}
+
+fn icon_id(id: &str) -> bool {
+    id != DEFAULT_ICON
+        && id.starts_with(|c: char| c.is_ascii_lowercase())
+        && id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+}
+
+/// A launcher entry for each icon, which the host switches between: the app's own icon enabled,
+/// the rest disabled.
+fn icon_aliases(ids: &[String]) -> String {
+    ids.iter()
+        .map(|id| {
+            let (enabled, icon) = if id == DEFAULT_ICON {
+                ("true", "@drawable/birlinn".to_owned())
+            } else {
+                ("false", format!("@mipmap/birlinn_icon_{id}"))
+            };
+            format!(
+                r#"<activity-alias android:name=".AppIcon_{id}" android:enabled="{enabled}" android:exported="true" android:icon="{icon}" android:targetActivity=".BirlinnActivity">{LAUNCHER}</activity-alias>"#
+            )
+        })
+        .collect()
 }
 
 /// The string resources Google's gradle plugin would make from google-services.json, for the
@@ -306,7 +420,7 @@ fn variant(features: &[String]) -> String {
     let variant = PERMISSIONS
         .iter()
         .map(|(f, _)| *f)
-        .chain(["sharing", "push", "android-context", "web"])
+        .chain(["sharing", "push", "android-context", "web", "app-icons"])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
         .join("-");
@@ -661,6 +775,27 @@ mod tests {
             "the manifest itself asks for none"
         );
         assert_eq!(merged(&[], true, "dev.app"), permissions(&[], true));
+    }
+    #[test]
+    fn each_icon_is_a_launcher_alias_and_only_the_apps_own_starts_enabled() {
+        let aliases = icon_aliases(&["default".to_owned(), "tiger_night".to_owned()]);
+        assert_eq!(aliases.matches("<activity-alias ").count(), 2);
+        assert_eq!(aliases.matches(LAUNCHER).count(), 2);
+        assert!(aliases.contains(
+            r#"android:name=".AppIcon_default" android:enabled="true" android:exported="true" android:icon="@drawable/birlinn""#
+        ));
+        assert!(aliases.contains(
+            r#"android:name=".AppIcon_tiger_night" android:enabled="false" android:exported="true" android:icon="@mipmap/birlinn_icon_tiger_night""#
+        ));
+        let manifest = include_str!("../android/AndroidManifest.xml");
+        assert!(manifest.contains("<!-- LAUNCHER -->") && manifest.contains("<!-- ALIASES -->"));
+        assert!(!manifest.contains("android.intent.category.LAUNCHER"));
+        for good in ["tiger_night", "a1"] {
+            assert!(icon_id(good));
+        }
+        for bad in ["default", "Tiger", "1a", "_a", "a-b", "a.b", ""] {
+            assert!(!icon_id(bad), "{bad}");
+        }
     }
     #[test]
     fn every_source_feature_names_its_build_folder() {
