@@ -5,7 +5,7 @@
 /// Why a photo was not isolated.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unisolated {
-    /// Not offered here: another platform, an emulator, or no Play services.
+    /// Not offered here: another platform, an emulator, or no model yet.
     Unavailable,
     /// The model is still downloading; try again in a moment.
     Preparing,

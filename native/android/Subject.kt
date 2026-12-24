@@ -12,6 +12,7 @@ import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
 
 object BirlinnSubject {
     @JvmStatic external fun bind()
@@ -54,7 +55,7 @@ object BirlinnSubject {
         if (emulator) return false
         return try {
             val modules = ModuleInstall.getClient(app)
-            val ready = Tasks.await(modules.areModulesAvailable(segmenter)).areModulesAvailable()
+            val ready = Tasks.await(modules.areModulesAvailable(segmenter), 30, TimeUnit.SECONDS).areModulesAvailable()
             if (!ready) modules.deferredInstall(segmenter)
             ready
         } catch (_: Exception) {
@@ -68,7 +69,7 @@ object BirlinnSubject {
         val bitmap = BitmapFactory.decodeByteArray(encoded, 0, encoded.size) ?: return byteArrayOf(FAILED)
         try {
             val result = try {
-                Tasks.await(segmenter.process(InputImage.fromBitmap(bitmap, 0)))
+                Tasks.await(segmenter.process(InputImage.fromBitmap(bitmap, 0)), 30, TimeUnit.SECONDS)
             } catch (e: ExecutionException) {
                 val cause = e.cause
                 val waiting = cause is MlKitException &&
