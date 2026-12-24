@@ -104,6 +104,9 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         gradle = gradle.replace("// push: ", "");
         services += r#"<service android:name=".BirlinnPushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>"#;
     }
+    if has("subject-isolation") {
+        gradle = gradle.replace("// subject: ", "");
+    }
     fs::write(stage.join("build.gradle"), gradle).map_err(io)?;
     let res = stage.join("res/drawable-nodpi");
     fs::create_dir_all(&res).map_err(io)?;
@@ -230,6 +233,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         )
         .map_err(io)?;
         host = host.replace("// media: ", "");
+    }
+    if has("subject-isolation") {
+        fs::copy(
+            m.directory("birlinn-native")?.join("android/Subject.kt"),
+            kotlin.join("Subject.kt"),
+        )
+        .map_err(io)?;
+        host = host.replace("// subject: ", "");
     }
     if has("push") {
         fs::copy(
@@ -466,6 +477,7 @@ fn variant(features: &[String]) -> String {
             "web",
             "app-icons",
             "media",
+            "subject-isolation",
         ])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
@@ -985,5 +997,22 @@ mod tests {
                 "{native}"
             );
         }
+    }
+    #[test]
+    fn subject_isolation_binds_before_the_app_starts_and_links_ml_kit() {
+        let activity = include_str!("../android/Activity.kt");
+        let load = activity
+            .find("// subject: System.loadLibrary(nativeLibraryName())")
+            .unwrap();
+        let bind = activity.find("// subject: BirlinnSubject.init(this)").unwrap();
+        assert!(load < bind && bind < activity.find("super.onCreate").unwrap());
+        let subject = include_str!("../../native/android/Subject.kt");
+        assert!(subject.contains("@JvmStatic external fun bind()"));
+        for called in ["fun available(): Boolean", "fun isolate(encoded: ByteArray): ByteArray"] {
+            assert!(subject.contains(called), "{called}");
+        }
+        assert!(include_str!("../android/build.gradle").contains(
+            "// subject: dependencies { implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:"
+        ));
     }
 }

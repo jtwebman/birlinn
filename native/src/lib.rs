@@ -87,6 +87,11 @@ mod app_icons;
 #[cfg(feature = "app-icons")]
 pub use app_icons::{DEFAULT_APP_ICON, app_icon, app_icon_mask, app_icon_set};
 
+#[cfg(feature = "subject-isolation")]
+mod subject;
+#[cfg(feature = "subject-isolation")]
+pub use subject::{Unisolated, isolate_subject, subject_isolation_available};
+
 #[cfg(feature = "media")]
 mod media;
 #[cfg(feature = "media")]
