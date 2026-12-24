@@ -33,8 +33,8 @@ app-icons = ["dep:jni"]
 # Audio focus and a media session with its notification on Android; on iOS the audio session
 # (`.playback`), its interruptions and route changes, and Now Playing with the remote commands.
 media = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2", "dep:objc2-avf-audio", "dep:objc2-media-player"]
-# Subject isolation through ML Kit's subject segmentation; Android only.
-subject-isolation = ["dep:jni"]
+# Subject isolation through ML Kit's subject segmentation on Android and Vision on iOS 17+.
+subject-isolation = ["dep:jni", "dep:objc2", "dep:objc2-foundation"]
 # Sets ndk-context's Android context, which crates such as cpal read to reach the JVM.
 android-context = ["dep:jni", "dep:ndk-context"]
 
@@ -49,7 +49,7 @@ ndk-context = { version = "0.1.1", optional = true }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2 = { version = "0.6.2", optional = true }
-objc2-foundation = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue", "NSData", "NSObject", "NSGeometry", "NSError", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue", "NSData", "NSObject", "NSGeometry", "NSError", "NSArray", "objc2-core-foundation"] }
 block2 = { version = "0.6.2", optional = true }
 objc2-avf-audio = { version = "0.3.2", optional = true, default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes", "AVAudioSessionRoute"] }
 objc2-media-player = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "MPNowPlayingInfoCenter", "MPRemoteCommandCenter", "MPRemoteCommand", "MPRemoteCommandEvent", "MPMediaItem", "MPMediaItemCollection", "MPMediaEntity"] }
