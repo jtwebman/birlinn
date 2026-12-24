@@ -12,6 +12,8 @@ class BirlinnActivity : RuneActivity() {
         // context: bindContext()
         // media: System.loadLibrary(nativeLibraryName())
         // media: BirlinnMedia.init(this)
+        // subject: System.loadLibrary(nativeLibraryName())
+        // subject: BirlinnSubject.init(this)
         super.onCreate(savedInstanceState)
         // icons: keepAppIcon()
         // push: BirlinnPush.ask()
