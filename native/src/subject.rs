@@ -124,6 +124,11 @@ mod ios {
         fn CGImageRelease(image: *mut CGImage);
     }
 
+    #[link(name = "CoreVideo", kind = "framework")]
+    unsafe extern "C" {
+        fn CVPixelBufferRelease(buffer: *mut CVBuffer);
+    }
+
     #[link(name = "CoreImage", kind = "framework")]
     unsafe extern "C" {
         static kCIImageApplyOrientationProperty: &'static NSString;
@@ -144,6 +149,16 @@ mod ios {
         fn drop(&mut self) {
             // SAFETY: the pointer came from a +1 `createCGImage:fromRect:` and is released once.
             unsafe { CGImageRelease(self.0) };
+        }
+    }
+
+    /// The mask `generateScaledMaskForImageForInstances:` hands over at +1, released when dropped.
+    struct Mask(*mut CVBuffer);
+
+    impl Drop for Mask {
+        fn drop(&mut self) {
+            // SAFETY: the pointer came from a +1 (`CF_RETURNS_RETAINED`) call and is released once.
+            unsafe { CVPixelBufferRelease(self.0) };
         }
     }
 
@@ -212,9 +227,10 @@ mod ios {
         if mask.is_null() {
             return Err(FAILED);
         }
+        let buffer = Mask(mask);
 
         let mask: Option<Retained<AnyObject>> =
-            unsafe { msg_send![ci_image, imageWithCVPixelBuffer: mask] };
+            unsafe { msg_send![ci_image, imageWithCVPixelBuffer: buffer.0] };
         let original: Option<Retained<AnyObject>> =
             unsafe { msg_send![ci_image, imageWithCGImage: image.0] };
         let (mask, original) = (mask.ok_or(FAILED)?, original.ok_or(FAILED)?);
