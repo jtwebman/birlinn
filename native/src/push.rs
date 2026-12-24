@@ -18,11 +18,12 @@ pub enum PushPermission {
 
 static ASKED: Mutex<Option<rune::Waker>> = Mutex::new(None);
 
-/// Whether the app may show notifications now. Android cannot tell "never asked" from "refused
-/// for good" without asking, so the host remembers a refusal; a prompt dismissed without an
-/// answer leaves it [`PushPermission::NotAsked`].
+/// Whether the app may show notifications now; `None` while no activity is shown to ask, as
+/// before the first resume. Android cannot tell "never asked" from "refused for good" without
+/// asking, so the host remembers a refusal; a prompt dismissed without an answer leaves it
+/// [`PushPermission::NotAsked`].
 #[must_use]
-pub fn push_permission() -> PushPermission {
+pub fn push_permission() -> Option<PushPermission> {
     permission()
 }
 
@@ -47,13 +48,15 @@ pub fn push_settings() -> Result<(), &'static str> {
 }
 
 #[cfg(target_os = "android")]
-fn permission() -> PushPermission {
-    match crate::host::call_string("pushPermission", "()Ljava/lang/String;", &[]).as_deref() {
-        Some("granted") => PushPermission::Granted,
-        Some("not_asked") => PushPermission::NotAsked,
-        Some("denied") => PushPermission::Denied,
-        _ => PushPermission::Blocked,
-    }
+fn permission() -> Option<PushPermission> {
+    Some(
+        match crate::host::call_string("pushPermission", "()Ljava/lang/String;", &[])?.as_str() {
+            "granted" => PushPermission::Granted,
+            "not_asked" => PushPermission::NotAsked,
+            "denied" => PushPermission::Denied,
+            _ => PushPermission::Blocked,
+        },
+    )
 }
 
 #[cfg(target_os = "android")]
@@ -75,8 +78,8 @@ fn settings() -> Result<(), &'static str> {
 }
 
 #[cfg(not(target_os = "android"))]
-fn permission() -> PushPermission {
-    PushPermission::Blocked
+fn permission() -> Option<PushPermission> {
+    Some(PushPermission::Blocked)
 }
 
 #[cfg(not(target_os = "android"))]
@@ -313,7 +316,7 @@ mod tests {
         );
         assert!(push_received().is_empty(), "taken once");
         assert!(push_permission_request(&wake).is_err());
-        assert_eq!(push_permission(), PushPermission::Blocked);
+        assert_eq!(push_permission(), Some(PushPermission::Blocked));
         answered();
         assert_eq!(woken.load(Ordering::SeqCst), 5, "a failed request wakes nobody");
         *ASKED.lock().unwrap() = Some(Arc::clone(&wake));
