@@ -3,7 +3,7 @@ use crate::{
     project::{Options, Project},
     tools,
 };
-use std::{env, process::Command};
+use std::{env, fs, process::Command};
 
 pub fn sim_target() -> &'static str {
     if cfg!(target_arch = "x86_64") {
@@ -177,12 +177,23 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
             Some("-".into())
         }
     };
-    checked(
-        p.cargo("build", Some(t))
-            .arg("--bin")
-            .arg(&p.package)
-            .env("IPHONEOS_DEPLOYMENT_TARGET", "15.0"),
-    )?;
+    let mut cargo = p.cargo("rustc", Some(t));
+    cargo
+        .arg("--bin")
+        .arg(&p.package)
+        .env("IPHONEOS_DEPLOYMENT_TARGET", "15.0");
+    if !p.opt.physical {
+        // The simulator reads entitlements from this section, not the ad-hoc signature: without
+        // a keychain access group every keychain call fails with errSecMissingEntitlement.
+        fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+        let entitlements = folder.join("simulator.entitlements");
+        fs::write(&entitlements, simulator_entitlements(&p.id)).map_err(|e| e.to_string())?;
+        cargo.arg("--").arg("-C").arg(format!(
+            "link-arg=-Wl,-sectcreate,__TEXT,__entitlements,{}",
+            entitlements.display()
+        ));
+    }
+    checked(&mut cargo)?;
     checked(&mut bundle)?;
     let app = folder.join(format!("{}.app", p.package));
     if !p.schemes.is_empty() {
@@ -215,6 +226,16 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
         }
     }
     Ok(())
+}
+fn simulator_entitlements(id: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>keychain-access-groups</key><array><string>{id}</string></array>
+</dict></plist>
+"#
+    )
 }
 /// The app's URL schemes as Info.plist's `CFBundleURLTypes`, so iOS opens their links in it.
 fn url_types(id: &str, schemes: &[String]) -> String {
