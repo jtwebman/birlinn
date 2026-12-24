@@ -2,10 +2,10 @@
     fun pushPermission(): String {
         if (getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()) return "granted"
         if (android.os.Build.VERSION.SDK_INT < 33) return "blocked"
+        if (shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)) return "denied"
         // Android reports "never asked", a dismissed prompt and "don't ask again" alike; only a refusal
         // shows a rationale, so remember one.
-        if (!getSharedPreferences("birlinn", MODE_PRIVATE).getBoolean("push.refused", false)) return "not_asked"
-        return if (shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)) "denied" else "blocked"
+        return if (getSharedPreferences("birlinn", MODE_PRIVATE).getBoolean("push.refused", false)) "blocked" else "not_asked"
     }
 
     fun requestPush(): Boolean {

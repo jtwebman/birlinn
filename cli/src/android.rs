@@ -155,6 +155,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         .replace("<!-- LAUNCHER -->", &launcher)
         .replace("<!-- ALIASES -->", &aliases)
         .replace("<!-- PERMISSIONS -->", &tags)
+        .replace(
+            "<!-- QUERIES -->",
+            if has("review") {
+                r#"<queries><package android:name="com.android.vending" /></queries>"#
+            } else {
+                ""
+            },
+        )
         .replace("<!-- SCHEMES -->", &url_filters(&p.schemes))
         .replace("<!-- REDIRECTS -->", &redirect_activity(&p.redirects))
         .replace("<!-- SERVICES -->", &services)
@@ -1136,5 +1144,6 @@ mod tests {
         assert!(include_str!("../android/build.gradle").contains(
             "// review: dependencies { implementation 'com.google.android.play:review:"
         ));
+        assert!(include_str!("../android/AndroidManifest.xml").contains("<!-- QUERIES -->"));
     }
 }

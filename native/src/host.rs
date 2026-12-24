@@ -42,8 +42,8 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
         feature = "web",
         feature = "contacts",
         feature = "app-icons",
-    feature = "push",
-    feature = "review"
+        feature = "push",
+        feature = "review"
     ))]
     if let Ok(mut slot) = ACTIVITY.lock() {
         *slot = if active == 0 {
