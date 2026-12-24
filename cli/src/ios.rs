@@ -179,6 +179,8 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
     };
     let mut cargo = p.cargo("rustc", Some(t));
     cargo
+        .arg("-p")
+        .arg(&p.package)
         .arg("--bin")
         .arg(&p.package)
         .env("IPHONEOS_DEPLOYMENT_TARGET", "15.0");
@@ -206,6 +208,11 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
     }
     if let Some(identity) = identity {
         checked(sign.arg("--sign").arg(identity).arg(&app))?;
+        checked(
+            Command::new("codesign")
+                .args(["--verify", "--strict"])
+                .arg(&app),
+        )?;
     }
     println!("{}", app.display());
     if let Some(id) = id {

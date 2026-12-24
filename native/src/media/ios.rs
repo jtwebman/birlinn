@@ -96,6 +96,12 @@ pub(super) fn session() {
                             == AVAudioSessionInterruptionType::Began,
                         options.contains(AVAudioSessionInterruptionOptions::ShouldResume),
                     ) {
+                        // iOS ends an interruption with the session inactive; playing on needs it again.
+                        if event == MediaEvent::Focus(super::AudioFocus::Gained)
+                            && HELD.load(Ordering::SeqCst)
+                        {
+                            activate(true);
+                        }
                         arrived(event);
                     }
                 }),
@@ -129,8 +135,9 @@ pub(super) fn session() {
 
 pub(super) fn focus(wanted: bool) -> bool {
     session();
-    HELD.store(wanted, Ordering::SeqCst);
-    activate(wanted) || !wanted
+    let done = activate(wanted);
+    HELD.store(wanted && done, Ordering::SeqCst);
+    done || !wanted
 }
 
 fn seconds(ms: u64) -> f64 {
