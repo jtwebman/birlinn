@@ -134,6 +134,13 @@ object BirlinnMedia {
         notify(media, title, artist, cover, channel)
     }
 
+    // The app's white silhouette when it gives one (`notification_icon` in `[android]`), as the
+    // status bar tints it; the launcher icon otherwise.
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private fun smallIcon(): Int =
+        app.resources.getIdentifier("birlinn_notification", "drawable", app.packageName)
+            .takeIf { it != 0 } ?: app.applicationInfo.icon
+
     // Android 13 and later draw the controls from the session's state and post a media
     // session's notification without POST_NOTIFICATIONS.
     private fun notify(media: MediaSession, title: String, artist: String, art: android.graphics.Bitmap?, channel: String) {
@@ -145,7 +152,7 @@ object BirlinnMedia {
         notifications.notify(
             NOTIFICATION,
             Notification.Builder(app, CHANNEL)
-                .setSmallIcon(app.applicationInfo.icon)
+                .setSmallIcon(smallIcon())
                 .setContentTitle(title)
                 .setContentText(artist)
                 .setLargeIcon(art)

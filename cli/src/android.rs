@@ -142,6 +142,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             return Err("android.icons needs birlinn-native's app-icons feature".into());
         }
     };
+    services += &notification_icon(p.notification_icon.as_deref(), &stage.join("res"))?;
     let (launcher, aliases) = if icons.is_empty() {
         (LAUNCHER.to_owned(), String::new())
     } else {
@@ -265,6 +266,44 @@ const LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.ac
 
 /// The id of the app's own icon among its launcher icons.
 const DEFAULT_ICON: &str = "default";
+
+/// Stages the notification icon as `birlinn_notification`, in place of any staged before, which
+/// the media notification and, with push, Firebase's own notifications show in the status bar,
+/// and gives the meta-data naming it to Firebase.
+fn notification_icon(icon: Option<&Path>, res: &Path) -> Result<String> {
+    for folder in ["drawable", "drawable-nodpi"] {
+        for ext in ["xml", "png", "webp"] {
+            let old = res.join(folder).join(format!("birlinn_notification.{ext}"));
+            if old.exists() {
+                fs::remove_file(old).map_err(io)?;
+            }
+        }
+    }
+    let Some(icon) = icon else {
+        return Ok(String::new());
+    };
+    let folder = match icon.extension().and_then(|e| e.to_str()) {
+        Some("xml") => "drawable",
+        Some("png" | "webp") => "drawable-nodpi",
+        _ => {
+            return Err(format!(
+                "android.notification_icon {} must be a vector drawable (.xml), .png or .webp",
+                icon.display()
+            ));
+        }
+    };
+    let dir = res.join(folder);
+    fs::create_dir_all(&dir).map_err(io)?;
+    let name = format!(
+        "birlinn_notification.{}",
+        icon.extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or_default()
+    );
+    fs::copy(icon, dir.join(name))
+        .map_err(|e| format!("android.notification_icon {} ({e})", icon.display()))?;
+    Ok(r#"<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/birlinn_notification" />"#.to_owned())
+}
 
 /// Copies each icon's adaptive layers from `dir/<id>/` (`foreground` and `background`, and
 /// optionally `monochrome`, each PNG or WebP) into `res`, and gives every id, the app's own icon
@@ -960,6 +999,38 @@ mod tests {
         fs::remove_dir_all(&root).unwrap();
     }
     #[test]
+    fn the_notification_icon_is_staged_for_the_status_bar_and_firebase() {
+        let root = env::temp_dir().join(format!("birlinn-notify-{}", std::process::id()));
+        let res = root.join("res");
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let (xml, png) = (root.join("stat.xml"), root.join("stat.png"));
+        fs::write(&xml, "<vector />").unwrap();
+        fs::write(&png, "png").unwrap();
+        let named = notification_icon(Some(&xml), &res).unwrap();
+        assert!(
+            named.contains(
+                r#"android:name="com.google.firebase.messaging.default_notification_icon""#
+            )
+        );
+        assert!(named.contains(r#"android:resource="@drawable/birlinn_notification""#));
+        assert!(res.join("drawable/birlinn_notification.xml").exists());
+        notification_icon(Some(&png), &res).unwrap();
+        assert!(
+            !res.join("drawable/birlinn_notification.xml").exists(),
+            "one icon of that name"
+        );
+        assert!(res.join("drawable-nodpi/birlinn_notification.png").exists());
+        assert_eq!(notification_icon(None, &res).unwrap(), "");
+        assert!(!res.join("drawable-nodpi/birlinn_notification.png").exists());
+        assert!(notification_icon(Some(&root.join("stat.svg")), &res).is_err());
+        assert!(
+            include_str!("../../native/android/Media.kt").contains("\"birlinn_notification\""),
+            "the media notification looks it up by that name"
+        );
+        fs::remove_dir_all(&root).unwrap();
+    }
+    #[test]
     fn every_source_feature_names_its_build_folder() {
         assert_eq!(variant(&[]), "base");
         let f = [
@@ -1004,11 +1075,16 @@ mod tests {
         let load = activity
             .find("// subject: System.loadLibrary(nativeLibraryName())")
             .unwrap();
-        let bind = activity.find("// subject: BirlinnSubject.init(this)").unwrap();
+        let bind = activity
+            .find("// subject: BirlinnSubject.init(this)")
+            .unwrap();
         assert!(load < bind && bind < activity.find("super.onCreate").unwrap());
         let subject = include_str!("../../native/android/Subject.kt");
         assert!(subject.contains("@JvmStatic external fun bind()"));
-        for called in ["fun available(): Boolean", "fun isolate(encoded: ByteArray): ByteArray"] {
+        for called in [
+            "fun available(): Boolean",
+            "fun isolate(encoded: ByteArray): ByteArray",
+        ] {
             assert!(subject.contains(called), "{called}");
         }
         assert!(include_str!("../android/build.gradle").contains(

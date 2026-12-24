@@ -121,6 +121,9 @@ pub struct Project {
     /// The folder of launcher icons the app can switch to, from `icons` in `[android]`: one
     /// folder of adaptive icon layers per icon, named by its id.
     pub icons: Option<PathBuf>,
+    /// The status-bar icon for the app's notifications, from `notification_icon` in
+    /// `[android]`: a white silhouette as a vector drawable or a PNG.
+    pub notification_icon: Option<PathBuf>,
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
     /// the platform.
     pub schemes: Vec<String>,
@@ -298,6 +301,13 @@ impl Project {
                 .unwrap_or(false),
             icons: field("android", "icons")
                 .map(|v| v.as_str().ok_or("android.icons must be a folder path"))
+                .transpose()?
+                .map(PathBuf::from),
+            notification_icon: field("android", "notification_icon")
+                .map(|v| {
+                    v.as_str()
+                        .ok_or("android.notification_icon must be a file path")
+                })
                 .transpose()?
                 .map(PathBuf::from),
             schemes,
