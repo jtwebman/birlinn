@@ -151,20 +151,32 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
             "--release"
         } else {
             "--debug"
-        });
+        })
+        // Signed below, once the URL schemes are in Info.plist.
+        .arg("--no-sign");
+    let mut sign = Command::new("codesign");
+    sign.arg("--force");
     if p.opt.physical {
-        for (key, flag) in [
-            ("BIRLINN_IOS_SIGN", "--sign"),
-            ("BIRLINN_IOS_PROFILE", "--provisioning-profile"),
-            ("BIRLINN_IOS_ENTITLEMENTS", "--entitlements"),
-        ] {
-            if let Some(v) = env::var_os(key) {
-                bundle.arg(flag).arg(v);
-            } else if launch && flag != "--entitlements" {
+        for key in ["BIRLINN_IOS_SIGN", "BIRLINN_IOS_PROFILE"] {
+            if launch && env::var_os(key).is_none() {
                 return Err(format!("set {key} for a signed iPhone install"));
             }
         }
+        if let Some(profile) = env::var_os("BIRLINN_IOS_PROFILE") {
+            bundle.arg("--provisioning-profile").arg(profile);
+        }
+        if let Some(entitlements) = env::var_os("BIRLINN_IOS_ENTITLEMENTS") {
+            sign.arg("--entitlements").arg(entitlements);
+        }
     }
+    let identity = match env::var_os("BIRLINN_IOS_SIGN").filter(|_| p.opt.physical) {
+        Some(identity) => Some(identity),
+        None if p.opt.physical => None,
+        None => {
+            sign.arg("--timestamp=none");
+            Some("-".into())
+        }
+    };
     checked(
         p.cargo("build", Some(t))
             .arg("--bin")
@@ -173,6 +185,17 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
     )?;
     checked(&mut bundle)?;
     let app = folder.join(format!("{}.app", p.package));
+    if !p.schemes.is_empty() {
+        checked(
+            Command::new("plutil")
+                .args(["-insert", "CFBundleURLTypes", "-json"])
+                .arg(url_types(&p.id, &p.schemes))
+                .arg(app.join("Info.plist")),
+        )?;
+    }
+    if let Some(identity) = identity {
+        checked(sign.arg("--sign").arg(identity).arg(&app))?;
+    }
     println!("{}", app.display());
     if let Some(id) = id {
         if p.opt.physical {
@@ -192,6 +215,10 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
         }
     }
     Ok(())
+}
+/// The app's URL schemes as Info.plist's `CFBundleURLTypes`, so iOS opens their links in it.
+fn url_types(id: &str, schemes: &[String]) -> String {
+    serde_json::json!([{ "CFBundleURLName": id, "CFBundleURLSchemes": schemes }]).to_string()
 }
 pub fn diagnostics(cmd: &str, p: &Project, path: Option<&str>) -> Result<()> {
     tools::apple()?;
@@ -221,5 +248,12 @@ mod tests {
         assert_eq!(select(parse(list).unwrap(), None).unwrap(), "i");
         assert_eq!(select(parse(list).unwrap(), Some("Pad")).unwrap(), "p");
         assert!(select(parse(list).unwrap(), Some("TV")).is_err());
+    }
+    #[test]
+    fn url_schemes_go_in_one_url_type() {
+        assert_eq!(
+            url_types("dev.app", &["one".into(), "two".into()]),
+            r#"[{"CFBundleURLName":"dev.app","CFBundleURLSchemes":["one","two"]}]"#
+        );
     }
 }

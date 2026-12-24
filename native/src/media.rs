@@ -1,8 +1,11 @@
-//! Audio focus and the media session: Android only. The app asks for focus while it sounds and
-//! gives it up when quiet, and is told when another app or a call takes it. The media session
-//! shows what plays in the notification shade and the system's media controls, and hands the
-//! app their commands and those of headset and car buttons. Elsewhere nothing is held or shown
-//! and no event comes.
+//! Audio focus and the media session on Android and iOS. The app asks for focus while it sounds
+//! and gives it up when quiet, and is told when another app or a call takes it. The media session
+//! shows what plays in the notification shade or Now Playing and the system's media controls, and
+//! hands the app their commands and those of headset and car buttons. On iOS focus is the audio
+//! session: `.playback` from the first call, active while held; an interruption is a transient
+//! loss and its end with `shouldResume` a gain; a route change that loses the output is noisy;
+//! after media services reset the category and activation are set again. Elsewhere nothing is
+//! held or shown and no event comes.
 use std::sync::Mutex;
 
 /// A change to the app's audio focus.
@@ -68,6 +71,8 @@ fn media() -> std::sync::MutexGuard<'static, Media> {
 /// What reached the app since the last call, oldest first. `wake` of the latest call runs when
 /// another arrives, from whichever thread brings it.
 pub fn media_events(wake: &rune::Waker) -> Vec<MediaEvent> {
+    #[cfg(target_os = "ios")]
+    ios::session();
     let mut media = media();
     media.wake = Some(std::sync::Arc::clone(wake));
     std::mem::take(&mut media.events)
@@ -84,7 +89,7 @@ pub fn now_playing(now: Option<&NowPlaying>) {
     show(now);
 }
 
-#[cfg(any(target_os = "android", test))]
+#[cfg(any(target_os = "android", target_os = "ios", test))]
 fn arrived(event: MediaEvent) {
     let wake = {
         let mut media = media();
@@ -232,12 +237,34 @@ fn show(now: Option<&NowPlaying>) {
     );
 }
 
-#[cfg(not(target_os = "android"))]
+/// What an audio session interruption means as focus: its start a transient loss, its end a gain
+/// only when the system says playback may resume.
+#[cfg(any(target_os = "ios", test))]
+fn interruption(began: bool, should_resume: bool) -> Option<MediaEvent> {
+    if began {
+        Some(MediaEvent::Focus(AudioFocus::LostTransient))
+    } else {
+        should_resume.then_some(MediaEvent::Focus(AudioFocus::Gained))
+    }
+}
+
+/// A route change that took away the output the app played to, while it held the session.
+#[cfg(any(target_os = "ios", test))]
+fn route_changed(old_device_unavailable: bool, held: bool) -> Option<MediaEvent> {
+    (old_device_unavailable && held).then_some(MediaEvent::Noisy)
+}
+
+#[cfg(target_os = "ios")]
+mod ios;
+#[cfg(target_os = "ios")]
+use ios::{focus, show};
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn focus(_: bool) -> bool {
     true
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn show(_: Option<&NowPlaying>) {}
 
 #[cfg(test)]
@@ -283,5 +310,25 @@ mod tests {
         assert!(media_events(&wake).is_empty(), "taken once");
         assert!(audio_focus(true));
         now_playing(None);
+    }
+
+    #[test]
+    fn an_interruption_pauses_and_its_end_plays_on_only_when_it_may() {
+        assert_eq!(
+            interruption(true, false),
+            Some(MediaEvent::Focus(AudioFocus::LostTransient))
+        );
+        assert_eq!(
+            interruption(false, true),
+            Some(MediaEvent::Focus(AudioFocus::Gained))
+        );
+        assert_eq!(interruption(false, false), None);
+        assert_eq!(route_changed(true, true), Some(MediaEvent::Noisy));
+        assert_eq!(route_changed(true, false), None, "not held: nothing plays");
+        assert_eq!(
+            route_changed(false, true),
+            None,
+            "a new device keeps playing"
+        );
     }
 }
