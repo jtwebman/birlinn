@@ -122,7 +122,7 @@ pub struct Project {
     /// folder of adaptive icon layers per icon, named by its id.
     pub icons: Option<PathBuf>,
     /// The status-bar icon for the app's notifications, from `notification_icon` in
-    /// `[android]`: a white silhouette as a vector drawable or a PNG.
+    /// `[android]`: a white silhouette as a vector drawable, a PNG or a WebP.
     pub notification_icon: Option<PathBuf>,
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
     /// the platform.
