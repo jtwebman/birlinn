@@ -30,6 +30,8 @@ web = ["dep:jni"]
 contacts = ["dep:jni"]
 # Switching the launcher icon among the app's icons (`icons` in `[android]`); Android only.
 app-icons = ["dep:jni"]
+# Audio focus and a media session with its notification; Android only.
+media = ["dep:jni"]
 # Sets ndk-context's Android context, which crates such as cpal read to reach the JVM.
 android-context = ["dep:jni", "dep:ndk-context"]
 

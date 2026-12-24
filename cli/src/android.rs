@@ -223,6 +223,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             &include_str!("../android/app_icons.kt").replace("/* APP_ICONS */", &ids),
         );
     }
+    if has("media") {
+        fs::copy(
+            m.directory("birlinn-native")?.join("android/Media.kt"),
+            kotlin.join("Media.kt"),
+        )
+        .map_err(io)?;
+        host = host.replace("// media: ", "");
+    }
     if has("push") {
         fs::copy(
             m.directory("birlinn-native")?
@@ -451,7 +459,14 @@ fn variant(features: &[String]) -> String {
     let variant = PERMISSIONS
         .iter()
         .map(|(f, _)| *f)
-        .chain(["sharing", "push", "android-context", "web", "app-icons"])
+        .chain([
+            "sharing",
+            "push",
+            "android-context",
+            "web",
+            "app-icons",
+            "media",
+        ])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
         .join("-");
@@ -935,10 +950,40 @@ mod tests {
     #[test]
     fn every_source_feature_names_its_build_folder() {
         assert_eq!(variant(&[]), "base");
-        let f = ["android-context", "push", "sharing", "notifications", "web"].map(str::to_owned);
+        let f = [
+            "android-context",
+            "push",
+            "sharing",
+            "notifications",
+            "web",
+            "media",
+        ]
+        .map(str::to_owned);
         assert_eq!(
             variant(&f),
-            "notifications-sharing-push-android-context-web"
+            "notifications-sharing-push-android-context-web-media"
         );
+    }
+    #[test]
+    fn media_binds_before_the_app_starts() {
+        let activity = include_str!("../android/Activity.kt");
+        let load = activity
+            .find("// media: System.loadLibrary(nativeLibraryName())")
+            .unwrap();
+        let bind = activity.find("// media: BirlinnMedia.init(this)").unwrap();
+        assert!(load < bind, "bind is native, so the library loads first");
+        assert!(bind < activity.find("super.onCreate").unwrap());
+        let media = include_str!("../../native/android/Media.kt");
+        for native in [
+            "fun bind()",
+            "fun focusChanged(change: Int)",
+            "fun noisy()",
+            "fun command(command: Int, positionMs: Long)",
+        ] {
+            assert!(
+                media.contains(&format!("@JvmStatic external {native}")),
+                "{native}"
+            );
+        }
     }
 }

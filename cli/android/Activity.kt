@@ -10,6 +10,8 @@ class BirlinnActivity : RuneActivity() {
         Os.setenv("BIRLINN_FILES", filesDir.absolutePath, true)
         // context: System.loadLibrary(nativeLibraryName())
         // context: bindContext()
+        // media: System.loadLibrary(nativeLibraryName())
+        // media: BirlinnMedia.init(this)
         super.onCreate(savedInstanceState)
         // icons: keepAppIcon()
         // push: BirlinnPush.ask()

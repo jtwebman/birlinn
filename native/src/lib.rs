@@ -87,6 +87,11 @@ mod app_icons;
 #[cfg(feature = "app-icons")]
 pub use app_icons::{DEFAULT_APP_ICON, app_icon, app_icon_mask, app_icon_set};
 
+#[cfg(feature = "media")]
+mod media;
+#[cfg(feature = "media")]
+pub use media::{AudioFocus, MediaEvent, NowPlaying, audio_focus, media_events, now_playing};
+
 #[cfg(all(
     target_os = "android",
     any(
