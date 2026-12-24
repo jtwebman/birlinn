@@ -45,4 +45,5 @@ android {
     packaging { jniLibs { keepDebugSymbols += ['**/*.so'] } }
 }
 // push: dependencies { implementation 'com.google.firebase:firebase-messaging:26.0.3' }
+// review: dependencies { implementation 'com.google.android.play:review:2.0.2' }
 // subject: dependencies { implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'; implementation 'com.google.android.gms:play-services-base:18.5.0' }

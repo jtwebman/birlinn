@@ -107,6 +107,9 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     if has("subject-isolation") {
         gradle = gradle.replace("// subject: ", "");
     }
+    if has("review") {
+        gradle = gradle.replace("// review: ", "");
+    }
     fs::write(stage.join("build.gradle"), gradle).map_err(io)?;
     let res = stage.join("res/drawable-nodpi");
     fs::create_dir_all(&res).map_err(io)?;
@@ -187,7 +190,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             .replace("// probes: ", "")
             .replace("/* PROBES */", &probes.join(", "));
     }
-    if has("notifications") || has("sharing") || has("web") || has("contacts") || has("app-icons") {
+    if has("notifications")
+        || has("sharing")
+        || has("web")
+        || has("contacts")
+        || has("app-icons")
+        || has("push")
+        || has("review")
+    {
         host = host.replace("// binding: ", "");
     }
     if has("android-context") {
@@ -250,7 +260,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             kotlin.join("PushService.kt"),
         )
         .map_err(io)?;
-        host = host.replace("// push: ", "");
+        host = host
+            .replace("// push: ", "")
+            .replace("/* PUSH */", include_str!("../android/push.kt"));
+    }
+    if has("review") {
+        host = host
+            .replace("// review: ", "")
+            .replace("/* REVIEW */", include_str!("../android/review.kt"));
     }
     if !p.redirects.is_empty() {
         fs::write(
@@ -517,6 +534,7 @@ fn variant(features: &[String]) -> String {
             "app-icons",
             "media",
             "subject-isolation",
+            "review",
         ])
         .filter(|s| features.iter().any(|f| f == s))
         .collect::<Vec<_>>()
@@ -1089,6 +1107,34 @@ mod tests {
         }
         assert!(include_str!("../android/build.gradle").contains(
             "// subject: dependencies { implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:"
+        ));
+    }
+    #[test]
+    fn push_asks_for_notifications_and_review_links_play_review() {
+        let activity = include_str!("../android/Activity.kt");
+        for hook in [
+            "// push: private external fun pushAnswered()",
+            "// push: pushResumed()",
+            "// push: if (code == pushRequest) pushResult()",
+            "/* PUSH */",
+            "/* REVIEW */",
+        ] {
+            assert!(activity.contains(hook), "{hook}");
+        }
+        let push = include_str!("../android/push.kt");
+        for called in [
+            "fun pushPermission(): String",
+            "fun requestPush(): Boolean",
+            "fun openPushSettings(): Boolean",
+        ] {
+            assert!(push.contains(called), "{called}");
+        }
+        let review = include_str!("../android/review.kt");
+        for called in ["fun reviewAvailable(): Boolean", "fun requestReview(): Boolean"] {
+            assert!(review.contains(called), "{called}");
+        }
+        assert!(include_str!("../android/build.gradle").contains(
+            "// review: dependencies { implementation 'com.google.android.play:review:"
         ));
     }
 }

@@ -67,7 +67,10 @@ pub use system::*;
 #[cfg(feature = "push")]
 mod push;
 #[cfg(feature = "push")]
-pub use push::{push_received, push_tapped, push_token};
+pub use push::{
+    PushPermission, push_permission, push_permission_request, push_received, push_settings,
+    push_tapped, push_token,
+};
 
 #[cfg(feature = "web")]
 mod web;
@@ -81,6 +84,11 @@ pub use contacts::{
     Contact, ContactsAccess, Phone, contacts_access, contacts_read, contacts_request,
     open_app_settings,
 };
+
+#[cfg(feature = "review")]
+mod review;
+#[cfg(feature = "review")]
+pub use review::{review_available, review_request};
 
 #[cfg(feature = "app-icons")]
 mod app_icons;
@@ -105,7 +113,9 @@ pub use media::{AudioFocus, MediaEvent, NowPlaying, audio_focus, media_events, n
         feature = "android-context",
         feature = "web",
         feature = "contacts",
-        feature = "app-icons"
+        feature = "app-icons",
+        feature = "push",
+        feature = "review"
     )
 ))]
 mod host;

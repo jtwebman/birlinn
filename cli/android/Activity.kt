@@ -28,11 +28,13 @@ class BirlinnActivity : RuneActivity() {
     // binding: private external fun bindHost(active: Boolean)
     // notifications: private external fun notificationPermission(code: Int, result: Int)
     // contacts: private external fun contactsAnswered()
+    // push: private external fun pushAnswered()
 
     override fun onResume() {
         super.onResume()
         // binding: bindHost(true)
         // contacts: contactsResumed()
+        // push: pushResumed()
         // probes: probes.forEach { it.resume() }
     }
 
@@ -52,6 +54,7 @@ class BirlinnActivity : RuneActivity() {
         // probes: probes.firstOrNull { it.requestCode == code }?.permissionResult()
         // notifications: notificationPermission(code, results.firstOrNull() ?: 1)
         // contacts: if (code == CONTACTS_REQUEST) contactsResult(results)
+        // push: if (code == pushRequest) pushResult()
     }
 
     /* SHARE */
@@ -61,4 +64,8 @@ class BirlinnActivity : RuneActivity() {
     /* CONTACTS */
 
     /* APP_ICONS */
+
+    /* PUSH */
+
+    /* REVIEW */
 }

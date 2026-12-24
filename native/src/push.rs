@@ -1,6 +1,113 @@
 //! The platform's push token, FCM's on Android, the data of a tapped push and of each push
-//! that reached the running app, all handed over by BirlinnPush.
+//! that reached the running app, all handed over by BirlinnPush, and whether the app may show
+//! notifications: the system prompt that asks and the app's notification settings.
 use std::sync::Mutex;
+
+/// Where the app stands with showing notifications.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PushPermission {
+    /// Never refused: [`push_permission_request`] shows the system prompt.
+    NotAsked,
+    /// Refused once, and the system will still ask again.
+    Denied,
+    /// Refused for good, turned off in the settings, or not offered here: only the system
+    /// settings can turn notifications on now.
+    Blocked,
+    Granted,
+}
+
+static ASKED: Mutex<Option<rune::Waker>> = Mutex::new(None);
+
+/// Whether the app may show notifications now. Android cannot tell "never asked" from "refused
+/// for good" without asking, so the host remembers a refusal; a prompt dismissed without an
+/// answer leaves it [`PushPermission::NotAsked`].
+#[must_use]
+pub fn push_permission() -> PushPermission {
+    permission()
+}
+
+/// Shows the system prompt for notifications (Android 13 and later); `wake` runs once it is
+/// answered, when [`push_permission`] reads the answer. An error when no activity is shown or
+/// the system has no prompt.
+pub fn push_permission_request(wake: &rune::Waker) -> Result<(), &'static str> {
+    let mut slot = ASKED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *slot = Some(std::sync::Arc::clone(wake));
+    let asked = request();
+    if asked.is_err() {
+        *slot = None;
+    }
+    asked
+}
+
+/// Opens the app's notification settings, where notifications refused for good can be turned on.
+pub fn push_settings() -> Result<(), &'static str> {
+    settings()
+}
+
+#[cfg(target_os = "android")]
+fn permission() -> PushPermission {
+    match crate::host::call_string("pushPermission", "()Ljava/lang/String;", &[]).as_deref() {
+        Some("granted") => PushPermission::Granted,
+        Some("not_asked") => PushPermission::NotAsked,
+        Some("denied") => PushPermission::Denied,
+        _ => PushPermission::Blocked,
+    }
+}
+
+#[cfg(target_os = "android")]
+fn request() -> Result<(), &'static str> {
+    if crate::host::call("requestPush", "()Z", &[]) {
+        Ok(())
+    } else {
+        Err("could not ask for notifications")
+    }
+}
+
+#[cfg(target_os = "android")]
+fn settings() -> Result<(), &'static str> {
+    if crate::host::call("openPushSettings", "()Z", &[]) {
+        Ok(())
+    } else {
+        Err("could not open the notification settings")
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+fn permission() -> PushPermission {
+    PushPermission::Blocked
+}
+
+#[cfg(not(target_os = "android"))]
+fn request() -> Result<(), &'static str> {
+    Err("unsupported")
+}
+
+#[cfg(not(target_os = "android"))]
+fn settings() -> Result<(), &'static str> {
+    Err("unsupported")
+}
+
+#[cfg(any(target_os = "android", test))]
+fn answered() {
+    let wake = ASKED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take();
+    if let Some(wake) = wake {
+        wake();
+    }
+}
+
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+extern "system" fn Java_dev_birlinn_host_BirlinnActivity_pushAnswered(
+    _: jni::JNIEnv,
+    _: jni::objects::JObject,
+) {
+    answered();
+}
 
 type Data = Vec<(String, String)>;
 
@@ -205,6 +312,14 @@ mod tests {
             ]
         );
         assert!(push_received().is_empty(), "taken once");
+        assert!(push_permission_request(&wake).is_err());
+        assert_eq!(push_permission(), PushPermission::Blocked);
+        answered();
+        assert_eq!(woken.load(Ordering::SeqCst), 5, "a failed request wakes nobody");
+        *ASKED.lock().unwrap() = Some(Arc::clone(&wake));
+        answered();
+        answered();
+        assert_eq!(woken.load(Ordering::SeqCst), 6, "an answer wakes once");
         for at in 0..=RECEIVED_HELD {
             received(vec![("at".into(), at.to_string())]);
         }

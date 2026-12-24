@@ -5,7 +5,9 @@ use jni::{JNIEnv, objects::JObject};
     feature = "sharing",
     feature = "web",
     feature = "contacts",
-    feature = "app-icons"
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
 ))]
 static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
     std::sync::Mutex::new(None);
@@ -15,7 +17,9 @@ static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> 
     feature = "notifications",
     feature = "web",
     feature = "contacts",
-    feature = "app-icons"
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
 ))]
 #[unsafe(no_mangle)]
 extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
@@ -37,7 +41,9 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
         feature = "sharing",
         feature = "web",
         feature = "contacts",
-        feature = "app-icons"
+        feature = "app-icons",
+    feature = "push",
+    feature = "review"
     ))]
     if let Ok(mut slot) = ACTIVITY.lock() {
         *slot = if active == 0 {
@@ -116,7 +122,9 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_notificationPermission(
     feature = "sharing",
     feature = "web",
     feature = "contacts",
-    feature = "app-icons"
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
 ))]
 pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
     with_activity(method, signature, args, |_, value| value.z()) == Some(true)
@@ -124,7 +132,7 @@ pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
 
 /// Calls a method of the resumed activity that takes strings and returns a string; `None` when
 /// none is resumed, the call threw or it returned null.
-#[cfg(any(feature = "contacts", feature = "app-icons"))]
+#[cfg(any(feature = "contacts", feature = "app-icons", feature = "push"))]
 pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<String> {
     with_activity(method, signature, args, |env, value| {
         let text = jni::objects::JString::from(value.l()?);
@@ -140,7 +148,9 @@ pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<Strin
     feature = "sharing",
     feature = "web",
     feature = "contacts",
-    feature = "app-icons"
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
 ))]
 fn with_activity<T>(
     method: &str,
