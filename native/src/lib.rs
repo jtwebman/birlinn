@@ -103,7 +103,9 @@ pub use subject::{Unisolated, isolate_subject, subject_isolation_available};
 #[cfg(feature = "media")]
 mod media;
 #[cfg(feature = "media")]
-pub use media::{AudioFocus, MediaEvent, NowPlaying, audio_focus, media_events, now_playing};
+pub use media::{
+    AudioFocus, MediaEvent, NowPlaying, audio_focus, audio_settled, media_events, now_playing,
+};
 
 #[cfg(all(
     target_os = "android",

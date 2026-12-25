@@ -1,4 +1,5 @@
 //! The audio session and Now Playing on iOS.
+use super::session::Session;
 use super::{MediaEvent, NowPlaying, arrived};
 use block2::RcBlock;
 use objc2::rc::Retained;
@@ -24,10 +25,13 @@ use objc2_media_player::{
 };
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Once, OnceLock};
+use std::sync::{LazyLock, Once, OnceLock};
+use std::time::Duration;
 
-/// Whether the app holds the session, as it last asked.
-static HELD: AtomicBool = AtomicBool::new(false);
+/// How long a release waits. Going inactive under a running output stops it for good and reads as
+/// an interruption, so this leaves the app the time to stop its own, and to ask for focus back.
+const SETTLE: Duration = Duration::from_millis(300);
+static SESSION: LazyLock<Session> = LazyLock::new(|| Session::new(SETTLE, activate, arrived));
 /// Whether Now Playing last said playing; a headset's play/pause toggles from it.
 static PLAYING: AtomicBool = AtomicBool::new(false);
 
@@ -91,19 +95,11 @@ pub(super) fn session() {
                     let options = AVAudioSessionInterruptionOptions(
                         number(notification, AVAudioSessionInterruptionOptionKey).unwrap_or(0),
                     );
-                    if let Some(event) = super::interruption(
+                    SESSION.interrupted(
                         AVAudioSessionInterruptionType(kind)
                             == AVAudioSessionInterruptionType::Began,
                         options.contains(AVAudioSessionInterruptionOptions::ShouldResume),
-                    ) {
-                        // iOS ends an interruption with the session inactive; playing on needs it again.
-                        if event == MediaEvent::Focus(super::AudioFocus::Gained)
-                            && HELD.load(Ordering::SeqCst)
-                        {
-                            activate(true);
-                        }
-                        arrived(event);
-                    }
+                    );
                 }),
             );
             observe(
@@ -113,7 +109,7 @@ pub(super) fn session() {
                     if let Some(event) = super::route_changed(
                         reason.map(AVAudioSessionRouteChangeReason)
                             == Some(AVAudioSessionRouteChangeReason::OldDeviceUnavailable),
-                        HELD.load(Ordering::SeqCst),
+                        SESSION.held(),
                     ) {
                         arrived(event);
                     }
@@ -123,9 +119,7 @@ pub(super) fn session() {
                 AVAudioSessionMediaServicesWereResetNotification,
                 RcBlock::new(|_: NonNull<NSNotification>| {
                     playback();
-                    if HELD.load(Ordering::SeqCst) {
-                        activate(true);
-                    }
+                    SESSION.reset();
                 }),
             );
         }
@@ -135,9 +129,12 @@ pub(super) fn session() {
 
 pub(super) fn focus(wanted: bool) -> bool {
     session();
-    let done = activate(wanted);
-    HELD.store(wanted && done, Ordering::SeqCst);
-    done || !wanted
+    SESSION.focus(wanted);
+    true
+}
+
+pub(super) fn settled() {
+    SESSION.settled();
 }
 
 fn seconds(ms: u64) -> f64 {

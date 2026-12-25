@@ -4,8 +4,9 @@
 //! hands the app their commands and those of headset and car buttons. On iOS focus is the audio
 //! session: `.playback` from the first call, active while held; an interruption is a transient
 //! loss and its end with `shouldResume` a gain; a route change that loses the output is noisy;
-//! after media services reset the category and activation are set again. Elsewhere nothing is
-//! held or shown and no event comes.
+//! after media services reset the category and activation are set again. Activating may block for
+//! half a second, so it happens on a thread of its own. Elsewhere nothing is held or shown and no
+//! event comes.
 use std::sync::Mutex;
 
 /// A change to the app's audio focus.
@@ -13,7 +14,7 @@ use std::sync::Mutex;
 pub enum AudioFocus {
     /// Focus came back after a transient loss.
     Gained,
-    /// Another app took focus for good; the request is already given up.
+    /// Another app took focus for good, or iOS refused the request; it is already given up.
     Lost,
     /// A call or another app took focus for a while and will give it back.
     LostTransient,
@@ -79,9 +80,19 @@ pub fn media_events(wake: &rune::Waker) -> Vec<MediaEvent> {
 }
 
 /// Asks for audio focus, true when granted, or gives it up. While held, the app hears of its
-/// loss and of a lost output through [`media_events`]. True where there is no focus to ask for.
+/// loss and of a lost output through [`media_events`]. True where there is no focus to ask for,
+/// and on iOS, which answers later: a refusal comes as [`AudioFocus::Lost`]. Stop the app's output
+/// within 300 ms of giving focus up: iOS stops one still running and says it was interrupted.
 pub fn audio_focus(wanted: bool) -> bool {
     focus(wanted)
+}
+
+/// Blocks while focus given up is still going, up to 2 seconds on iOS and not at all elsewhere:
+/// iOS stops an output started meanwhile and says it was interrupted. Call it before the app's
+/// output starts, off the UI thread.
+pub fn audio_settled() {
+    #[cfg(target_os = "ios")]
+    ios::settled();
 }
 
 /// Shows `now` in the media session and its notification, or takes both down with `None`.
@@ -253,6 +264,9 @@ fn interruption(began: bool, should_resume: bool) -> Option<MediaEvent> {
 fn route_changed(old_device_unavailable: bool, held: bool) -> Option<MediaEvent> {
     (old_device_unavailable && held).then_some(MediaEvent::Noisy)
 }
+
+#[cfg(any(target_os = "ios", test))]
+mod session;
 
 #[cfg(target_os = "ios")]
 mod ios;
