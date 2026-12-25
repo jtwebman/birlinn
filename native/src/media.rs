@@ -95,7 +95,9 @@ pub fn audio_settled() {
     ios::settled();
 }
 
-/// Shows `now` in the media session and its notification, or takes both down with `None`.
+/// Shows `now` in the media session and its notification, or takes both down with `None`. On
+/// Android they also go with the app's activity, within a minute when the process dies while
+/// playing, and after ten minutes paused, until the next call.
 pub fn now_playing(now: Option<&NowPlaying>) {
     show(now);
 }

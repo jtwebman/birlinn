@@ -28,7 +28,8 @@ fn web() -> std::sync::MutexGuard<'static, Web> {
 /// it gets. The app is not told of those. DOM storage, the cache and other sites' cookies are off,
 /// and file and content URLs refused; the site's own cookies stay in the app's cookie store.
 /// `trust`, a PEM certificate or empty, is an extra authority for a development server: a
-/// certificate it signed directly for the right host is accepted beside the system's.
+/// certificate it signed directly is accepted beside the system's, from the host of `url` only.
+/// The view closes when Android destroys the app's activity; a rotation or a new font size does not.
 pub fn web_show(
     url: &str,
     bridge: &str,

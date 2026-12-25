@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
 import android.view.Gravity
@@ -36,6 +37,8 @@ object BirlinnWeb {
     fun show(host: Activity, url: String, bridge: String, closeLabel: String, trust: String) {
         close()
         val window = Dialog(host, android.R.style.Theme_Black_NoTitleBar)
+        window.setOwnerActivity(host)
+        val server = Uri.parse(url).host
         val web = WebView(host)
         var loaded = false
         web.settings.apply {
@@ -70,7 +73,8 @@ object BirlinnWeb {
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                 val untrusted = error.primaryError == SslError.SSL_UNTRUSTED &&
                     !error.hasError(SslError.SSL_IDMISMATCH)
-                if (untrusted && signed(error.certificate, trust)) {
+                val asked = server != null && server.equals(Uri.parse(error.url).host, ignoreCase = true)
+                if (asked && untrusted && signed(error.certificate, trust)) {
                     handler.proceed()
                 } else {
                     handler.cancel()
@@ -120,6 +124,8 @@ object BirlinnWeb {
         window.setOnDismissListener {
             if (dialog === window) dialog = null
             web.clearCache(true)
+            // WebView would let the server through for the rest of the process.
+            web.clearSslPreferences()
             web.destroy()
         }
         dialog = window
@@ -140,6 +146,11 @@ object BirlinnWeb {
         } catch (_: Exception) {
             false
         }
+    }
+
+    // A window left open leaks its activity, and closing it later throws.
+    fun gone(activity: Activity) {
+        if (dialog?.ownerActivity === activity) close()
     }
 
     fun close() {

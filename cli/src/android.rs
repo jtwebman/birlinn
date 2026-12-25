@@ -223,7 +223,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             kotlin.join("WebView.kt"),
         )
         .map_err(io)?;
-        host = host.replace(
+        host = host.replace("// web: ", "").replace(
             "/* WEB */",
             &include_str!("../android/web.kt")
                 .replace("{{auth_scheme}}", auth_scheme(&p.redirects)),
@@ -1094,6 +1094,34 @@ mod tests {
                 "{native}"
             );
         }
+    }
+    #[test]
+    fn contacts_answer_from_the_start_and_the_page_and_controls_go_with_the_activity() {
+        let activity = include_str!("../android/Activity.kt");
+        let load = activity
+            .find("// contacts: System.loadLibrary(nativeLibraryName())")
+            .unwrap();
+        let bind = activity.find("// contacts: bindHost(false)").unwrap();
+        assert!(load < bind && bind < activity.find("super.onCreate").unwrap());
+        let destroyed = activity.find("override fun onDestroy()").unwrap();
+        let ended = destroyed + activity[destroyed..].find("super.onDestroy()").unwrap();
+        for (hook, source) in [
+            (
+                "// web: BirlinnWeb.gone(this)",
+                include_str!("../../native/android/WebView.kt"),
+            ),
+            (
+                "// media: BirlinnMedia.gone(this)",
+                include_str!("../../native/android/Media.kt"),
+            ),
+        ] {
+            assert!(activity[destroyed..ended].contains(hook), "{hook}");
+            assert!(source.contains("fun gone(activity: Activity)"), "{hook}");
+        }
+        assert!(
+            include_str!("../android/AndroidManifest.xml").contains("|fontScale|"),
+            "Rune takes a new font size without the activity being created again"
+        );
     }
     #[test]
     fn subject_isolation_binds_before_the_app_starts_and_links_ml_kit() {

@@ -1,5 +1,6 @@
 package dev.birlinn.host
 
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -17,6 +18,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import java.lang.ref.WeakReference
 
 object BirlinnMedia {
     @JvmStatic external fun bind()
@@ -27,12 +29,20 @@ object BirlinnMedia {
     private const val NOTIFICATION = 0x6d656469
     private const val CHANNEL = "birlinn.media"
 
+    // Android takes the notification down this long after it was last posted, so it goes even when
+    // the process died and could not. While playing it is posted again halfway; paused, it goes
+    // when the system's own media controls time out, after ten minutes.
+    private const val PLAYING_MS = 60_000L
+    private const val PAUSED_MS = 600_000L
+
     private lateinit var app: Context
     private val main = Handler(Looper.getMainLooper())
+    private val POST = Any()
     private var focus: AudioFocusRequest? = null
     private var session: MediaSession? = null
     private var shown: List<Any?>? = null
     private var cover: android.graphics.Bitmap? = null
+    private var host = WeakReference<Activity>(null)
 
     private val becameNoisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -40,12 +50,25 @@ object BirlinnMedia {
         }
     }
 
-    fun init(context: Context) {
-        app = context.applicationContext
+    fun init(activity: Activity) {
+        app = activity.applicationContext
+        host = WeakReference(activity)
+        // One left by a process that died.
+        if (session == null) notifications().cancel(NOTIFICATION)
         bind()
     }
 
+    // Rune ends the app with its activity, unless that is only recreated for a configuration
+    // change, so nothing would take the controls down later.
+    fun gone(activity: Activity) {
+        if (activity.isChangingConfigurations || host.get() !== activity) return
+        host.clear()
+        hide()
+    }
+
     private fun audio() = app.getSystemService(AudioManager::class.java)
+
+    private fun notifications() = app.getSystemService(NotificationManager::class.java)
 
     // audio_session's music configuration: AUDIOFOCUS_GAIN for media, and the system ducks us
     // itself on a duckable loss (setWillPauseWhenDucked false), so no callback comes for one.
@@ -91,14 +114,7 @@ object BirlinnMedia {
         title: String?, artist: String, art: ByteArray?, lengthMs: Long,
         playing: Boolean, positionMs: Long, channel: String,
     ) {
-        if (title == null) {
-            session?.release()
-            session = null
-            shown = null
-            cover = null
-            app.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
-            return
-        }
+        if (title == null || host.get() == null) return hide()
         val media = session ?: MediaSession(app, "birlinn").also {
             it.setCallback(callback, main)
             it.isActive = true
@@ -131,7 +147,22 @@ object BirlinnMedia {
                 )
                 .build()
         )
-        notify(media, title, artist, cover, channel)
+        notify(media, title, artist, cover, channel, playing)
+    }
+
+    private fun hide() {
+        main.removeCallbacksAndMessages(POST)
+        session?.release()
+        session = null
+        shown = null
+        cover = null
+        notifications().cancel(NOTIFICATION)
+    }
+
+    private fun post(notification: Notification, playing: Boolean) {
+        main.removeCallbacksAndMessages(POST)
+        notifications().notify(NOTIFICATION, notification)
+        if (playing) main.postDelayed({ post(notification, true) }, POST, PLAYING_MS / 2)
     }
 
     // The app's white silhouette when it gives one (`notification_icon` in `[android]`), as the
@@ -143,14 +174,12 @@ object BirlinnMedia {
 
     // Android 13 and later draw the controls from the session's state and post a media
     // session's notification without POST_NOTIFICATIONS.
-    private fun notify(media: MediaSession, title: String, artist: String, art: android.graphics.Bitmap?, channel: String) {
-        val notifications = app.getSystemService(NotificationManager::class.java)
-        notifications.createNotificationChannel(NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_LOW))
+    private fun notify(media: MediaSession, title: String, artist: String, art: android.graphics.Bitmap?, channel: String, playing: Boolean) {
+        notifications().createNotificationChannel(NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_LOW))
         val open = app.packageManager.getLaunchIntentForPackage(app.packageName)?.let {
             PendingIntent.getActivity(app, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
-        notifications.notify(
-            NOTIFICATION,
+        post(
             Notification.Builder(app, CHANNEL)
                 .setSmallIcon(smallIcon())
                 .setContentTitle(title)
@@ -159,7 +188,9 @@ object BirlinnMedia {
                 .setContentIntent(open)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setStyle(Notification.MediaStyle().setMediaSession(media.sessionToken))
-                .build()
+                .setTimeoutAfter(if (playing) PLAYING_MS else PAUSED_MS)
+                .build(),
+            playing,
         )
     }
 

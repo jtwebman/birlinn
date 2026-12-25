@@ -8,6 +8,8 @@ import dev.rune.RuneActivity
 class BirlinnActivity : RuneActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Os.setenv("BIRLINN_FILES", filesDir.absolutePath, true)
+        // contacts: System.loadLibrary(nativeLibraryName())
+        // contacts: bindHost(false)
         // context: System.loadLibrary(nativeLibraryName())
         // context: bindContext()
         // media: System.loadLibrary(nativeLibraryName())
@@ -47,6 +49,12 @@ class BirlinnActivity : RuneActivity() {
     override fun onStop() {
         // icons: applyAppIcon()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        // web: BirlinnWeb.gone(this)
+        // media: BirlinnMedia.gone(this)
+        super.onDestroy()
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
