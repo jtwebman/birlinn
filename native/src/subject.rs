@@ -23,7 +23,7 @@ pub fn subject_isolation_available() -> bool {
     available()
 }
 
-/// `encoded` (PNG, JPEG or WebP) as a PNG of the same size whose alpha is the subject's
+/// `encoded` (PNG, JPEG or WebP), turned upright by its EXIF orientation, as a PNG whose alpha is the subject's
 /// confidence: opaque on the subject, clear on the background, soft at its edge.
 pub fn isolate_subject(encoded: &[u8]) -> Result<Vec<u8>, Unisolated> {
     answer(&isolate(encoded))

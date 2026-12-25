@@ -2,7 +2,8 @@ package dev.birlinn.host
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
+import android.graphics.ImageDecoder
 import android.os.Build
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.tasks.Tasks
@@ -11,6 +12,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.nio.FloatBuffer
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
@@ -66,7 +69,7 @@ object BirlinnSubject {
     @JvmStatic
     fun isolate(encoded: ByteArray): ByteArray {
         if (emulator) return byteArrayOf(UNAVAILABLE)
-        val bitmap = BitmapFactory.decodeByteArray(encoded, 0, encoded.size) ?: return byteArrayOf(FAILED)
+        val bitmap = decode(encoded) ?: return byteArrayOf(FAILED)
         try {
             val result = try {
                 Tasks.await(segmenter.process(InputImage.fromBitmap(bitmap, 0)), 30, TimeUnit.SECONDS)
@@ -79,26 +82,47 @@ object BirlinnSubject {
                 return byteArrayOf(FAILED)
             }
             val mask = result.foregroundConfidenceMask ?: return byteArrayOf(NO_SUBJECT)
-            val width = bitmap.width
-            val height = bitmap.height
-            val pixels = IntArray(width * height)
-            bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
-            val confidences = FloatArray(width * height)
-            mask.rewind()
-            mask.get(confidences)
-            for (i in pixels.indices) {
-                val alpha = ((pixels[i] ushr 24) * confidences[i].coerceIn(0f, 1f)).toInt().coerceIn(0, 255)
-                pixels[i] = (alpha shl 24) or (pixels[i] and 0x00FFFFFF)
-            }
-            val cut = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            cut.setPixels(pixels, 0, width, 0, 0, width, height)
+            fade(bitmap, mask)
             val png = ByteArrayOutputStream()
             png.write(ISOLATED.toInt())
-            cut.compress(Bitmap.CompressFormat.PNG, 100, png)
-            cut.recycle()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
             return png.toByteArray()
         } finally {
             bitmap.recycle()
+        }
+    }
+
+    // ImageDecoder turns a photo upright by its EXIF orientation, which BitmapFactory does not. The
+    // subject is cut out in this same bitmap, 48 MB for a 12 MP photo.
+    private fun decode(encoded: ByteArray): Bitmap? {
+        val bitmap = try {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(encoded)) { decoder, _, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                decoder.isMutableRequired = true
+                decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
+            }
+        } catch (_: IOException) {
+            return null
+        }
+        if (bitmap.config == Bitmap.Config.ARGB_8888) return bitmap
+        return bitmap.copy(Bitmap.Config.ARGB_8888, true).also { bitmap.recycle() }
+    }
+
+    // A row at a time, so the photo and its mask are never held a second time.
+    private fun fade(bitmap: Bitmap, mask: FloatBuffer) {
+        bitmap.setHasAlpha(true)
+        val width = bitmap.width
+        val pixels = IntArray(width)
+        val confidences = FloatArray(width)
+        mask.rewind()
+        for (y in 0 until bitmap.height) {
+            bitmap.getPixels(pixels, 0, width, 0, y, width, 1)
+            mask.get(confidences)
+            for (x in pixels.indices) {
+                val alpha = ((pixels[x] ushr 24) * confidences[x].coerceIn(0f, 1f)).toInt().coerceIn(0, 255)
+                pixels[x] = (alpha shl 24) or (pixels[x] and 0x00FFFFFF)
+            }
+            bitmap.setPixels(pixels, 0, width, 0, y, width, 1)
         }
     }
 }
