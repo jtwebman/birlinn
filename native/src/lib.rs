@@ -81,7 +81,7 @@ pub use web::{web_auth, web_close, web_link, web_show, web_tab};
 mod contacts;
 #[cfg(feature = "contacts")]
 pub use contacts::{
-    Contact, ContactsAccess, Phone, contacts_access, contacts_read, contacts_request,
+    Contact, ContactsAccess, Phone, contacts_access, contacts_load, contacts_read, contacts_request,
     open_app_settings,
 };
 

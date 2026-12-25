@@ -9,8 +9,21 @@ use jni::{JNIEnv, objects::JObject};
     feature = "push",
     feature = "review"
 ))]
-static ACTIVITY: std::sync::Mutex<Option<(jni::JavaVM, jni::objects::WeakRef)>> =
-    std::sync::Mutex::new(None);
+static ACTIVITY: std::sync::Mutex<Option<std::sync::Arc<Bound>>> = std::sync::Mutex::new(None);
+
+#[cfg(any(
+    feature = "sharing",
+    feature = "web",
+    feature = "contacts",
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
+))]
+struct Bound {
+    vm: jni::JavaVM,
+    activity: jni::objects::WeakRef,
+    resumed: bool,
+}
 
 #[cfg(any(
     feature = "sharing",
@@ -46,14 +59,14 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_bindHost(
         feature = "review"
     ))]
     if let Ok(mut slot) = ACTIVITY.lock() {
-        *slot = if active == 0 {
-            None
-        } else {
-            env.new_weak_ref(activity)
-                .ok()
-                .flatten()
-                .map(|weak| (vm, weak))
-        };
+        let weak = env.new_weak_ref(activity).ok().flatten();
+        *slot = weak.map(|activity| {
+            std::sync::Arc::new(Bound {
+                vm,
+                activity,
+                resumed: active != 0,
+            })
+        });
     }
 }
 
@@ -127,21 +140,47 @@ extern "system" fn Java_dev_birlinn_host_BirlinnActivity_notificationPermission(
     feature = "review"
 ))]
 pub fn call(method: &str, signature: &str, args: &[&str]) -> bool {
-    with_activity(method, signature, args, |_, value| value.z()) == Some(true)
+    with_activity(bound(true), method, signature, args, |_, value| value.z()) == Some(true)
 }
 
 /// Calls a method of the resumed activity that takes strings and returns a string; `None` when
 /// none is resumed, the call threw or it returned null.
-#[cfg(any(feature = "contacts", feature = "app-icons", feature = "push"))]
+#[cfg(any(feature = "app-icons", feature = "push"))]
 pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<String> {
-    with_activity(method, signature, args, |env, value| {
-        let text = jni::objects::JString::from(value.l()?);
-        if text.is_null() {
-            return Ok(None);
-        }
-        Ok(Some(env.get_string(&text)?.into()))
-    })
-    .flatten()
+    with_activity(bound(true), method, signature, args, string).flatten()
+}
+
+/// As [`call_string`], on a paused activity too, for what needs no window: `None` only before the
+/// first activity's `onCreate` or after the last is gone, or as `call_string` when one is there.
+#[cfg(feature = "contacts")]
+pub fn call_string_paused(method: &str, signature: &str, args: &[&str]) -> Option<String> {
+    with_activity(bound(false), method, signature, args, string).flatten()
+}
+
+#[cfg(any(feature = "contacts", feature = "app-icons", feature = "push"))]
+fn string(
+    env: &mut JNIEnv,
+    value: jni::objects::JValueOwned,
+) -> jni::errors::Result<Option<String>> {
+    let text = jni::objects::JString::from(value.l()?);
+    if text.is_null() {
+        return Ok(None);
+    }
+    Ok(Some(env.get_string(&text)?.into()))
+}
+
+// Taken out of the lock, so a slow call holds up neither the other calls nor the activity's pause.
+#[cfg(any(
+    feature = "sharing",
+    feature = "web",
+    feature = "contacts",
+    feature = "app-icons",
+    feature = "push",
+    feature = "review"
+))]
+fn bound(resumed: bool) -> Option<std::sync::Arc<Bound>> {
+    let slot = ACTIVITY.lock().ok()?;
+    slot.clone().filter(|bound| bound.resumed || !resumed)
 }
 
 #[cfg(any(
@@ -153,16 +192,16 @@ pub fn call_string(method: &str, signature: &str, args: &[&str]) -> Option<Strin
     feature = "review"
 ))]
 fn with_activity<T>(
+    bound: Option<std::sync::Arc<Bound>>,
     method: &str,
     signature: &str,
     args: &[&str],
     answer: impl FnOnce(&mut JNIEnv, jni::objects::JValueOwned) -> jni::errors::Result<T>,
 ) -> Option<T> {
-    let slot = ACTIVITY.lock().ok()?;
-    let (vm, weak) = slot.as_ref()?;
-    let mut env = vm.attach_current_thread().ok()?;
+    let bound = bound?;
+    let mut env = bound.vm.attach_current_thread().ok()?;
     let result = env.with_local_frame(8, |env| -> jni::errors::Result<Option<T>> {
-        let Some(activity) = weak.upgrade_local(env)? else {
+        let Some(activity) = bound.activity.upgrade_local(env)? else {
             return Ok(None);
         };
         let mut values = vec![];

@@ -39,10 +39,11 @@ fun contactsAccess(): String {
             android.provider.ContactsContract.CommonDataKinds.Phone.TYPE,
         )
         val rows = StringBuilder()
-        contentResolver.query(
+        val found = contentResolver.query(
             android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI, columns, null, null,
             android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE LOCALIZED ASC",
-        )?.use { cursor ->
+        ) ?: return null
+        found.use { cursor ->
             while (cursor.moveToNext()) {
                 val clean = { text: String? -> (text ?: "").replace('\t', ' ').replace('\n', ' ') }
                 val type = cursor.getInt(3)

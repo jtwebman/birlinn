@@ -32,7 +32,8 @@ pub struct Phone {
 static WAKE: Mutex<Option<rune::Waker>> = Mutex::new(None);
 
 /// Whether the app may read the contacts now. Android cannot tell "never asked" from "refused
-/// for good" without asking, so the host remembers that it asked.
+/// for good" without asking, so the host remembers that it asked. It answers while the app is
+/// paused too; before the app's activity is created it reads as [`ContactsAccess::Blocked`].
 #[must_use]
 pub fn contacts_access() -> ContactsAccess {
     access()
@@ -52,10 +53,18 @@ pub fn contacts_request(wake: &rune::Waker) -> Result<(), &'static str> {
     asked
 }
 
-/// Every contact with a phone number, in the address book's order by name; empty without access.
+/// Every contact with a phone number, in the address book's order by name. An error without access
+/// or when the address book did not answer, so an empty list is an empty book.
+pub fn contacts_load() -> Result<Vec<Contact>, &'static str> {
+    read()
+        .map(|rows| parse(&rows))
+        .ok_or("could not read the contacts")
+}
+
+/// [`contacts_load`] with an error read as no contacts.
 #[must_use]
 pub fn contacts_read() -> Vec<Contact> {
-    parse(&read())
+    contacts_load().unwrap_or_default()
 }
 
 /// Opens the app's page in the system settings, where a refused permission can be granted.
@@ -99,7 +108,8 @@ fn parse(rows: &str) -> Vec<Contact> {
 
 #[cfg(target_os = "android")]
 fn access() -> ContactsAccess {
-    match crate::host::call_string("contactsAccess", "()Ljava/lang/String;", &[]).as_deref() {
+    match crate::host::call_string_paused("contactsAccess", "()Ljava/lang/String;", &[]).as_deref()
+    {
         Some("granted") => ContactsAccess::Granted,
         Some("not_asked") => ContactsAccess::NotAsked,
         Some("denied") => ContactsAccess::Denied,
@@ -117,8 +127,8 @@ fn request() -> Result<(), &'static str> {
 }
 
 #[cfg(target_os = "android")]
-fn read() -> String {
-    crate::host::call_string("readContacts", "()Ljava/lang/String;", &[]).unwrap_or_default()
+fn read() -> Option<String> {
+    crate::host::call_string_paused("readContacts", "()Ljava/lang/String;", &[])
 }
 
 #[cfg(target_os = "android")]
@@ -141,8 +151,8 @@ fn request() -> Result<(), &'static str> {
 }
 
 #[cfg(not(target_os = "android"))]
-fn read() -> String {
-    String::new()
+fn read() -> Option<String> {
+    None
 }
 
 #[cfg(not(target_os = "android"))]
@@ -218,6 +228,11 @@ mod tests {
         });
         assert!(contacts_request(&wake).is_err());
         assert_eq!(contacts_access(), ContactsAccess::Blocked);
+        assert!(
+            contacts_load().is_err(),
+            "no address book is not an empty one"
+        );
+        assert!(contacts_read().is_empty());
         answered();
         assert_eq!(woken.load(Ordering::SeqCst), 0);
         *WAKE.lock().unwrap() = Some(wake);
