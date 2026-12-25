@@ -37,6 +37,9 @@ app-icons = ["dep:jni"]
 media = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2", "dep:objc2-avf-audio", "dep:objc2-media-player"]
 # Subject isolation through ML Kit's subject segmentation on Android and Vision on iOS 17+.
 subject-isolation = ["dep:jni", "dep:objc2", "dep:objc2-foundation"]
+# Photos in the formats the system reads (HEIC, AVIF, WebP) as an upright JPEG or PNG fitted to a
+# size, through AImageDecoder on Android and ImageIO on iOS and macOS.
+photo-decode = ["dep:objc2", "dep:objc2-foundation"]
 # Sets ndk-context's Android context, which crates such as cpal read to reach the JVM.
 android-context = ["dep:jni", "dep:ndk-context"]
 
@@ -49,9 +52,11 @@ rune-notify = { git = "https://github.com/anomalyco/rune", rev = "6e57ad774e94b3
 jni = { version = "0.21.1", optional = true }
 ndk-context = { version = "0.1.1", optional = true }
 
-[target.'cfg(target_os = "ios")'.dependencies]
+[target.'cfg(any(target_os = "ios", target_os = "macos"))'.dependencies]
 objc2 = { version = "0.6.2", optional = true }
 objc2-foundation = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue", "NSData", "NSObject", "NSGeometry", "NSError", "NSArray", "objc2-core-foundation"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
 block2 = { version = "0.6.2", optional = true }
 objc2-avf-audio = { version = "0.3.2", optional = true, default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes", "AVAudioSessionRoute"] }
 objc2-media-player = { version = "0.3.2", optional = true, default-features = false, features = ["std", "block2", "MPNowPlayingInfoCenter", "MPRemoteCommandCenter", "MPRemoteCommand", "MPRemoteCommandEvent", "MPMediaItem", "MPMediaItemCollection", "MPMediaEntity"] }

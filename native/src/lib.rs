@@ -95,6 +95,11 @@ mod app_icons;
 #[cfg(feature = "app-icons")]
 pub use app_icons::{DEFAULT_APP_ICON, app_icon, app_icon_mask, app_icon_set};
 
+#[cfg(feature = "photo-decode")]
+mod photo;
+#[cfg(feature = "photo-decode")]
+pub use photo::photo_fitted;
+
 #[cfg(feature = "subject-isolation")]
 mod subject;
 #[cfg(feature = "subject-isolation")]
