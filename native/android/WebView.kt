@@ -36,6 +36,8 @@ object BirlinnWeb {
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     fun show(host: Activity, url: String, bridge: String, closeLabel: String, trust: String) {
         close()
+        // The app may ask from its own thread as the activity goes.
+        if (host.isFinishing || host.isDestroyed) return
         val window = Dialog(host, android.R.style.Theme_Black_NoTitleBar)
         window.setOwnerActivity(host)
         val server = Uri.parse(url).host

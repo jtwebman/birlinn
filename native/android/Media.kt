@@ -18,7 +18,6 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
-import java.lang.ref.WeakReference
 
 object BirlinnMedia {
     @JvmStatic external fun bind()
@@ -42,7 +41,7 @@ object BirlinnMedia {
     private var session: MediaSession? = null
     private var shown: List<Any?>? = null
     private var cover: android.graphics.Bitmap? = null
-    private var host = WeakReference<Activity>(null)
+    private val hosts = mutableSetOf<Activity>()
 
     private val becameNoisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -52,18 +51,17 @@ object BirlinnMedia {
 
     fun init(activity: Activity) {
         app = activity.applicationContext
-        host = WeakReference(activity)
-        // One left by a process that died.
-        if (session == null) notifications().cancel(NOTIFICATION)
+        // Controls left by a process that died, or by an app that ended and is opened again.
+        if (session == null || (hosts.isNotEmpty() && hosts.all { it.isFinishing })) hide()
+        hosts += activity
         bind()
     }
 
-    // Rune ends the app with its activity, unless that is only recreated for a configuration
+    // Rune ends the app with its last activity, unless that is only recreated for a configuration
     // change, so nothing would take the controls down later.
     fun gone(activity: Activity) {
-        if (activity.isChangingConfigurations || host.get() !== activity) return
-        host.clear()
-        hide()
+        hosts -= activity
+        if (hosts.isEmpty() && !activity.isChangingConfigurations) hide()
     }
 
     private fun audio() = app.getSystemService(AudioManager::class.java)
@@ -114,7 +112,7 @@ object BirlinnMedia {
         title: String?, artist: String, art: ByteArray?, lengthMs: Long,
         playing: Boolean, positionMs: Long, channel: String,
     ) {
-        if (title == null || host.get() == null) return hide()
+        if (title == null || hosts.isEmpty()) return hide()
         val media = session ?: MediaSession(app, "birlinn").also {
             it.setCallback(callback, main)
             it.isActive = true
