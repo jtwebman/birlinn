@@ -75,14 +75,14 @@ pub use push::{
 #[cfg(feature = "web")]
 mod web;
 #[cfg(feature = "web")]
-pub use web::{web_auth, web_close, web_link, web_show, web_tab};
+pub use web::{WebClosed, web_auth, web_close, web_closed, web_link, web_show, web_tab};
 
 #[cfg(feature = "contacts")]
 mod contacts;
 #[cfg(feature = "contacts")]
 pub use contacts::{
-    Contact, ContactsAccess, Phone, contacts_access, contacts_load, contacts_read, contacts_request,
-    open_app_settings,
+    Contact, ContactsAccess, Phone, contacts_access, contacts_load, contacts_read,
+    contacts_request, open_app_settings,
 };
 
 #[cfg(feature = "review")]
@@ -126,6 +126,9 @@ pub use media::{
     )
 ))]
 mod host;
+
+#[cfg(all(target_os = "ios", feature = "web"))]
+mod uikit;
 
 /// Register only providers compiled for the current target. No prompts are opened here.
 pub fn register(registry: &mut birlinn::plugins::Registry, wake: rune::Waker) {

@@ -28,8 +28,11 @@ import java.security.cert.X509Certificate
 // A page over the app in a full-screen dialog. The first page and its redirects load in the
 // view; every later link or redirect is cancelled and handed to the app (form posts are not:
 // WebView never asks about them). The page can close the dialog with window.<bridge>.dismiss().
+// A page the user or the page itself closed, or that went with its activity, is told; one the app
+// closed or replaced is no longer `dialog` when it goes.
 object BirlinnWeb {
     @JvmStatic external fun link(url: String)
+    @JvmStatic external fun closed()
 
     private var dialog: Dialog? = null
 
@@ -56,7 +59,7 @@ object BirlinnWeb {
         web.addJavascriptInterface(object {
             @JavascriptInterface
             fun dismiss() {
-                web.post { if (dialog === window) close() }
+                web.post { window.dismiss() }
             }
         }, bridge)
         web.webViewClient = object : WebViewClient() {
@@ -105,7 +108,7 @@ object BirlinnWeb {
                 shape = GradientDrawable.OVAL
                 setColor(Color.argb(128, 0, 0, 0))
             }
-            setOnClickListener { if (dialog === window) close() }
+            setOnClickListener { window.dismiss() }
         }
         val root = FrameLayout(host).apply {
             setBackgroundColor(Color.BLACK)
@@ -124,7 +127,10 @@ object BirlinnWeb {
         window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
         window.window?.setLayout(MATCH_PARENT, MATCH_PARENT)
         window.setOnDismissListener {
-            if (dialog === window) dialog = null
+            if (dialog === window) {
+                dialog = null
+                closed()
+            }
             web.clearCache(true)
             // WebView would let the server through for the rest of the process.
             web.clearSslPreferences()
@@ -152,7 +158,7 @@ object BirlinnWeb {
 
     // A window left open leaks its activity, and closing it later throws.
     fun gone(activity: Activity) {
-        if (dialog?.ownerActivity === activity) close()
+        dialog?.let { if (it.ownerActivity === activity) it.dismiss() }
     }
 
     fun close() {

@@ -789,7 +789,7 @@ fn redirect_activity(redirects: &[(String, String)]) -> String {
 }
 
 /// The scheme the Auth Tab catches: the redirects' one scheme, or none when they have several.
-fn auth_scheme(redirects: &[(String, String)]) -> &str {
+pub fn auth_scheme(redirects: &[(String, String)]) -> &str {
     match redirects {
         [(scheme, _), rest @ ..] if rest.iter().all(|(s, _)| s == scheme) => scheme,
         _ => "",
@@ -809,6 +809,10 @@ mod tests {
         );
         assert_eq!(auth_scheme(&[pair("a", "x"), pair("b", "x")]), "");
         assert!(include_str!("../android/web.kt").contains("\"{{auth_scheme}}\""));
+        let page = include_str!("../../native/android/WebView.kt");
+        for native in ["fun link(url: String)", "fun closed()"] {
+            assert!(page.contains(&format!("@JvmStatic external {native}")));
+        }
     }
     #[test]
     fn redirects_come_back_to_their_own_activity() {

@@ -206,6 +206,15 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
                 .arg(app.join("Info.plist")),
         )?;
     }
+    let redirect = crate::android::auth_scheme(&p.redirects);
+    if !redirect.is_empty() {
+        // birlinn-native's web_auth reads it: iOS's sign-in session catches one scheme.
+        checked(
+            Command::new("plutil")
+                .args(["-insert", "BirlinnRedirectScheme", "-string", redirect])
+                .arg(app.join("Info.plist")),
+        )?;
+    }
     if let Some(identity) = identity {
         checked(sign.arg("--sign").arg(identity).arg(&app))?;
         checked(
