@@ -29,8 +29,9 @@ review = ["dep:jni"]
 # A full-screen web view that hands the app its links, the in-app browser (Custom Tabs, a Safari
 # view) and a private sign-in in it; Android and iOS.
 web = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
-# The address book and its permission (READ_CONTACTS), and the app's page in the system settings; Android only.
-contacts = ["dep:jni"]
+# The address book and its permission (READ_CONTACTS, NSContactsUsageDescription), and the app's page
+# in the system settings; Android and iOS.
+contacts = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
 # Switching the launcher icon among the app's icons (`icons` in `[android]`); Android only.
 app-icons = ["dep:jni"]
 # Audio focus and a media session with its notification on Android; on iOS the audio session

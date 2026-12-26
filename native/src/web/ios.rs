@@ -99,6 +99,16 @@ define_class!(
             }
         }
 
+        // UIKit holds a page back until the one before it has slid away, so one may come up closed.
+        #[unsafe(method(viewDidAppear:))]
+        fn appeared(&self, animated: Bool) {
+            // SAFETY: main thread, UIKit's own call passed on.
+            let _: () = unsafe { msg_send![super(self), viewDidAppear: animated] };
+            if !self.current() {
+                self.put_away(false);
+            }
+        }
+
         // UIStatusBarStyleLightContent, over the black behind the page.
         #[unsafe(method(preferredStatusBarStyle))]
         fn status_bar(&self) -> isize {
@@ -133,21 +143,27 @@ define_class!(
             self.ivars().loaded.set(true);
         }
 
+        #[unsafe(method(webView:didFailNavigation:withError:))]
+        fn failed(&self, _: &AnyObject, _: Option<&AnyObject>, _: &AnyObject) {
+            self.ivars().loaded.set(true);
+        }
+
         #[unsafe(method(webView:decidePolicyForNavigationAction:decisionHandler:))]
         fn decide(&self, web: &AnyObject, action: &AnyObject, answer: &DynBlock<dyn Fn(isize)>) {
             // SAFETY: WebKit hands live objects on the main thread and waits for one answer.
-            let (whole, link, here) = unsafe {
-                // A link for a new window has no frame yet.
+            let (window, whole, link, here) = unsafe {
+                // A link for a new window has no frame yet, and nothing here opens one.
                 let frame: Option<Retained<AnyObject>> = msg_send![action, targetFrame];
+                let window = frame.is_none();
                 let whole = frame.is_none_or(|frame| msg_send![&*frame, isMainFrame]);
                 let request: Retained<AnyObject> = msg_send![action, request];
                 let link: Option<Retained<NSURL>> = msg_send![&*request, URL];
                 let here: Option<Retained<NSURL>> = msg_send![web, URL];
-                (whole, address(link), address(here))
+                (window, whole, address(link), address(here))
             };
-            let stays = stays(whole, self.ivars().loaded.get(), &link, &here);
+            let stays = !window && stays(whole, self.ivars().loaded.get(), &link, &here);
             answer.call((isize::from(stays),));
-            if !stays && !link.is_empty() {
+            if !stays && !link.is_empty() && self.current() {
                 tapped(link);
             }
         }
@@ -184,13 +200,34 @@ fn web_link(url: &str) -> Option<Retained<NSURL>> {
 }
 
 impl WebPage {
+    /// Whether this is the page shown, not one closed or replaced on its way in or out.
+    fn current(&self) -> bool {
+        PAGE.with_borrow(|page| page.as_deref().is_some_and(|page| std::ptr::eq(page, self)))
+    }
+
     /// Closes the page for the person or the page itself.
     fn leave(&self) {
-        let shown =
-            PAGE.with_borrow(|page| page.as_deref().is_some_and(|page| std::ptr::eq(page, self)));
-        if shown {
+        if self.current() {
             close_now(true);
             closed(WebClosed::Page);
+        }
+    }
+
+    fn put_away(&self, animated: bool) {
+        // SAFETY: main thread, as the page is only used on it; the configuration's controller is the
+        // one the page was added to, which holds the page until it is taken out.
+        unsafe {
+            let web = &*self.ivars().web;
+            let _: () = msg_send![web, stopLoading];
+            let config: Retained<AnyObject> = msg_send![web, configuration];
+            let scripts: Retained<AnyObject> = msg_send![&*config, userContentController];
+            let _: () = msg_send![&*scripts,
+                removeScriptMessageHandlerForName: &*NSString::from_str(HANDLER)];
+            let under: Option<Retained<AnyObject>> = msg_send![self, presentingViewController];
+            if let Some(under) = under {
+                let _: () = msg_send![&*under, dismissViewControllerAnimated: animated,
+                    completion: std::ptr::null::<AnyObject>()];
+            }
         }
     }
 }
@@ -291,21 +328,8 @@ pub(super) fn show(url: &str, bridge: &str, close_label: &str) -> Result<(), &'s
 }
 
 fn close_now(animated: bool) {
-    let Some(page) = PAGE.take() else { return };
-    // SAFETY: main thread, as PAGE is only set on it; the configuration's controller is the one
-    // the page was added to, which holds the page until it is taken out.
-    unsafe {
-        let web = &*page.ivars().web;
-        let _: () = msg_send![web, stopLoading];
-        let config: Retained<AnyObject> = msg_send![web, configuration];
-        let scripts: Retained<AnyObject> = msg_send![&*config, userContentController];
-        let _: () =
-            msg_send![&*scripts, removeScriptMessageHandlerForName: &*NSString::from_str(HANDLER)];
-        let under: Option<Retained<AnyObject>> = msg_send![&*page, presentingViewController];
-        if let Some(under) = under {
-            let _: () = msg_send![&*under, dismissViewControllerAnimated: animated,
-                completion: std::ptr::null::<AnyObject>()];
-        }
+    if let Some(page) = PAGE.take() {
+        page.put_away(animated);
     }
 }
 

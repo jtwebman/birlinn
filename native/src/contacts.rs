@@ -1,7 +1,10 @@
 //! The address book: whether the app may read it, the system prompt that asks, the app's page in
-//! the system settings, and the contacts with their phone numbers. Android only; elsewhere access
-//! reads as blocked and every call answers an error.
+//! the system settings, and the contacts with their phone numbers. Android and iOS; elsewhere
+//! access reads as blocked and every call answers an error.
 use std::sync::Mutex;
+
+#[cfg(target_os = "ios")]
+mod ios;
 
 /// Where the app stands with contacts access.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,6 +15,9 @@ pub enum ContactsAccess {
     Denied,
     /// Refused for good, or not offered here: only the system settings can grant it now.
     Blocked,
+    /// iOS 18 and later: the user shared some contacts, and [`contacts_load`] gives those. They
+    /// choose more in the system settings.
+    Limited,
     Granted,
 }
 
@@ -33,22 +39,33 @@ static WAKE: Mutex<Option<rune::Waker>> = Mutex::new(None);
 
 /// Whether the app may read the contacts now. Android cannot tell "never asked" from "refused
 /// for good" without asking, so the host remembers that it asked. It answers while the app is
-/// paused too; before the app's activity is created it reads as [`ContactsAccess::Blocked`].
+/// paused too; before the app's activity is created it reads as [`ContactsAccess::Blocked`]. iOS
+/// asks once, so a refusal there is `Blocked`.
 #[must_use]
 pub fn contacts_access() -> ContactsAccess {
     access()
 }
 
 /// Shows the system prompt for contacts access; `wake` runs once it is answered, when
-/// [`contacts_access`] reads the answer. An error when no activity is shown.
+/// [`contacts_access`] reads the answer. An error when no activity is shown, or on iOS without
+/// `NSContactsUsageDescription` in Info.plist, where asking would end the app.
 pub fn contacts_request(wake: &rune::Waker) -> Result<(), &'static str> {
-    let mut slot = WAKE
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    *slot = Some(std::sync::Arc::clone(wake));
+    ask(wake, request)
+}
+
+fn ask(
+    wake: &rune::Waker,
+    request: impl FnOnce() -> Result<(), &'static str>,
+) -> Result<(), &'static str> {
+    let slot = || {
+        WAKE.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
+    *slot() = Some(std::sync::Arc::clone(wake));
+    // Not locked here: when the user has decided already, iOS answers within the call.
     let asked = request();
     if asked.is_err() {
-        *slot = None;
+        *slot() = None;
     }
     asked
 }
@@ -56,9 +73,7 @@ pub fn contacts_request(wake: &rune::Waker) -> Result<(), &'static str> {
 /// Every contact with a phone number, in the address book's order by name. An error without access
 /// or when the address book did not answer, so an empty list is an empty book.
 pub fn contacts_load() -> Result<Vec<Contact>, &'static str> {
-    read()
-        .map(|rows| parse(&rows))
-        .ok_or("could not read the contacts")
+    read().ok_or("could not read the contacts")
 }
 
 /// [`contacts_load`] with an error read as no contacts.
@@ -72,6 +87,7 @@ pub fn open_app_settings() -> Result<(), &'static str> {
     settings()
 }
 
+#[cfg(any(target_os = "android", test))]
 fn parse(rows: &str) -> Vec<Contact> {
     let mut contacts: Vec<(String, Contact)> = Vec::new();
     for row in rows.split('\n') {
@@ -127,8 +143,9 @@ fn request() -> Result<(), &'static str> {
 }
 
 #[cfg(target_os = "android")]
-fn read() -> Option<String> {
+fn read() -> Option<Vec<Contact>> {
     crate::host::call_string_paused("readContacts", "()Ljava/lang/String;", &[])
+        .map(|rows| parse(&rows))
 }
 
 #[cfg(target_os = "android")]
@@ -140,27 +157,30 @@ fn settings() -> Result<(), &'static str> {
     }
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(target_os = "ios")]
+use ios::{access, read, request, settings};
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn access() -> ContactsAccess {
     ContactsAccess::Blocked
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn request() -> Result<(), &'static str> {
     Err("unsupported")
 }
 
-#[cfg(not(target_os = "android"))]
-fn read() -> Option<String> {
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn read() -> Option<Vec<Contact>> {
     None
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn settings() -> Result<(), &'static str> {
     Err("unsupported")
 }
 
-#[cfg(any(target_os = "android", test))]
+#[cfg(any(target_os = "android", target_os = "ios", test))]
 fn answered() {
     let wake = WAKE
         .lock()
@@ -235,8 +255,13 @@ mod tests {
         assert!(contacts_read().is_empty());
         answered();
         assert_eq!(woken.load(Ordering::SeqCst), 0);
-        *WAKE.lock().unwrap() = Some(wake);
-        answered();
+        let within_the_call = || {
+            assert!(WAKE.try_lock().is_ok(), "locked, so the answer would hang");
+            answered();
+            Ok(())
+        };
+        assert_eq!(ask(&wake, within_the_call), Ok(()));
+        assert_eq!(woken.load(Ordering::SeqCst), 1);
         answered();
         assert_eq!(woken.load(Ordering::SeqCst), 1);
     }

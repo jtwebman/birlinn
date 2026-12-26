@@ -3,7 +3,7 @@ use crate::{
     project::{Options, Project},
     tools,
 };
-use std::{env, fs, process::Command};
+use std::{env, fs, path::Path, process::Command};
 
 pub fn sim_target() -> &'static str {
     if cfg!(target_arch = "x86_64") {
@@ -215,6 +215,9 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
                 .arg(app.join("Info.plist")),
         )?;
     }
+    if let Some(strings) = &p.strings {
+        localize(&cwd.join(strings), &app)?;
+    }
     if let Some(identity) = identity {
         checked(sign.arg("--sign").arg(identity).arg(&app))?;
         checked(
@@ -240,6 +243,32 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
             checked(sim().args(["install", &id]).arg(app))?;
             checked(sim().args(["launch", "--terminate-running-process", &id, &p.id]))?;
         }
+    }
+    Ok(())
+}
+/// Puts the `<lang>.lproj` folders of `strings` in the bundle, and English's `InfoPlist.strings` in
+/// Info.plist itself: iOS ends an app that asks for a permission whose reason isn't there.
+fn localize(strings: &Path, app: &Path) -> Result<()> {
+    let list = fs::read_dir(strings).map_err(|e| format!("{}: {e}", strings.display()))?;
+    for entry in list {
+        let folder = entry.map_err(|e| e.to_string())?.path();
+        if folder.extension().is_some_and(|e| e == "lproj") {
+            checked(Command::new("cp").arg("-R").arg(folder).arg(app))?;
+        }
+    }
+    let english = output(
+        Command::new("plutil")
+            .args(["-convert", "json", "-o", "-"])
+            .arg(strings.join("en.lproj/InfoPlist.strings")),
+    )?;
+    let english: std::collections::BTreeMap<String, String> =
+        serde_json::from_str(&english).map_err(|e| format!("InfoPlist.strings: {e}"))?;
+    for (key, text) in english {
+        checked(
+            Command::new("plutil")
+                .args(["-replace", &key, "-string", &text])
+                .arg(app.join("Info.plist")),
+        )?;
     }
     Ok(())
 }
@@ -292,5 +321,37 @@ mod tests {
             url_types("dev.app", &["one".into(), "two".into()]),
             r#"[{"CFBundleURLName":"dev.app","CFBundleURLSchemes":["one","two"]}]"#
         );
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_bundle_gets_every_language_and_english_goes_in_info_plist_too() {
+        let dir = env::temp_dir().join(format!("birlinn-strings-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let (strings, app) = (dir.join("strings"), dir.join("My.app"));
+        for (lang, text) in [("en", "To \\\"find\\\" friends"), ("fr", "Pour trouver")] {
+            let folder = strings.join(format!("{lang}.lproj"));
+            fs::create_dir_all(&folder).unwrap();
+            let line = format!("\"NSContactsUsageDescription\" = \"{text}\";\n");
+            fs::write(folder.join("InfoPlist.strings"), line).unwrap();
+        }
+        fs::write(strings.join("notes.txt"), "").unwrap();
+        fs::create_dir_all(&app).unwrap();
+        fs::write(
+            app.join("Info.plist"),
+            "<plist version=\"1.0\"><dict><key>CFBundleName</key><string>My</string></dict></plist>",
+        )
+        .unwrap();
+        localize(&strings, &app).unwrap();
+        let text = output(
+            Command::new("plutil")
+                .args(["-extract", "NSContactsUsageDescription", "raw"])
+                .arg(app.join("Info.plist")),
+        )
+        .unwrap();
+        assert_eq!(text.trim(), "To \"find\" friends");
+        assert!(app.join("fr.lproj/InfoPlist.strings").is_file());
+        assert!(!app.join("notes.txt").exists());
+        assert!(localize(&dir.join("none"), &app).is_err());
+        fs::remove_dir_all(dir).unwrap();
     }
 }

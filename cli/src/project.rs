@@ -124,6 +124,8 @@ pub struct Project {
     /// The status-bar icon for the app's notifications, from `notification_icon` in
     /// `[android]`: a white silhouette as a vector drawable, a PNG or a WebP.
     pub notification_icon: Option<PathBuf>,
+    /// The folder of `<lang>.lproj` folders for the iOS bundle, from `strings` in `[ios]`.
+    pub strings: Option<PathBuf>,
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
     /// the platform.
     pub schemes: Vec<String>,
@@ -310,6 +312,7 @@ impl Project {
                 })
                 .transpose()?
                 .map(PathBuf::from),
+            strings: string("ios", "strings")?.map(PathBuf::from),
             schemes,
             redirects,
         })
