@@ -24,8 +24,9 @@ photos = ["dep:birlinn-dialogs"]
 sharing = ["dep:jni", "rune/desktop-shell"]
 # FCM's push token on Android, from firebase-messaging; the CLI needs BIRLINN_GOOGLE_SERVICES.
 push = ["dep:jni"]
-# Play's in-app review on Android, from com.google.android.play:review.
-review = ["dep:jni"]
+# The store's rating dialog: Play's in-app review on Android, from com.google.android.play:review, and
+# StoreKit's on iOS.
+review = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
 # A full-screen web view that hands the app its links, the in-app browser (Custom Tabs, a Safari
 # view) and a private sign-in in it; Android and iOS.
 web = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]

@@ -127,7 +127,15 @@ pub use media::{
 ))]
 mod host;
 
-#[cfg(all(target_os = "ios", any(feature = "web", feature = "contacts", feature = "app-icons")))]
+#[cfg(all(
+    target_os = "ios",
+    any(
+        feature = "web",
+        feature = "contacts",
+        feature = "app-icons",
+        feature = "review"
+    )
+))]
 #[cfg_attr(not(feature = "web"), allow(dead_code, reason = "each uses some of it"))]
 mod uikit;
 
