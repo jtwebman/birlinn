@@ -121,6 +121,8 @@ pub struct Project {
     /// The folder of launcher icons the app can switch to, from `icons` in `[android]`: one
     /// folder of adaptive icon layers per icon, named by its id.
     pub icons: Option<PathBuf>,
+    /// The folder of `<id>.png` home-screen icons the app can switch to, from `icons` in `[ios]`.
+    pub ios_icons: Option<PathBuf>,
     /// The status-bar icon for the app's notifications, from `notification_icon` in
     /// `[android]`: a white silhouette as a vector drawable, a PNG or a WebP.
     pub notification_icon: Option<PathBuf>,
@@ -313,6 +315,7 @@ impl Project {
                 .transpose()?
                 .map(PathBuf::from),
             strings: string("ios", "strings")?.map(PathBuf::from),
+            ios_icons: string("ios", "icons")?.map(PathBuf::from),
             schemes,
             redirects,
         })

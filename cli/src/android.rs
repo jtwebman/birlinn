@@ -290,7 +290,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
 const LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>"#;
 
 /// The id of the app's own icon among its launcher icons.
-const DEFAULT_ICON: &str = "default";
+pub const DEFAULT_ICON: &str = "default";
 
 /// Stages the notification icon as `birlinn_notification`, in place of any staged before, which
 /// the media notification and, with push, Firebase's own notifications show in the status bar,
@@ -397,7 +397,7 @@ fn launcher_icons(dir: &Path, res: &Path) -> Result<Vec<String>> {
     Ok(ids)
 }
 
-fn icon_id(id: &str) -> bool {
+pub fn icon_id(id: &str) -> bool {
     id != DEFAULT_ICON
         && id.starts_with(|c: char| c.is_ascii_lowercase())
         && id

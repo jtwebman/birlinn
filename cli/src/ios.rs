@@ -218,6 +218,9 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
     if let Some(strings) = &p.strings {
         localize(&cwd.join(strings), &app)?;
     }
+    if let Some(icons) = &p.ios_icons {
+        alternate_icons(&cwd.join(icons), &app)?;
+    }
     if let Some(identity) = identity {
         checked(sign.arg("--sign").arg(identity).arg(&app))?;
         checked(
@@ -272,6 +275,54 @@ fn localize(strings: &Path, app: &Path) -> Result<()> {
     }
     Ok(())
 }
+/// Puts each `<id>.png` of `icons` in the bundle at the iPhone's two home-screen sizes and lists it
+/// in Info.plist's alternate icons.
+fn alternate_icons(icons: &Path, app: &Path) -> Result<()> {
+    let list = fs::read_dir(icons).map_err(|e| format!("{}: {e}", icons.display()))?;
+    let mut alternates = serde_json::Map::new();
+    for entry in list {
+        let png = entry.map_err(|e| e.to_string())?.path();
+        if png.extension().is_none_or(|e| e != "png") {
+            continue;
+        }
+        let id = png.file_stem().unwrap_or_default().to_string_lossy();
+        if !crate::android::icon_id(&id) {
+            return Err(format!(
+                "ios.icons: {id:?} must be lowercase letters, digits and _, and not {}",
+                crate::android::DEFAULT_ICON
+            ));
+        }
+        let bytes = fs::read(&png).map_err(|e| format!("{}: {e}", png.display()))?;
+        // A PNG's width and height, and its color type, whose bit 4 is an alpha channel.
+        let edge = 180_u32.to_be_bytes();
+        if bytes.get(16..24) != Some(&[edge, edge].concat()[..])
+            || bytes.get(25).is_none_or(|kind| kind & 4 != 0)
+        {
+            return Err(format!(
+                "ios.icons: {} must be a PNG 180 pixels square with no transparency",
+                png.display()
+            ));
+        }
+        fs::write(app.join(format!("{id}60x60@3x.png")), &bytes).map_err(|e| e.to_string())?;
+        output(
+            Command::new("sips")
+                .args(["-z", "120", "120"])
+                .arg(&png)
+                .arg("--out")
+                .arg(app.join(format!("{id}60x60@2x.png"))),
+        )?;
+        alternates.insert(
+            id.to_string(),
+            serde_json::json!({ "CFBundleIconFiles": [format!("{id}60x60")] }),
+        );
+    }
+    checked(
+        Command::new("plutil")
+            .args(["-insert", "CFBundleIcons.CFBundleAlternateIcons", "-json"])
+            .arg(serde_json::Value::from(alternates).to_string())
+            .arg(app.join("Info.plist")),
+    )
+}
 fn simulator_entitlements(id: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -321,6 +372,62 @@ mod tests {
             url_types("dev.app", &["one".into(), "two".into()]),
             r#"[{"CFBundleURLName":"dev.app","CFBundleURLSchemes":["one","two"]}]"#
         );
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn each_icon_goes_in_at_both_sizes_and_a_wrong_one_is_refused() {
+        let dir = env::temp_dir().join(format!("birlinn-ios-icons-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let (icons, app) = (dir.join("icons"), dir.join("My.app"));
+        fs::create_dir_all(&icons).unwrap();
+        fs::create_dir_all(&app).unwrap();
+        fs::write(
+            app.join("Info.plist"),
+            "<plist version=\"1.0\"><dict><key>CFBundleIcons</key><dict/></dict></plist>",
+        )
+        .unwrap();
+        let template = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/template.png");
+        let draw = |edge: &str, name: &str| {
+            // Through JPEG, which has no transparency.
+            let flat = dir.join("flat.jpg");
+            for (from, format, to) in [
+                (&template, "jpeg", &flat),
+                (&flat, "png", &icons.join(name)),
+            ] {
+                output(
+                    Command::new("sips")
+                        .args(["-s", "format", format, "-z", edge, edge])
+                        .arg(from)
+                        .arg("--out")
+                        .arg(to),
+                )
+                .unwrap();
+            }
+        };
+        draw("180", "tiger_orchid.png");
+        alternate_icons(&icons, &app).unwrap();
+        let listed = output(
+            Command::new("plutil")
+                .args(["-extract", "CFBundleIcons.CFBundleAlternateIcons"])
+                .args(["json", "-o", "-"])
+                .arg(app.join("Info.plist")),
+        )
+        .unwrap();
+        assert_eq!(
+            listed,
+            r#"{"tiger_orchid":{"CFBundleIconFiles":["tiger_orchid60x60"]}}"#
+        );
+        let edge = |scale: &str| {
+            let png = fs::read(app.join(format!("tiger_orchid60x60@{scale}.png"))).unwrap();
+            u32::from_be_bytes(png[16..20].try_into().unwrap())
+        };
+        assert_eq!((edge("2x"), edge("3x")), (120, 180));
+        draw("90", "small.png");
+        assert!(alternate_icons(&icons, &app).is_err());
+        fs::remove_file(icons.join("small.png")).unwrap();
+        draw("180", "Tiger.png");
+        assert!(alternate_icons(&icons, &app).is_err());
+        fs::remove_dir_all(dir).unwrap();
     }
     #[cfg(target_os = "macos")]
     #[test]

@@ -32,8 +32,8 @@ web = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
 # The address book and its permission (READ_CONTACTS, NSContactsUsageDescription), and the app's page
 # in the system settings; Android and iOS.
 contacts = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
-# Switching the launcher icon among the app's icons (`icons` in `[android]`); Android only.
-app-icons = ["dep:jni"]
+# Switching the launcher icon among the app's icons (`icons` in `[android]` and `[ios]`); Android and iOS.
+app-icons = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2"]
 # Audio focus and a media session with its notification on Android; on iOS the audio session
 # (`.playback`), its interruptions and route changes, and Now Playing with the remote commands.
 media = ["dep:jni", "dep:objc2", "dep:objc2-foundation", "dep:block2", "dep:objc2-avf-audio", "dep:objc2-media-player"]

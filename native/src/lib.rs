@@ -127,8 +127,8 @@ pub use media::{
 ))]
 mod host;
 
-#[cfg(all(target_os = "ios", any(feature = "web", feature = "contacts")))]
-#[cfg_attr(not(feature = "web"), allow(dead_code, reason = "only web presents"))]
+#[cfg(all(target_os = "ios", any(feature = "web", feature = "contacts", feature = "app-icons")))]
+#[cfg_attr(not(feature = "web"), allow(dead_code, reason = "each uses some of it"))]
 mod uikit;
 
 /// Register only providers compiled for the current target. No prompts are opened here.
