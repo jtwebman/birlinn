@@ -44,12 +44,13 @@ fn coded(encoded: &[u8]) -> Option<u64> {
     found
 }
 
-/// Whether Android looks for pictures in such a box wherever it stands.
+/// Whether Android looks for pictures in such a box wherever it stands: every one `parseChunk` steps
+/// into or hands to `ItemTable`.
 fn opened(kind: [u8; 4]) -> bool {
     [
         b"moov", b"trak", b"mdia", b"minf", b"dinf", b"stbl", b"mvex", b"moof", b"traf", b"mfra",
         b"udta", b"ilst", b"sinf", b"schi", b"edts", b"wave", b"meta", b"iloc", b"iinf", b"iprp",
-        b"pitm", b"idat", b"iref", b"ipro",
+        b"pitm", b"idat", b"iref", b"ipro", b"tref", b"stsd",
     ]
     .contains(&&kind)
 }
@@ -549,7 +550,7 @@ mod tests {
         let (_, held) = boxes(HEIC).unwrap().remove(1);
         for file in [HEIC, AVIF] {
             assert!(!within(&file[..file.len() - 1], CODED), "cut short");
-            for kind in [b"moov", b"udta", b"iprp"] {
+            for kind in [b"moov", b"udta", b"iprp", b"tref", b"stsd"] {
                 assert!(!within(&[file, &boxed(kind, &[])].concat(), CODED));
             }
             assert!(!within(&[file, &boxed(b"meta", held)].concat(), CODED));
