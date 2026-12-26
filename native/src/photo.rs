@@ -2,21 +2,24 @@
 //! `AImageDecoder` on Android and ImageIO on iOS and macOS. Elsewhere none is read. The call
 //! blocks for as long as the decode takes, so make it off the UI thread.
 
-/// The most pixels a photo may claim: past a 200 megapixel camera's, short of what a small file
-/// can lie its way to.
+/// The most pixels a photo may claim: a decoder may hold all of them at 3 to 6 bytes each, and a
+/// file of a few KB can claim any number.
 #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", test))]
-const MOST_PIXELS: u64 = 210_000_000;
+const MOST_PIXELS: u64 = 1 << 26;
+/// The same for a baseline JPEG, which is read a few rows at a time: a 200 megapixel camera's.
+#[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", test))]
+const MOST_BASELINE_PIXELS: u64 = 210_000_000;
 #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos"))]
 const QUALITY: u8 = 92;
 
 /// `encoded`, in any format the system reads, upright by its own orientation and at most
 /// `longest` pixels on its longer side (never enlarged): a JPEG, or a PNG when it has
-/// transparency. Only the pixels and, on iOS and macOS, their colour profile carry over, so no
-/// location, date or camera is left. An animation gives its first frame. The pixels held are
-/// those of the size asked for, beside what the format's own decoder needs: next to nothing for
-/// JPEG, PNG and WebP, and on Android the whole photo for HEIC (about 85 MB for 12 megapixels).
-/// `None` when it can't
-/// be read, claims over 210 megapixels, or on another platform.
+/// transparency (Android drops a HEIC's). Only the pixels carry over, in sRGB, so no location,
+/// date or camera is left. An animation gives its first frame. The system's decoder may hold the
+/// whole photo while it reads it: about 60 MB for 12 megapixels and 90 for a phone's HEIC of that
+/// size, up to some 400 MB for the largest progressive JPEG taken. `None` when it can't be read,
+/// when it claims over 67 megapixels (210 for a baseline JPEG, which is read a few rows at a
+/// time), or on another platform.
 #[must_use]
 pub fn photo_fitted(encoded: &[u8], longest: u32) -> Option<Vec<u8>> {
     (!encoded.is_empty() && longest > 0)
@@ -24,10 +27,24 @@ pub fn photo_fitted(encoded: &[u8], longest: u32) -> Option<Vec<u8>> {
         .flatten()
 }
 
+#[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", test))]
+fn most_pixels(encoded: &[u8]) -> u64 {
+    let mut at = 2;
+    while let Some([0xff, marker, high, low]) = encoded.get(at..at + 4) {
+        match marker {
+            0xc0 | 0xc1 if encoded.starts_with(&[0xff, 0xd8]) => return MOST_BASELINE_PIXELS,
+            0xc2..=0xcf if *marker != 0xc4 => break,
+            0xda => break,
+            _ => at += 2 + usize::from(u16::from_be_bytes([*high, *low])),
+        }
+    }
+    MOST_PIXELS
+}
+
 #[cfg(any(target_os = "android", test))]
-fn scaled([width, height]: [u32; 2], longest: u32) -> Option<[u32; 2]> {
+fn scaled([width, height]: [u32; 2], longest: u32, most: u64) -> Option<[u32; 2]> {
     let pixels = u64::from(width) * u64::from(height);
-    if pixels == 0 || pixels > MOST_PIXELS {
+    if pixels == 0 || pixels > most {
         return None;
     }
     let long = width.max(height);
@@ -139,7 +156,7 @@ mod android {
                 side(AImageDecoderHeaderInfo_getHeight(header))?,
             ];
             let opaque = AImageDecoderHeaderInfo_getAlphaFlags(header) == OPAQUE;
-            let [width, height] = super::scaled(size, longest)?;
+            let [width, height] = super::scaled(size, longest, super::most_pixels(encoded))?;
             done(AImageDecoder_setAndroidBitmapFormat(decoder.0, RGBA_8888))?;
             done(AImageDecoder_setDataSpace(decoder.0, SRGB))?;
             if [width, height] != size {
@@ -203,10 +220,12 @@ mod apple {
         static kCGImageSourceCreateThumbnailWithTransform: &'static NSString;
         static kCGImageSourceThumbnailMaxPixelSize: &'static NSString;
         static kCGImageDestinationLossyCompressionQuality: &'static NSString;
+        static kCGImageDestinationOptimizeColorForSharing: &'static NSString;
         fn CGImageSourceCreateWithData(
             data: *const NSData,
             options: *const NSDictionary<NSString, AnyObject>,
         ) -> *const c_void;
+        fn CGImageSourceGetPrimaryImageIndex(source: *const c_void) -> usize;
         fn CGImageSourceCopyPropertiesAtIndex(
             source: *const c_void,
             index: usize,
@@ -269,7 +288,9 @@ mod apple {
                 &raw const *data,
                 &raw const *uncached,
             ))?;
-            let properties = CGImageSourceCopyPropertiesAtIndex(source.0, 0, &raw const *uncached);
+            let index = CGImageSourceGetPrimaryImageIndex(source.0);
+            let properties =
+                CGImageSourceCopyPropertiesAtIndex(source.0, index, &raw const *uncached);
             let _properties = Owned::new(properties.cast())?;
             let number = |key: &NSString| {
                 (*properties)
@@ -281,7 +302,7 @@ mod apple {
             let clear = number(kCGImagePropertyHasAlpha).is_some_and(|clear| clear.as_bool());
             let pixels = side(kCGImagePropertyPixelWidth)?
                 .checked_mul(side(kCGImagePropertyPixelHeight)?)?;
-            if pixels == 0 || pixels > super::MOST_PIXELS {
+            if pixels == 0 || pixels > super::most_pixels(encoded) {
                 return None;
             }
             let fit = options(&[
@@ -295,7 +316,7 @@ mod apple {
             ]);
             let image = Owned::new(CGImageSourceCreateThumbnailAtIndex(
                 source.0,
-                0,
+                index,
                 &raw const *fit,
             ))?;
             drop(source);
@@ -308,7 +329,11 @@ mod apple {
                 ptr::null(),
             ))?;
             let quality = NSNumber::new_f64(f64::from(super::QUALITY) / 100.);
-            let compress = options(&[(kCGImageDestinationLossyCompressionQuality, &quality)]);
+            // To sRGB, or the photo's own colour profile goes along, which may name its device.
+            let compress = options(&[
+                (kCGImageDestinationLossyCompressionQuality, &quality),
+                (kCGImageDestinationOptimizeColorForSharing, &yes),
+            ]);
             CGImageDestinationAddImage(destination.0, image.0, &raw const *compress);
             CGImageDestinationFinalize(destination.0).then(|| out.to_vec())
         })
@@ -332,17 +357,27 @@ mod tests {
 
     #[test]
     fn a_photo_shrinks_to_the_longest_side_and_never_grows() {
-        assert_eq!(scaled([4032, 3024], 2048), Some([2048, 1536]));
-        assert_eq!(scaled([3024, 4032], 2048), Some([1536, 2048]));
-        assert_eq!(scaled([800, 600], 2048), Some([800, 600]));
-        assert_eq!(scaled([20_000, 1], 2048), Some([2048, 1]));
-        assert_eq!(scaled([0, 10], 2048), None);
-        assert_eq!(scaled([60_000, 60_000], 2048), None);
-        assert_eq!(scaled([u32::MAX, u32::MAX], 2048), None);
+        assert_eq!(scaled([4032, 3024], 2048, MOST_PIXELS), Some([2048, 1536]));
+        assert_eq!(scaled([3024, 4032], 2048, MOST_PIXELS), Some([1536, 2048]));
+        assert_eq!(scaled([800, 600], 2048, MOST_PIXELS), Some([800, 600]));
+        assert_eq!(scaled([20_000, 1], 2048, MOST_PIXELS), Some([2048, 1]));
+        assert_eq!(scaled([0, 10], 2048, MOST_PIXELS), None);
+        assert_eq!(scaled([8193, 8192], 2048, MOST_PIXELS), None);
+        assert_eq!(scaled([u32::MAX, u32::MAX], 2048, MOST_PIXELS), None);
+    }
+
+    #[test]
+    fn only_a_baseline_jpeg_may_be_as_large_as_the_largest_cameras() {
+        let framed = |marker| [0xff, 0xd8, 0xff, 0xe0, 0, 3, 7, 0xff, marker, 0, 17, 8];
+        assert_eq!(most_pixels(&framed(0xc0)), MOST_BASELINE_PIXELS);
+        assert_eq!(most_pixels(&framed(0xc2)), MOST_PIXELS, "progressive");
+        assert_eq!(most_pixels(b"RIFF\x10\0\0\0WEBPVP8L"), MOST_PIXELS);
+        assert_eq!(most_pixels(&[0xff, 0xd8]), MOST_PIXELS);
     }
 
     // `turned.heic` is 64 by 48, stored a quarter turn off as a phone held upright stores it, with
-    // a place, a date and a camera in it; `moving.webp` is two frames of 64 by 48.
+    // a place, a date and a camera in it; `moving.webp` is two frames of 64 by 48;
+    // `profiled.jpg` has a colour profile that names a device.
     #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos"))]
     #[test]
     fn a_heic_comes_out_an_upright_jpeg_that_says_nothing_of_where_or_when() {
@@ -354,6 +389,15 @@ mod tests {
             for told in [&b"TestMake"[..], b"secret place", b"2026:12:25"] {
                 assert!(!holds(&jpeg, told));
             }
+        }
+        let profiled = include_bytes!("photo/profiled.jpg");
+        assert!(holds(profiled, b"SERIAL-SECRETICC"));
+        let jpeg = photo_fitted(profiled, 1000).unwrap();
+        for told in [&b"SECRETICC"[..], b"TestMakeICC", b"secret place"] {
+            assert!(
+                !holds(&jpeg, told),
+                "the colour profile's names stay behind"
+            );
         }
         let first = photo_fitted(include_bytes!("photo/moving.webp"), 1000).unwrap();
         assert_eq!(jpeg_size(&first), Some([64, 48]));
