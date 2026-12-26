@@ -2,6 +2,9 @@
 //! `AImageDecoder` on Android and ImageIO on iOS and macOS. Elsewhere none is read. The call
 //! blocks for as long as the decode takes, so make it off the UI thread.
 
+#[cfg(any(target_os = "android", test))]
+mod coded;
+
 /// The most pixels a photo may claim: a decoder may hold all of them at 3 to 6 bytes each, and a
 /// file of a few KB can claim any number.
 #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", test))]
@@ -17,9 +20,11 @@ const QUALITY: u8 = 92;
 /// transparency (Android drops a HEIC's). Only the pixels carry over, in sRGB, so no location,
 /// date or camera is left. An animation gives its first frame. The system's decoder may hold the
 /// whole photo while it reads it: about 60 MB for 12 megapixels and 90 for a phone's HEIC of that
-/// size, up to some 400 MB for the largest progressive JPEG taken. `None` when it can't be read,
+/// size, up to some 400 MB for the largest progressive JPEG taken or a HEIC stored as one 16
+/// megapixel picture instead of tiles. `None` when it can't be read,
 /// when it claims over 67 megapixels (210 for a baseline JPEG, which is read a few rows at a
-/// time), or on another platform.
+/// time), or on another platform. On Android an animated HEIC or AVIF isn't read, nor one that
+/// codes a picture larger than it claims, which the decoder would hold whole.
 #[must_use]
 pub fn photo_fitted(encoded: &[u8], longest: u32) -> Option<Vec<u8>> {
     (!encoded.is_empty() && longest > 0)
@@ -157,6 +162,9 @@ mod android {
             ];
             let opaque = AImageDecoderHeaderInfo_getAlphaFlags(header) == OPAQUE;
             let [width, height] = super::scaled(size, longest, super::most_pixels(encoded))?;
+            if !super::coded::within(encoded, size) {
+                return None;
+            }
             done(AImageDecoder_setAndroidBitmapFormat(decoder.0, RGBA_8888))?;
             done(AImageDecoder_setDataSpace(decoder.0, SRGB))?;
             if [width, height] != size {
@@ -420,6 +428,17 @@ mod tests {
             at += 2 + usize::from(u16::from_be_bytes([high, low]));
         }
         None
+    }
+
+    #[cfg(target_os = "android")]
+    #[test]
+    fn a_photo_coded_larger_than_it_claims_is_not_decoded() {
+        for lying in [
+            &include_bytes!("photo/understated.heic")[..],
+            include_bytes!("photo/understated.avif"),
+        ] {
+            assert_eq!(photo_fitted(lying, 1000), None);
+        }
     }
 
     #[test]
