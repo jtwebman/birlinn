@@ -90,6 +90,11 @@ mod review;
 #[cfg(feature = "review")]
 pub use review::{review_available, review_request};
 
+#[cfg(feature = "airplay")]
+mod airplay;
+#[cfg(feature = "airplay")]
+pub use airplay::{airplay_available, airplay_pick};
+
 #[cfg(feature = "app-icons")]
 mod app_icons;
 #[cfg(feature = "app-icons")]
@@ -130,6 +135,7 @@ mod host;
 #[cfg(all(
     target_os = "ios",
     any(
+        feature = "airplay",
         feature = "web",
         feature = "contacts",
         feature = "app-icons",
