@@ -54,12 +54,17 @@ jobs:
             sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          # The tools don't agree on a default place for it.
+          export ANDROID_AVD_HOME="$HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-${{ matrix.api }};default;x86_64"
           (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd --name old --package "$image" --device tv_1080p
           nohup "$ANDROID_HOME/emulator/emulator" -avd old -port 5580 -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          sleep 10
+          kill -0 $! || { cat emulator.log; exit 1; }
       - name: Build the tools
         run: |
           rustup default stable
@@ -67,7 +72,7 @@ jobs:
           cargo build --locked --manifest-path cli/Cargo.toml
       - name: Wait for the emulator
         run: |
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" -s emulator-5580 wait-for-device shell \
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" -s emulator-5580 wait-for-device shell \
             'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -50 emulator.log; exit 1; }
       - name: Build a TV app and use it
         run: python3 -B testing/old_android.py --device emulator-5580
