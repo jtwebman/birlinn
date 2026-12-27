@@ -12,7 +12,7 @@ fn main() {
         .unwrap_or_default()
         .parse()
         .unwrap_or_default();
-    if command == "exec-out uiautomator dump /dev/stdout" {
+    if command.starts_with("exec-out ") && command.contains("uiautomator dump") {
         println!(
             r#"<hierarchy>
             <node package="dev.birlinn.clicks.dev" class="android.widget.Button"

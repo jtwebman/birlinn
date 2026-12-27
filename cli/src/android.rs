@@ -594,12 +594,32 @@ fn variant(features: &[String]) -> String {
     }
 }
 
+/// Refuses providers whose Android code would crash on Fire OS 5 and 6.
+fn runs_on(min_sdk: u32, features: &[String]) -> Result<()> {
+    const PHONE: [&str; 7] = [
+        "app-icons",
+        "biometrics",
+        "camera",
+        "contacts",
+        "location",
+        "push",
+        "subject-isolation",
+    ];
+    match features.iter().find(|f| PHONE.contains(&f.as_str())) {
+        Some(feature) if min_sdk < crate::project::PHONE_MIN_SDK => Err(format!(
+            "birlinn-native's {feature} needs android.min_sdk 26 or later"
+        )),
+        _ => Ok(()),
+    }
+}
+
 fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
     let sdk = Android::find()?;
     let t = triple(abi)?;
     tools::target(t)?;
     let m = p.metadata(t)?;
     let features = m.features("birlinn-native");
+    runs_on(p.min_sdk, &features)?;
     let mode = if p.opt.production || p.opt.release {
         "release"
     } else {

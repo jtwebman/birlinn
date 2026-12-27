@@ -1,5 +1,6 @@
 package dev.birlinn.host
 
+import android.annotation.TargetApi
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,8 +17,10 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 
 object BirlinnMedia {
     @JvmStatic external fun bind()
@@ -37,7 +40,9 @@ object BirlinnMedia {
     private lateinit var app: Context
     private val main = Handler(Looper.getMainLooper())
     private val POST = Any()
-    private var focus: AudioFocusRequest? = null
+    private var focused = false
+    // An AudioFocusRequest, a class that Android 8 brought.
+    private var request: Any? = null
     private var session: MediaSession? = null
     private var shown: List<Any?>? = null
     private var cover: android.graphics.Bitmap? = null
@@ -64,23 +69,44 @@ object BirlinnMedia {
         if (hosts.isEmpty() && !activity.isChangingConfigurations) hide()
     }
 
-    private fun audio() = app.getSystemService(AudioManager::class.java)
+    private fun audio() = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-    private fun notifications() = app.getSystemService(NotificationManager::class.java)
+    private fun notifications() = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     // audio_session's music configuration: AUDIOFOCUS_GAIN for media, and the system ducks us
     // itself on a duckable loss (setWillPauseWhenDucked false), so no callback comes for one.
     @JvmStatic @Synchronized fun focus(wanted: Boolean): Boolean {
-        val held = focus
         if (!wanted) {
-            if (held != null) {
-                audio().abandonAudioFocusRequest(held)
-                focus = null
+            if (focused) {
+                if (Build.VERSION.SDK_INT >= 26) abandon() else abandonBefore8()
+                focused = false
                 app.unregisterReceiver(becameNoisy)
             }
             return true
         }
-        val request = held ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+        val answer = if (Build.VERSION.SDK_INT >= 26) ask() else askBefore8()
+        val granted = answer == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted && !focused) {
+            focused = true
+            val noise = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            if (Build.VERSION.SDK_INT >= 33) {
+                app.registerReceiver(becameNoisy, noise, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                // Only the system may send this one.
+                app.registerReceiver(becameNoisy, noise)
+            }
+        }
+        return granted
+    }
+
+    private fun changed(change: Int) {
+        if (change == AudioManager.AUDIOFOCUS_LOSS) focus(false)
+        focusChanged(change)
+    }
+
+    @TargetApi(26)
+    private fun ask(): Int {
+        val wanted = request as AudioFocusRequest? ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -88,17 +114,29 @@ object BirlinnMedia {
                     .build()
             )
             .setWillPauseWhenDucked(false)
-            .setOnAudioFocusChangeListener({ change ->
-                if (change == AudioManager.AUDIOFOCUS_LOSS) focus(false)
-                focusChanged(change)
-            }, main)
+            .setOnAudioFocusChangeListener({ changed(it) }, main)
             .build()
-        val granted = audio().requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        if (granted && held == null) {
-            focus = request
-            app.registerReceiver(becameNoisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), Context.RECEIVER_NOT_EXPORTED)
-        }
-        return granted
+        val answer = audio().requestAudioFocus(wanted)
+        if (answer == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) request = wanted
+        return answer
+    }
+
+    @TargetApi(26)
+    private fun abandon() {
+        (request as AudioFocusRequest?)?.let { audio().abandonAudioFocusRequest(it) }
+        request = null
+    }
+
+    // Before Android 8 the system doesn't duck us itself: a duckable loss comes as a change.
+    private val listener = AudioManager.OnAudioFocusChangeListener { change -> main.post { changed(change) } }
+
+    @Suppress("DEPRECATION")
+    private fun askBefore8(): Int =
+        audio().requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+
+    @Suppress("DEPRECATION")
+    private fun abandonBefore8() {
+        audio().abandonAudioFocus(listener)
     }
 
     @JvmStatic fun nowPlaying(
@@ -160,7 +198,13 @@ object BirlinnMedia {
     private fun post(notification: Notification, playing: Boolean) {
         main.removeCallbacksAndMessages(POST)
         notifications().notify(NOTIFICATION, notification)
-        if (playing) main.postDelayed({ post(notification, true) }, POST, PLAYING_MS / 2)
+        // Handler.postDelayed with a token needs Android 9.
+        if (playing) {
+            main.postAtTime({ post(notification, true) }, POST, SystemClock.uptimeMillis() + PLAYING_MS / 2)
+        } else if (Build.VERSION.SDK_INT < 26) {
+            // No setTimeoutAfter there. Controls of a process that died stay until the app opens again.
+            main.postAtTime({ hide() }, POST, SystemClock.uptimeMillis() + PAUSED_MS)
+        }
     }
 
     // The app's white silhouette when it gives one (`notification_icon` in `[android]`), as the
@@ -173,12 +217,11 @@ object BirlinnMedia {
     // Android 13 and later draw the controls from the session's state and post a media
     // session's notification without POST_NOTIFICATIONS.
     private fun notify(media: MediaSession, title: String, artist: String, art: android.graphics.Bitmap?, channel: String, playing: Boolean) {
-        notifications().createNotificationChannel(NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_LOW))
         val open = app.packageManager.getLaunchIntentForPackage(app.packageName)?.let {
             PendingIntent.getActivity(app, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
         post(
-            Notification.Builder(app, CHANNEL)
+            builder(channel, if (playing) PLAYING_MS else PAUSED_MS)
                 .setSmallIcon(smallIcon())
                 .setContentTitle(title)
                 .setContentText(artist)
@@ -186,10 +229,17 @@ object BirlinnMedia {
                 .setContentIntent(open)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setStyle(Notification.MediaStyle().setMediaSession(media.sessionToken))
-                .setTimeoutAfter(if (playing) PLAYING_MS else PAUSED_MS)
                 .build(),
             playing,
         )
+    }
+
+    // Channels and timeouts came with Android 8.
+    @Suppress("DEPRECATION")
+    private fun builder(channel: String, timeoutMs: Long): Notification.Builder {
+        if (Build.VERSION.SDK_INT < 26) return Notification.Builder(app)
+        notifications().createNotificationChannel(NotificationChannel(CHANNEL, channel, NotificationManager.IMPORTANCE_LOW))
+        return Notification.Builder(app, CHANNEL).setTimeoutAfter(timeoutMs)
     }
 
     private val callback = object : MediaSession.Callback() {

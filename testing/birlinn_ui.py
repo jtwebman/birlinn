@@ -97,6 +97,11 @@ def keyboard_top(dump):
     return None
 
 
+# Through a file: up to Android 9, uiautomator writes nothing to /dev/stdout.
+DUMP = ("f=/data/local/tmp/birlinn-ui.xml; rm -f $f; uiautomator dump $f >/dev/null 2>&1; "
+        "cat $f && rm -f $f")
+
+
 class Android:
     def __init__(self, device, activity):
         if not re.fullmatch(r"[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+", activity):
@@ -135,8 +140,7 @@ class Android:
         for _ in range(3):
             self.adb("shell", self.guard)
             keyboard = self.keyboard()
-            nodes = controls(self.adb("exec-out", "uiautomator", "dump", "/dev/stdout"), self.package,
-                             keyboard)
+            nodes = controls(self.adb("exec-out", DUMP), self.package, keyboard)
             if nodes:
                 self.adb("shell", self.guard)
                 return nodes

@@ -108,12 +108,20 @@ pub fn redirect(entry: &str) -> Option<(String, String)> {
 /// Android 12L, the oldest version the generated host and providers are tested on.
 pub const DEFAULT_MIN_SDK: u32 = 32;
 
-/// Reads `min_sdk`. The NDK's compilers start at 21 and the host targets 36.
-fn min_sdk(value: Option<i64>) -> Result<u32> {
-    value
+/// Android 8, the oldest version for phones and for the providers that only phones need. Fire OS 5
+/// and 6 are older, and people still use their TV sticks.
+pub const PHONE_MIN_SDK: u32 = 26;
+
+/// Reads `min_sdk`. Fire OS 5 is 22, and the host targets 36.
+fn min_sdk(value: Option<i64>, tv: bool) -> Result<u32> {
+    let level = value
         .and_then(|v| u32::try_from(v).ok())
-        .filter(|v| (21..=36).contains(v))
-        .ok_or_else(|| "android.min_sdk must be an API level from 21 to 36".into())
+        .filter(|v| (22..=36).contains(v))
+        .ok_or("android.min_sdk must be an API level from 22 to 36")?;
+    if level < PHONE_MIN_SDK && !tv {
+        return Err("android.min_sdk below 26 is for Fire OS 5 and 6: it needs tv = true".into());
+    }
+    Ok(level)
 }
 
 pub struct Project {
@@ -319,7 +327,7 @@ impl Project {
             return Err("a TV app needs both tv = true and banner in [android]".into());
         }
         let min_sdk = field("android", "min_sdk")
-            .map(|v| min_sdk(v.as_integer()))
+            .map(|v| min_sdk(v.as_integer(), tv))
             .transpose()?
             .unwrap_or(DEFAULT_MIN_SDK);
         Ok(Self {
@@ -485,11 +493,12 @@ mod tests {
     use super::*;
     #[test]
     fn min_sdk_stays_within_what_the_tools_build() {
-        assert_eq!(min_sdk(Some(28)), Ok(28));
-        assert_eq!(min_sdk(Some(21)), Ok(21));
-        for bad in [None, Some(20), Some(37), Some(-1)] {
-            assert!(min_sdk(bad).is_err());
+        assert_eq!(min_sdk(Some(28), false), Ok(28));
+        assert_eq!(min_sdk(Some(22), true), Ok(22));
+        for bad in [None, Some(21), Some(37), Some(-1)] {
+            assert!(min_sdk(bad, true).is_err());
         }
+        assert!(min_sdk(Some(25), false).is_err(), "only TVs are that old");
     }
 
     #[test]

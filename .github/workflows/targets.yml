@@ -7,6 +7,20 @@ on:
         description: Check only the iPhone simulator
         type: boolean
         default: false
+      old_android_only:
+        description: Check only Android 5.1, 7.1 and 9 (Fire OS 5, 6 and 7)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/targets.yml
+      - cli/android/**
+      - cli/src/android.rs
+      - native/android/**
+      - gles2/**
+      - docs/tv.md
+      - testing/old_android*
 
 permissions:
   contents: read
@@ -16,8 +30,50 @@ env:
   CARGO_NET_RETRY: "5"
 
 jobs:
-  starter:
+  # A push that touches the Android host checks only this.
+  old-android:
     if: ${{ !inputs.ios_only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [22, 25, 28]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '9.8.1'
+      - name: Start an emulator
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-${{ matrix.api }};default;x86_64"
+          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name old --package "$image" --device tv_1080p
+          nohup "$ANDROID_HOME/emulator/emulator" -avd old -port 5580 -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+      - name: Build the tools
+        run: |
+          rustup default stable
+          rustup target add x86_64-linux-android
+          cargo build --locked --manifest-path cli/Cargo.toml
+      - name: Wait for the emulator
+        run: |
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" -s emulator-5580 wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -50 emulator.log; exit 1; }
+      - name: Build a TV app and use it
+        run: python3 -B testing/old_android.py --device emulator-5580
+
+  starter:
+    if: ${{ github.event_name != 'push' && !inputs.ios_only && !inputs.old_android_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -76,6 +132,7 @@ jobs:
           '
 
   ios:
+    if: ${{ github.event_name != 'push' && !inputs.old_android_only }}
     runs-on: macos-latest
     timeout-minutes: 55
     defaults:

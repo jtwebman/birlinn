@@ -24,8 +24,8 @@ opt-level = 1
 
 # Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
 [patch."https://github.com/anomalyco/rune"]
-rune-core = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-image = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-paint = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-text = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }

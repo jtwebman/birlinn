@@ -24,4 +24,4 @@ rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958
 
 # Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
 [patch."https://github.com/anomalyco/rune"]
-rune = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }

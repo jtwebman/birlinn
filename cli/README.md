@@ -152,7 +152,7 @@ Set `icons` in `[android]` to a folder of launcher icons the app can switch to, 
 
 On iOS set `icons` in `[ios]` to a folder of `<id>.png` files, each the finished square icon at 180 pixels with no transparency, with the same ids. The CLI puts each in the bundle at the iPhone's two home-screen sizes and lists it in Info.plist's `CFBundleAlternateIcons`. iPads keep the app's own icon.
 
-Set `min_sdk` in `[android]` to install on Android versions older than API 32, the default. Set `tv = true` and `banner`, a 320x180 PNG, to put the app on Android TV and Fire TV home screens as well as phones. Fire OS 7 is API 28 and Fire OS 8 is API 30. Many Fire TV sticks run 32-bit apps only, so build them with `--abi armeabi-v7a` after `rustup target add thumbv7neon-linux-androideabi`. The native providers are only tested on API 32 and later.
+Set `min_sdk` in `[android]` to install on Android versions older than API 32, the default. Set `tv = true` and `banner`, a 320x180 PNG, to put the app on Android TV and Fire TV home screens as well as phones. Fire OS 7 is API 28 and Fire OS 8 is API 30. Many Fire TV sticks run 32-bit apps only, so build them with `--abi armeabi-v7a` after `rustup target add thumbv7neon-linux-androideabi`. Fire OS 5 and 6 are API 22 and 25; below 26 needs `tv = true`. [TV apps](../docs/tv.md) lists what works there. On phones the native providers are only tested on API 32 and later.
 
 Set `video_layer = true` to have the device show video itself, behind Rune. Devices without Vulkan need it, because Rune draws on the CPU there and cannot show video frames. It needs a Rune with `RuneVideoLayer`, a transparent window (`transparent(true)`) and no fill behind the video. One video plays at a time, letterboxed over the whole screen.
 

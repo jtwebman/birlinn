@@ -21,7 +21,24 @@ rustup target add thumbv7neon-linux-androideabi
 birlinn build android --abi armeabi-v7a --release
 ```
 
-The providers in [native](../native/) are only tested from API 32. Below that, use one only after trying it on such a device: `web`, `biometrics` and `media` call newer Android functions without a check.
+## Old versions
+
+`min_sdk` below 26 is only for apps with `tv = true`. Sticks with Fire OS 5 and 6 are still in use, and phones that old hardly are.
+
+Below 26 the CLI refuses the providers in [native](../native/) that only phones need: `app-icons`, `biometrics`, `camera`, `contacts`, `location`, `push` and `subject-isolation`. The others work, with these limits:
+
+- `secure-storage` doesn't work on Fire OS 5.
+- On Fire OS 5 and 6, `media`'s controls stay up if the app's process dies while it plays, until the app opens again.
+- On Fire OS 5, `web` hands the app a link opened by a frame inside the page as if the page itself had opened it.
+
+After a change to the Android host, a provider or the Rune version, run this with an emulator or stick for each version. `ANDROID_HOME` and `JAVA_HOME` must be set.
+
+```sh
+cargo build --manifest-path cli/Cargo.toml
+python testing/old_android.py --device emulator-5580 --device emulator-5582
+```
+
+It builds a TV app as this page says, looks for calls that Android 5.1 doesn't have, and then uses the app on each device. GitHub runs it on Android 5.1, 7.1 and 9 when a push changes the Android code.
 
 ## Draw on new GPUs
 
@@ -53,12 +70,12 @@ rune-player = { git = "https://github.com/jtwebman/birlinn", rev = "<the same as
 
 ```toml
 [patch."https://github.com/anomalyco/rune"]
-rune = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-core = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-image = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-paint = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
-rune-text = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
 ```
 
 Leave out the lines for crates your app doesn't use, or Cargo warns about them.

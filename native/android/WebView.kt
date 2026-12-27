@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -71,6 +72,16 @@ object BirlinnWeb {
                 return true
             }
 
+            // What Android before 7 calls instead. It can't tell a frame's page from the main one.
+            @Suppress("DEPRECATION")
+            @Deprecated("Deprecated in Java")
+            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                val scheme = Uri.parse(url).scheme
+                if (!loaded && (scheme == "https" || scheme == "http")) return false
+                link(url)
+                return true
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
                 loaded = true
             }
@@ -117,9 +128,13 @@ object BirlinnWeb {
                 setMargins(margin, margin, margin, margin)
             })
             setOnApplyWindowInsetsListener { view, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                WindowInsets.CONSUMED
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                    WindowInsets.CONSUMED
+                } else {
+                    padBefore11(view, insets)
+                }
             }
         }
         window.setContentView(root)
@@ -141,11 +156,27 @@ object BirlinnWeb {
         web.loadUrl(url)
     }
 
+    @Suppress("DEPRECATION")
+    private fun padBefore11(view: View, insets: WindowInsets): WindowInsets {
+        view.setPadding(
+            insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+            insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
+        )
+        return insets.consumeSystemWindowInsets()
+    }
+
+    // Before Android 10 the X.509 form is only in the certificate's saved state.
+    private fun x509(certificate: SslCertificate): X509Certificate? {
+        if (Build.VERSION.SDK_INT >= 29) return certificate.x509Certificate
+        val bytes = SslCertificate.saveState(certificate)?.getByteArray("x509-certificate") ?: return null
+        return CertificateFactory.getInstance("X.509").generateCertificate(bytes.inputStream()) as X509Certificate
+    }
+
     // Whether the app's extra authority, a PEM certificate, signed this server certificate.
     private fun signed(certificate: SslCertificate, trust: String): Boolean {
         if (trust.isEmpty()) return false
         return try {
-            val server = certificate.x509Certificate ?: return false
+            val server = x509(certificate) ?: return false
             val authority = CertificateFactory.getInstance("X.509")
                 .generateCertificate(trust.byteInputStream()) as X509Certificate
             server.checkValidity()
