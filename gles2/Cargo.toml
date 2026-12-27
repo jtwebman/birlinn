@@ -1,0 +1,31 @@
+[workspace]
+
+[package]
+name = "rune-gles2"
+version = "0.1.0"
+edition = "2024"
+description = "An OpenGL ES 2.0 renderer for Rune, for devices without Vulkan."
+license = "MIT"
+publish = false
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive"] }
+rune-cpu-boot = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+rune-image = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false }
+rune-paint = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+rune-core = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
+rune-text = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["lite-api"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+libc = "0.2"
+
+[profile.dev]
+opt-level = 1
+
+# Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
+[patch."https://github.com/anomalyco/rune"]
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }

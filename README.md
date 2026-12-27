@@ -19,7 +19,8 @@ pagination, virtual grids, and an optional worker for native applications.
 The [Rune integration](rune/) adds localization, a desktop tray and a browser example.
 The optional [plugin registry](docs/plugins.md) and [Birlinn Lab](lab/) are
 ready to try. The [CLI on main](cli/) generates a shared project for Windows,
-macOS, Linux, Android, iOS and the browser. It also runs Lab. See the
+macOS, Linux, Android, iOS and the browser. It also runs Lab. Android apps can
+run on [Android TV and Fire TV](docs/tv.md) too. See the
 [optional native providers](native/) and [implementation plan](plan.md).
 The v0.1 downloads still ship the original desktop CLI.
 

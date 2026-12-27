@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "rune-player"
+version = "0.1.0"
+edition = "2024"
+description = "Plays HLS video with the device's own video decoder, for Rune apps."
+license = "MIT"
+publish = false
+
+[dependencies]
+# Brings its own web roots, as the system roots on old Fire TVs are out of date.
+# At debug and trace level ureq logs hosts and full URLs, so those are compiled out.
+log = { version = "0.4", features = ["max_level_info"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+# With ring: on the old Linux of Fire OS 5 and 6, aws-lc-rs waits up to half a minute at every
+# start until the kernel's count of fresh randomness is high enough.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21", default-features = false }
+libc = "0.2"
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["full-runtime"] }
+
+# Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
+[patch."https://github.com/anomalyco/rune"]
+rune = { git = "https://github.com/jtwebman/rune", rev = "5f034b78f3f83314489a1fedcd218e41a72c55cf" }

@@ -173,7 +173,10 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         (tv.to_owned(), icon_aliases(&icons))
     };
     let manifest = include_str!("../android/AndroidManifest.xml")
-        .replace("<!-- VIDEO -->", if p.video_layer { VIDEO_LAYER } else { "" })
+        .replace(
+            "<!-- VIDEO -->",
+            if p.video_layer { VIDEO_LAYER } else { "" },
+        )
         .replace("<!-- LAUNCHER -->", &launcher)
         .replace("<!-- ALIASES -->", &aliases)
         .replace("<!-- PERMISSIONS -->", &tags)
@@ -316,7 +319,8 @@ const TV_BANNER: &str = r#" android:banner="@drawable/birlinn_banner""#;
 const TV_LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>"#;
 
 /// Tells Rune's activity to show video on its own layer.
-const VIDEO_LAYER: &str = r#"<meta-data android:name="dev.rune.video_layer" android:value="true" />"#;
+const VIDEO_LAYER: &str =
+    r#"<meta-data android:name="dev.rune.video_layer" android:value="true" />"#;
 
 fn launcher(tv: bool) -> String {
     if tv {
