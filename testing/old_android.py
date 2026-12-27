@@ -33,9 +33,14 @@ allprojects { plugins.withId('com.android.application') {
 """
 
 
-def run(*args, **options):
-    done = subprocess.run([str(a) for a in args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", **options)
+def run(*args, timeout=900, **options):
+    try:
+        done = subprocess.run([str(a) for a in args], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=timeout, **options)
+    except subprocess.TimeoutExpired as late:
+        said = late.stdout or b""
+        said = said if isinstance(said, str) else said.decode("utf-8", "replace")
+        raise SystemExit(f"{' '.join(map(str, args))} hung for {timeout} seconds\n{said[-3000:]}") from None
     if done.returncode:
         raise SystemExit(f"{' '.join(map(str, args))} failed\n{(done.stdout + done.stderr)[-6000:]}")
     return done.stdout
@@ -120,13 +125,13 @@ class Device:
     def adb(self, *args):
         for wait in (1, 2, 4):
             try:
-                return run(self.adb_path, "-s", self.serial, *args)
+                return run(self.adb_path, "-s", self.serial, *args, timeout=120)
             except SystemExit as problem:
                 # It never reached the device, so asking again can't do anything twice.
                 if "cannot connect to daemon" not in str(problem):
                     raise
                 time.sleep(wait)
-        return run(self.adb_path, "-s", self.serial, *args)
+        return run(self.adb_path, "-s", self.serial, *args, timeout=120)
 
     def shell(self, *args):
         return self.adb("shell", *args).strip()
@@ -168,7 +173,7 @@ def exercise(serial, apk, cli, app):
     out = app.with_name(serial.replace(":", "_"))
     for old in out.parent.glob(f"{out.name}-*.json"):
         old.unlink()
-    subprocess.run([device.adb_path, "-s", serial, "uninstall", ID], capture_output=True)
+    subprocess.run([device.adb_path, "-s", serial, "uninstall", ID], capture_output=True, timeout=120)
     device.adb("install", apk)
     device.mark()
     device.start()
@@ -183,13 +188,13 @@ def exercise(serial, apk, cli, app):
     # Twice: the second start finds what the first left behind.
     for round in range(2):
         run(cli, "ui", "explore", "--device", serial, "--activity", ACTIVITY, "--steps", "3",
-            "--no-shrink", "--output", f"{out}-{round}.json", cwd=app)
+            "--no-shrink", "--output", f"{out}-{round}.json", cwd=app, timeout=180)
         device.shell("input", "keyevent", "3")
         device.start()
         time.sleep(1)
         device.expect("the app is gone", device.alive())
     picture = subprocess.run([device.adb_path, "-s", serial, "exec-out", "screencap", "-p"],
-                             capture_output=True, check=True).stdout
+                             capture_output=True, check=True, timeout=60).stdout
     # One flat colour packs to almost nothing.
     device.expect(f"the screen looks empty ({len(picture)} bytes)", len(picture) > 6000)
     Path(f"{out}.png").write_bytes(picture)

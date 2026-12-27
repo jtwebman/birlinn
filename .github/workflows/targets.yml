@@ -76,6 +76,9 @@ jobs:
             'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -50 emulator.log; exit 1; }
       - name: Build a TV app and use it
         run: python3 -B testing/old_android.py --device emulator-5580
+      - name: Show the device log
+        if: failure()
+        run: timeout 30 "$ANDROID_HOME/platform-tools/adb" -s emulator-5580 logcat -d -v brief | tail -150
 
   starter:
     if: ${{ github.event_name != 'push' && !inputs.ios_only && !inputs.old_android_only }}
