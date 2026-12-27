@@ -296,6 +296,8 @@ pub struct Mesh {
 struct Cell {
     to: f32,
     mid: f32,
+    /// The middle of the whole pixels it lies in.
+    pixels: f32,
     cover: f32,
     soft: [f32; 2],
 }
@@ -399,11 +401,13 @@ impl Mesh {
         let mut slots: [(Shape, usize); 3] = [(Shape::Plain, usize::MAX); 3];
         let cell = |line: &[f32], axis: usize| {
             let (from, to) = (line[0], line[1]);
-            let mid = (from + to) * 0.5;
+            // A texture's breaks lie between pixels, but a pixel is covered as a whole.
+            let pixels = (from.floor() + to.ceil()) * 0.5;
             Cell {
                 to,
-                mid,
-                cover: cover(outline.rect[axis], outline.rect[axis + 2], mid),
+                mid: (from + to) * 0.5,
+                pixels,
+                cover: cover(outline.rect[axis], outline.rect[axis + 2], pixels),
                 soft: [from, to].map(|at| clips.list.iter().map(|c| c.soft(axis, at)).product()),
             }
         };
@@ -422,8 +426,11 @@ impl Mesh {
                     let mut covered = x.cover.min(y.cover);
                     if outline.ring > 0.0 {
                         let (r, w) = (outline.rect, outline.ring);
-                        covered -=
-                            cover(r[0] + w, r[2] - w, x.mid).min(cover(r[1] + w, r[3] - w, y.mid));
+                        covered -= cover(r[0] + w, r[2] - w, x.pixels).min(cover(
+                            r[1] + w,
+                            r[3] - w,
+                            y.pixels,
+                        ));
                     }
                     alpha *= covered;
                 }
@@ -431,7 +438,7 @@ impl Mesh {
                 for clip in &clips.list {
                     match clip.corner_at(x.mid, y.mid) {
                         Some(c) if cut.is_none() => cut = Some((clip.rect, c, clip.corners[c])),
-                        _ => alpha *= clip.hard(0, x.mid) * clip.hard(1, y.mid),
+                        _ => alpha *= clip.hard(0, x.pixels) * clip.hard(1, y.pixels),
                     }
                 }
                 let quad = [column[0], row[0], x.to, y.to];
@@ -542,4 +549,42 @@ fn corners(r: Rect, fill: &Fill, alpha: [f32; 4]) -> [Vertex; 4] {
         color: color16(colors[n >> 1], alpha[n]),
         gamma: fill.gamma,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_enlarged_picture_is_solid_up_to_its_edges() {
+        let rect = [102.0, 180.0, 504.0, 400.0];
+        let along = |axis: usize, texels: f32| Along {
+            from: rect[axis],
+            start: 0.0,
+            scale: texels / (rect[axis + 2] - rect[axis]),
+            lo: 0.5,
+            hi: texels - 0.5,
+            cut: 0.0,
+            stretch: 0.0,
+        };
+        let fill = Fill {
+            paint: Paint::Texture,
+            texture: Texture::Images(0),
+            u: along(0, 396.0),
+            v: along(1, 216.0),
+            ..Fill::flat([1.0; 4])
+        };
+        let clips = Clips {
+            opacity: 1.0,
+            ..Clips::default()
+        };
+        for outline in [Outline::square(rect), Outline::rounded(rect, [22.0; 4])] {
+            let mut mesh = Mesh::default();
+            mesh.shape(&outline, &fill, &clips, [0.0, 0.0, 960.0, 540.0], 1.0);
+            let vertices = mesh.batches.iter().flat_map(|batch| &batch.vertices);
+            let solid = color16([1.0; 4], 1.0);
+            assert!(vertices.clone().count() > 0);
+            assert!(vertices.clone().all(|vertex| vertex.color == solid));
+        }
+    }
 }
