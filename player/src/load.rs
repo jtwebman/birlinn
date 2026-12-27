@@ -9,6 +9,7 @@
 use std::collections::VecDeque;
 use std::fmt;
 use std::io::Read;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -47,7 +48,7 @@ const FAILED_FOR: Duration = Duration::from_secs(60);
 /// Qualities may round their durations differently, so look a little past the last segment.
 const ROUNDING: f64 = 0.2;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Limits {
     /// The largest picture the device can play.
     pub max_size: (u32, u32),
@@ -55,6 +56,9 @@ pub struct Limits {
     pub max_buffer_bytes: usize,
     /// How far to download ahead of what the player has taken.
     pub ahead_seconds: f64,
+    /// Where to keep the measured speed from one video to the next, in bits per second. 0 at
+    /// first. Without it, every video starts as if nothing was known.
+    pub speed: Option<&'static AtomicU64>,
     /// Without a connection: how long to keep trying after the last finished segment was taken.
     pub patience: Duration,
 }
@@ -143,6 +147,9 @@ impl Loader {
         });
         let patience = limits.patience;
         let keep_bytes = limits.max_buffer_bytes / 2;
+        let known = limits
+            .speed
+            .map_or(0, |speed| speed.load(Ordering::Relaxed));
         let mut worker = Worker {
             shared: shared.clone(),
             limits,
@@ -153,7 +160,9 @@ impl Loader {
             failures: 0,
             current: None,
             time: start,
-            speed: FIRST_GUESS,
+            speed: if known > 0 { known as f64 } else { BOLD_GUESS },
+            measured: false,
+            began: None,
             switched: None,
             downs: 0,
         };
@@ -447,6 +456,10 @@ struct Worker {
     time: f64,
     /// The measured speed in bits per second.
     speed: f64,
+    /// Whether `speed` comes from this video.
+    measured: bool,
+    /// When the first segment since the start or a seek was there, and where it starts.
+    began: Option<(Instant, f64)>,
     /// When the quality last changed.
     switched: Option<Instant>,
     /// How often the quality went down.
@@ -475,6 +488,7 @@ impl Worker {
             }
 
             self.time = start;
+            self.began = None;
             let finish = match self.download() {
                 Ok(()) => Next::Ended,
                 Err(Problem::Failed { error, retries }) if retries >= MANY_RETRIES => {
@@ -566,6 +580,7 @@ impl Worker {
             match self.fetch(&request) {
                 Ok(download) => {
                     self.finished(download.speed);
+                    self.began.get_or_insert((Instant::now(), segment.start));
                     self.time = segment.end() + ROUNDING;
                     last = Some((variant, index));
                     let mut state = self.shared.lock_current()?;
@@ -585,7 +600,21 @@ impl Worker {
                 }
                 Err(Problem::TooSlow { better, speed }) => {
                     self.speed = speed;
-                    self.switch_to(better);
+                    if self.measured {
+                        self.switch_to(better);
+                    } else {
+                        // Nothing was shown yet, so this is only a better start.
+                        self.measured = true;
+                        let (from, to) = (
+                            self.variants[variant].bandwidth,
+                            self.variants[better].bandwidth,
+                        );
+                        let (from, to, speed) = (from / 1000, to / 1000, speed / 1e3);
+                        log::info!(
+                            "Starts at {to}, not {from} kbit/s, at a speed of {speed:.0} kbit/s"
+                        );
+                        self.current = Some(better);
+                    }
                 }
                 Err(problem) => self.leave(variant, problem)?,
             }
@@ -670,6 +699,10 @@ impl Worker {
             // Three segments should fit in the buffer.
             most: self.limits.max_buffer_bytes as f64 * 8.0 / longest / 3.0,
             buffered: self.shared.lock_current()?.ready_seconds(),
+            // The player takes the first segments at once, so the buffer says little at the start.
+            segments_ahead: self.began.map_or(0.0, |(since, from)| {
+                (self.time - from - since.elapsed().as_secs_f64()) / longest
+            }),
             healthy: f64::min(HEALTHY_BUFFER, self.limits.ahead_seconds / 2.0),
             since_switch: self.switched.map(|time| time.elapsed().as_secs_f64()),
             downs: self.downs,
@@ -723,7 +756,16 @@ impl Worker {
     /// Notes that a segment is there.
     fn finished(&mut self, speed: Option<f64>) {
         if let Some(speed) = speed {
-            self.speed = update_speed(self.speed, speed);
+            // The first one replaces a guess.
+            self.speed = if self.measured {
+                update_speed(self.speed, speed)
+            } else {
+                speed
+            };
+            self.measured = true;
+            if let Some(keep) = self.limits.speed {
+                keep.store(self.speed as u64, Ordering::Relaxed);
+            }
         }
         self.failures = 0;
         for failed in &mut self.failed {
@@ -829,8 +871,12 @@ impl Worker {
                     total,
                     seconds: started.elapsed().as_secs_f64(),
                 };
-                let better =
-                    faster_variant(&self.qualities(), current, &progress, duration, buffered);
+                let qualities = self.qualities();
+                let better = if self.measured {
+                    faster_variant(&qualities, current, &progress, duration, buffered)
+                } else {
+                    better_start(&qualities, current, &progress, duration)
+                };
                 if let Some(better) = better {
                     return Err(Problem::TooSlow {
                         better,
@@ -949,12 +995,22 @@ fn network(error: ureq::Error) -> Problem {
 
 // The rest decides on the quality. It has no side effects, so that it can be tested.
 
-/// The speed to assume before the first download, in bits per second.
-const FIRST_GUESS: f64 = 3_000_000.0;
+/// The speed to assume before the first download, in bits per second. High, as nobody sees it
+/// when this proves wrong: the first segment then starts over in a lower quality. A low guess
+/// shows as a poor picture.
+const BOLD_GUESS: f64 = 1e12;
+/// The longest that the first segment may take, in seconds.
+const START_WAIT: f64 = 3.0;
+/// How long the first segment should take after a wrong guess.
+const RESTART_WAIT: f64 = 2.0;
+/// When to judge the speed of the first segment: a connection needs a moment to get going.
+const START_CHECK: f64 = 0.7;
 /// The part of the speed that a new variant may need.
 const SAFE: f64 = 0.7;
 /// The same for a switch up, which can wait until it is clearly fine.
 const SAFE_UP: f64 = 0.5;
+/// The first switch up may take this part of the time for which there is video.
+const EARLY: f64 = 0.35;
 /// Above this part of the speed, the current variant is too much.
 const TOO_MUCH: f64 = 0.9;
 /// With this many seconds in the buffer, a slow moment does no harm.
@@ -976,6 +1032,8 @@ struct Situation {
     /// Seconds of video that are ready.
     buffered: f64,
     healthy: f64,
+    /// How many segments are there that weren't shown yet.
+    segments_ahead: f64,
     since_switch: Option<f64>,
     downs: u32,
 }
@@ -985,6 +1043,9 @@ struct Situation {
 /// It goes down as soon as the current one is too much and the buffer is low. It goes up only
 /// with a healthy buffer and much speed to spare, all the way in one step. After each time it
 /// went down, it waits twice as long before it goes up again.
+///
+/// The first switch up comes sooner, so that a video doesn't look poor for long: as soon as the
+/// next segment takes only a part of the time for which there is video.
 fn choose(qualities: &[Quality], now: &Situation) -> Option<usize> {
     let safe = best(qualities, f64::min(now.speed * SAFE, now.most));
     let Some(index) = now.current else {
@@ -1000,12 +1061,20 @@ fn choose(qualities: &[Quality], now: &Situation) -> Option<usize> {
     }
     let wait = UP_WAIT * f64::from(1u32 << now.downs.min(4));
     if now.buffered >= now.healthy && now.since_switch.is_none_or(|seconds| seconds >= wait) {
-        let up = best(qualities, f64::min(now.speed * SAFE_UP, now.most));
-        return up
-            .filter(|up| qualities[*up].bandwidth > current.bandwidth)
-            .or(Some(index));
+        return higher(qualities, index, f64::min(now.speed * SAFE_UP, now.most));
+    }
+    if now.since_switch.is_none() && now.downs == 0 {
+        let quick = f64::min(SAFE_UP, now.segments_ahead * EARLY);
+        return higher(qualities, index, f64::min(now.speed * quick, now.most));
     }
     Some(index)
+}
+
+/// The best variant that needs at most `limit`, if it is better than the current one.
+fn higher(qualities: &[Quality], current: usize, limit: f64) -> Option<usize> {
+    best(qualities, limit)
+        .filter(|up| qualities[*up].bandwidth > qualities[current].bandwidth)
+        .or(Some(current))
 }
 
 /// The best variant that needs at most `limit`, or else the one that needs the least.
@@ -1052,6 +1121,24 @@ fn faster_variant(
     (left > buffered + duration && is_lower && needed < left).then_some(other)
 }
 
+/// Finds a variant to start the video with instead, if its first segment would take too long.
+fn better_start(
+    qualities: &[Quality],
+    current: usize,
+    progress: &Progress,
+    duration: f64,
+) -> Option<usize> {
+    if progress.seconds < START_CHECK {
+        return None;
+    }
+    let speed = progress.speed();
+    let left = progress.total.saturating_sub(progress.bytes) as f64 * 8.0 / speed;
+    let other = best(qualities, speed * RESTART_WAIT / duration.max(0.1))?;
+    let needed = qualities[other].bandwidth * duration / speed;
+    let is_lower = qualities[other].bandwidth < qualities[current].bandwidth;
+    (progress.seconds + left > START_WAIT && is_lower && needed < left).then_some(other)
+}
+
 /// The speed of a download. `None` if it was too small to tell.
 fn measure(bytes: usize, time: Duration) -> Option<f64> {
     if bytes < 100_000 && time < Duration::from_secs(1) {
@@ -1094,6 +1181,7 @@ mod tests {
             most: f64::INFINITY,
             buffered: 20.0,
             healthy: 15.0,
+            segments_ahead: 5.0,
             since_switch: None,
             downs: 0,
         }
@@ -1104,13 +1192,15 @@ mod tests {
     }
 
     #[test]
-    fn starts_low_enough() {
+    fn starts_with_the_best_that_fits() {
         let start = |speed| Situation {
             current: None,
             buffered: 0.0,
             ..playing(speed)
         };
-        assert_eq!(chosen(start(FIRST_GUESS / 1e6)), 1.7);
+        assert_eq!(chosen(start(BOLD_GUESS / 1e6)), 26.6);
+        // The speed of the last video.
+        assert_eq!(chosen(start(5.0)), 3.1);
         assert_eq!(chosen(start(100.0)), 26.6);
         assert_eq!(chosen(start(0.1)), 0.467);
         assert_eq!(
@@ -1130,6 +1220,7 @@ mod tests {
         assert_eq!(
             chosen(Situation {
                 buffered: 14.0,
+                since_switch: Some(100.0),
                 ..playing(60.0)
             }),
             3.1
@@ -1155,6 +1246,48 @@ mod tests {
             }),
             26.6
         );
+    }
+
+    #[test]
+    fn leaves_a_low_start_soon() {
+        let after = |segments_ahead, speed| Situation {
+            current: Some(1),
+            buffered: 0.0,
+            segments_ahead,
+            ..playing(speed)
+        };
+        assert_eq!(chosen(after(0.0, 60.0)), 0.467);
+        assert_eq!(chosen(after(1.0, 20.0)), 5.9);
+        assert_eq!(chosen(after(1.0, 5.0)), 1.7);
+        assert_eq!(chosen(after(1.0, 1.0)), 0.467);
+        // More of a reserve doesn't make it bolder than usual.
+        assert_eq!(chosen(after(9.0, 11.0)), 3.1);
+        let again = Situation {
+            downs: 1,
+            ..after(1.0, 60.0)
+        };
+        assert_eq!(chosen(again), 0.467);
+    }
+
+    #[test]
+    fn starts_over_if_the_first_segment_takes_too_long() {
+        // 4 seconds of 5.9 Mbit/s, at a speed in Mbit/s.
+        let at = |speed: f64, seconds: f64| {
+            let progress = Progress {
+                bytes: (speed * 1e6 / 8.0 * seconds) as usize,
+                total: 2_950_000,
+                seconds,
+            };
+            better_start(&qualities(), 2, &progress, 4.0).map(|i| MBIT[i])
+        };
+        assert_eq!(at(50.0, 0.4), None);
+        assert_eq!(at(8.0, 1.0), None);
+        assert_eq!(at(7.5, 0.5), None);
+        assert_eq!(at(7.5, 0.7), Some(3.1));
+        assert_eq!(at(3.5, 0.7), Some(1.7));
+        assert_eq!(at(0.3, 0.7), Some(0.467));
+        // Almost done: what is left takes less than a new start.
+        assert_eq!(at(7.0, 3.2), None);
     }
 
     #[test]

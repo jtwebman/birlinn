@@ -3,6 +3,7 @@
 use std::collections::VecDeque;
 use std::ffi::c_void;
 use std::ptr::NonNull;
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -20,6 +21,8 @@ use crate::{Error, Format, Result, TICKS, Track, Unit};
 const MS: i64 = 1_000_000;
 /// Full HD. More than that is lost on old TVs, whose apps draw no larger either.
 const LARGEST: (u32, u32) = (1920, 1080);
+/// The network's speed, from one video to the next.
+static SPEED: AtomicU64 = AtomicU64::new(0);
 /// Unpacked video and sound to have at hand.
 const AT_HAND: i64 = TICKS;
 /// Seconds to have downloaded before the video starts, and before it goes on after running dry.
@@ -320,6 +323,7 @@ fn play(shared: &Arc<Shared>, url: &str) -> Result<()> {
             max_size: decoder.largest,
             max_buffer_bytes: 16 << 20,
             ahead_seconds: 30.,
+            speed: Some(&SPEED),
             patience: Duration::from_secs(45),
         },
     )?;

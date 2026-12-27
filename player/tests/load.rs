@@ -203,6 +203,7 @@ fn limits() -> Limits {
         max_size: (1920, 1080),
         max_buffer_bytes: 50_000_000,
         ahead_seconds: 30.0,
+        speed: None,
         patience: Duration::ZERO,
     }
 }
@@ -500,7 +501,7 @@ fn holds_no_more_than_the_memory_limit() {
 }
 
 #[test]
-fn goes_up_once_on_a_fast_network() {
+fn starts_with_the_best_quality_and_keeps_it() {
     let server = Server::start(|path, _| match path {
         "/master.m3u8" => master(&[
             ("720", 1_500_000, 1280, 720),
@@ -526,7 +527,31 @@ fn goes_up_once_on_a_fast_network() {
         .map(|segment| segment.size.unwrap().1)
         .collect();
     sizes.dedup();
-    assert_eq!(sizes, [720, 1080]);
+    assert_eq!(sizes, [1080]);
+}
+
+#[test]
+fn starts_over_in_a_lower_quality_and_goes_up_from_there() {
+    // The best one is slow only at first.
+    let server = Server::start(|path, before| match path {
+        "/master.m3u8" => master(&[("240", 200_000, 426, 240), ("1080", 6_000_000, 1920, 1080)]),
+        path if path.contains("list.m3u8") => media(20),
+        path if path.starts_with("/1080/0.ts") && before == 0 => {
+            Reply::Slow(segment(path, 3_000_000), 300_000)
+        }
+        path if path.starts_with("/240/") => Reply::Data(segment(path, 200_000)),
+        path => Reply::Data(segment(path, 3_000_000)),
+    });
+    let start = Instant::now();
+    let loader = load(&server, "/master.m3u8");
+    let first = next_segment(&loader);
+    assert_eq!(name(&first), "/240/0.ts");
+    let took = start.elapsed().as_secs_f64();
+    assert!((0.7..1.5).contains(&took), "took {took}");
+    // It wasn't a switch, so the next one comes soon.
+    let better = (1..6).find(|_| next_segment(&loader).size == Some((1920, 1080)));
+    assert!(better.is_some());
+    assert_eq!(server.requests("/1080/0.ts"), 1);
 }
 
 #[test]

@@ -44,6 +44,7 @@ fn open(playlist: &str, max_size: (u32, u32)) -> Feed {
         max_size,
         max_buffer_bytes: 8 << 20,
         ahead_seconds: 30.,
+        speed: None,
         patience: Duration::ZERO,
     };
     Feed::new(&format!("{}/{playlist}", serve()), limits).unwrap()

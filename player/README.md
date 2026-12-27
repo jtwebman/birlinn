@@ -15,6 +15,8 @@ clock   says which moment belongs on the screen, and lines frames up with its re
 android decodes with the device's own chips (AMediaCodec), and plays the sound (AudioTrack)
 ```
 
+A video opens in the best quality the device can show. If its first segment would take more than 3 seconds, it starts over in a lower one that suits the measured speed, before anything is on the screen. The next video starts from that speed.
+
 Everything but `android` is plain Rust and is tested on a PC. Other platforms need their own version of that one folder.
 
 ## Use
