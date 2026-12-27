@@ -176,7 +176,11 @@ pub fn doctor(platform: &str) -> Result<()> {
                 sdk.command(&sdk.java.join("bin").join(executable("javac")))
                     .arg("-version"),
             )?;
-            for arch in ["aarch64-linux-android", "x86_64-linux-android"] {
+            for arch in [
+                "aarch64-linux-android",
+                "thumbv7neon-linux-androideabi",
+                "x86_64-linux-android",
+            ] {
                 match target(arch) {
                     Ok(()) => println!("{arch} OK"),
                     Err(e) => println!("{e}"),

@@ -152,6 +152,17 @@ Set `icons` in `[android]` to a folder of launcher icons the app can switch to, 
 
 On iOS set `icons` in `[ios]` to a folder of `<id>.png` files, each the finished square icon at 180 pixels with no transparency, with the same ids. The CLI puts each in the bundle at the iPhone's two home-screen sizes and lists it in Info.plist's `CFBundleAlternateIcons`. iPads keep the app's own icon.
 
+Set `min_sdk` in `[android]` to install on Android versions older than API 32, the default. Set `tv = true` and `banner`, a 320x180 PNG, to put the app on Android TV and Fire TV home screens as well as phones. Fire OS 7 is API 28 and Fire OS 8 is API 30. Many Fire TV sticks run 32-bit apps only, so build them with `--abi armeabi-v7a` after `rustup target add thumbv7neon-linux-androideabi`. The native providers are only tested on API 32 and later.
+
+Set `video_layer = true` to have the device show video itself, behind Rune. Devices without Vulkan need it, because Rune draws on the CPU there and cannot show video frames. It needs a Rune with `RuneVideoLayer`, a transparent window (`transparent(true)`) and no fill behind the video. One video plays at a time, letterboxed over the whole screen.
+
+```toml
+[android]
+min_sdk = 28
+tv = true
+banner = "assets/banner.png"
+```
+
 Set `notification_icon` in `[android]` to the status-bar icon for the app's notifications: a white silhouette on transparent, as a vector drawable (`.xml`) or a PNG or WebP. The media notification shows it, and with push Firebase's own notifications do too (its `default_notification_icon`). Without it they show the launcher icon, which the status bar draws as a white blob.
 
 Set a `schemes` array in `[app]`, `[development]`, `[production]` or `[android]` for the URL schemes the app opens, such as `schemes = ["myapp"]` in `[development]`. Keep a scheme to one profile when both builds may be installed, or Android asks which should open a link. On Android each scheme gets an intent filter; on iOS they go in Info.plist's `CFBundleURLTypes`, and the bundle is signed after. Either way a link on it reaches Rune's `on_open_url`. A scheme is lowercase and starts with a letter; `http`, `https`, `file`, `content` and `intent` are refused.

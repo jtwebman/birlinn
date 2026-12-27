@@ -105,6 +105,17 @@ pub fn redirect(entry: &str) -> Option<(String, String)> {
     (valid_scheme(scheme) && host_ok).then(|| (scheme.to_owned(), host.to_owned()))
 }
 
+/// Android 12L, the oldest version the generated host and providers are tested on.
+pub const DEFAULT_MIN_SDK: u32 = 32;
+
+/// Reads `min_sdk`. The NDK's compilers start at 21 and the host targets 36.
+fn min_sdk(value: Option<i64>) -> Result<u32> {
+    value
+        .and_then(|v| u32::try_from(v).ok())
+        .filter(|v| (21..=36).contains(v))
+        .ok_or_else(|| "android.min_sdk must be an API level from 21 to 36".into())
+}
+
 pub struct Project {
     pub opt: Options,
     pub name: String,
@@ -126,6 +137,15 @@ pub struct Project {
     /// The status-bar icon for the app's notifications, from `notification_icon` in
     /// `[android]`: a white silhouette as a vector drawable, a PNG or a WebP.
     pub notification_icon: Option<PathBuf>,
+    /// The oldest Android API level the app installs on, from `min_sdk` in `[android]`.
+    pub min_sdk: u32,
+    /// Whether the app also appears on Android TV and Fire TV home screens, from `tv` in
+    /// `[android]`.
+    pub tv: bool,
+    /// The 320x180 home-screen picture for a TV, from `banner` in `[android]`.
+    pub banner: Option<PathBuf>,
+    /// Whether the device shows video itself, behind Rune, from `video_layer` in `[android]`.
+    pub video_layer: bool,
     /// The folder of `<lang>.lproj` folders for the iOS bundle, from `strings` in `[ios]`.
     pub strings: Option<PathBuf>,
     /// URL schemes the app opens, from `schemes` in `[app]`, the profile and
@@ -287,6 +307,21 @@ impl Project {
         if name.trim().is_empty() || name.contains(['\n', '\r', '\0']) {
             return Err("invalid app.name".into());
         }
+        let tv = field("android", "tv")
+            .map(|v| v.as_bool().ok_or("android.tv must be true or false"))
+            .transpose()?
+            .unwrap_or(false);
+        let banner = field("android", "banner")
+            .map(|v| v.as_str().ok_or("android.banner must be a file path"))
+            .transpose()?
+            .map(PathBuf::from);
+        if tv != banner.is_some() {
+            return Err("a TV app needs both tv = true and banner in [android]".into());
+        }
+        let min_sdk = field("android", "min_sdk")
+            .map(|v| min_sdk(v.as_integer()))
+            .transpose()?
+            .unwrap_or(DEFAULT_MIN_SDK);
         Ok(Self {
             opt,
             name,
@@ -314,6 +349,16 @@ impl Project {
                 })
                 .transpose()?
                 .map(PathBuf::from),
+            min_sdk,
+            tv,
+            banner,
+            video_layer: field("android", "video_layer")
+                .map(|v| {
+                    v.as_bool()
+                        .ok_or("android.video_layer must be true or false")
+                })
+                .transpose()?
+                .unwrap_or(false),
             strings: string("ios", "strings")?.map(PathBuf::from),
             ios_icons: string("ios", "icons")?.map(PathBuf::from),
             schemes,
@@ -438,6 +483,15 @@ impl Metadata {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn min_sdk_stays_within_what_the_tools_build() {
+        assert_eq!(min_sdk(Some(28)), Ok(28));
+        assert_eq!(min_sdk(Some(21)), Ok(21));
+        for bad in [None, Some(20), Some(37), Some(-1)] {
+            assert!(min_sdk(bad).is_err());
+        }
+    }
+
     #[test]
     fn renderer_overrides() {
         for (renderer, expected) in [("cpu", "only"), ("auto", "auto"), ("gpu", "off")] {

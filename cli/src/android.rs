@@ -12,9 +12,21 @@ use std::{
 pub fn triple(abi: &str) -> Result<&'static str> {
     match abi {
         "arm64-v8a" => Ok("aarch64-linux-android"),
+        "armeabi-v7a" => Ok("thumbv7neon-linux-androideabi"),
         "x86_64" => Ok("x86_64-linux-android"),
-        _ => Err(format!("unsupported ABI {abi}. Use arm64-v8a or x86_64")),
+        _ => Err(format!(
+            "unsupported ABI {abi}. Use arm64-v8a, armeabi-v7a or x86_64"
+        )),
     }
+}
+
+/// The NDK compiler for a Rust target and the oldest API level the app supports. The NDK names
+/// its 32-bit ARM compilers `armv7a`. Rust's `thumbv7neon` is that plus NEON, which the NDK also
+/// assumes.
+fn clang(triple: &str, min_sdk: u32) -> String {
+    let prefix = triple.replace("thumbv7neon-", "armv7a-");
+    let suffix = if cfg!(windows) { ".cmd" } else { "" };
+    format!("{prefix}{min_sdk}-clang{suffix}")
 }
 
 const PERMISSIONS: [(&str, &str); 6] = [
@@ -131,6 +143,13 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
             );
         }
     }
+    if let Some(banner) = &p.banner {
+        let res = stage.join("res/drawable-xhdpi");
+        fs::create_dir_all(&res).map_err(io)?;
+        fs::copy(banner, res.join("birlinn_banner.png"))
+            .map_err(|e| format!("android.banner {} ({e})", banner.display()))?;
+        tags += TV_FEATURES;
+    }
     if has("web") {
         // Lets web.kt see which browser opens a sign-in, for the Auth Tab's version check.
         tags += r#"<queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>"#;
@@ -147,11 +166,14 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
     };
     services += &notification_icon(p.notification_icon.as_deref(), &stage.join("res"))?;
     let (launcher, aliases) = if icons.is_empty() {
-        (LAUNCHER.to_owned(), String::new())
+        (launcher(p.tv), String::new())
     } else {
-        (String::new(), icon_aliases(&icons))
+        // The aliases switch the phone's launcher icon. A TV shows the banner instead.
+        let tv = if p.tv { TV_LAUNCHER } else { "" };
+        (tv.to_owned(), icon_aliases(&icons))
     };
     let manifest = include_str!("../android/AndroidManifest.xml")
+        .replace("<!-- VIDEO -->", if p.video_layer { VIDEO_LAYER } else { "" })
         .replace("<!-- LAUNCHER -->", &launcher)
         .replace("<!-- ALIASES -->", &aliases)
         .replace("<!-- PERMISSIONS -->", &tags)
@@ -166,6 +188,7 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         .replace("<!-- SCHEMES -->", &url_filters(&p.schemes))
         .replace("<!-- REDIRECTS -->", &redirect_activity(&p.redirects))
         .replace("<!-- SERVICES -->", &services)
+        .replace("{{banner}}", if p.tv { TV_BANNER } else { "" })
         .replace("{{lib}}", &p.lib)
         .replace("{{name}}", &crate::escape(&p.name));
     fs::write(stage.join("AndroidManifest.xml"), manifest).map_err(io)?;
@@ -285,6 +308,22 @@ fn generate(p: &Project, m: &Metadata, stage: &Path, features: &[String]) -> Res
         .map_err(io)?;
     }
     fs::write(kotlin.join("Activity.kt"), host).map_err(io)
+}
+
+/// Lets a TV, which has no touchscreen, install the app.
+const TV_FEATURES: &str = r#"<uses-feature android:name="android.software.leanback" android:required="false" /><uses-feature android:name="android.hardware.touchscreen" android:required="false" />"#;
+const TV_BANNER: &str = r#" android:banner="@drawable/birlinn_banner""#;
+const TV_LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>"#;
+
+/// Tells Rune's activity to show video on its own layer.
+const VIDEO_LAYER: &str = r#"<meta-data android:name="dev.rune.video_layer" android:value="true" />"#;
+
+fn launcher(tv: bool) -> String {
+    if tv {
+        format!("{LAUNCHER}{TV_LAUNCHER}")
+    } else {
+        LAUNCHER.to_owned()
+    }
 }
 
 const LAUNCHER: &str = r#"<intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>"#;
@@ -489,10 +528,7 @@ fn rust_lib(p: &Project, sdk: &Android, abi: &str, verb: &str) -> Result<PathBuf
     let tools = sdk
         .ndk
         .join(format!("toolchains/llvm/prebuilt/{host}-x86_64/bin"));
-    let clang = tools.join(format!(
-        "{t}32-clang{}",
-        if cfg!(windows) { ".cmd" } else { "" }
-    ));
+    let clang = tools.join(clang(t, p.min_sdk));
     let ar = tools.join(format!("llvm-ar{}", env::consts::EXE_SUFFIX));
     let key = t.replace('-', "_");
     let upper = key.to_uppercase();
@@ -581,6 +617,7 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .arg(&stage)
         .arg(format!("-PabiName={abi}"))
         .arg(format!("-PappId={}", p.id))
+        .arg(format!("-PminSdk={}", p.min_sdk))
         .arg(format!("-PappVersion={}", p.version))
         .arg(format!(
             "-PruneSource={}",
@@ -799,6 +836,35 @@ pub fn auth_scheme(redirects: &[(String, String)]) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn each_abi_uses_the_compiler_for_the_oldest_supported_android() {
+        let exe = if cfg!(windows) { ".cmd" } else { "" };
+        for (abi, min_sdk, name) in [
+            ("arm64-v8a", 32, "aarch64-linux-android32-clang"),
+            ("x86_64", 28, "x86_64-linux-android28-clang"),
+            ("armeabi-v7a", 25, "armv7a-linux-androideabi25-clang"),
+        ] {
+            assert_eq!(clang(triple(abi).unwrap(), min_sdk), format!("{name}{exe}"));
+        }
+        assert!(triple("x86").is_err());
+        assert!(
+            include_str!("../android/build.gradle")
+                .contains("minSdk providers.gradleProperty('minSdk')")
+        );
+    }
+
+    #[test]
+    fn only_a_tv_app_joins_the_tv_home_screen() {
+        assert_eq!(launcher(false), LAUNCHER);
+        let tv = launcher(true);
+        assert_eq!(tv.matches("<intent-filter>").count(), 2);
+        assert!(tv.contains("category.LAUNCHER") && tv.contains("category.LEANBACK_LAUNCHER"));
+        let optional = TV_FEATURES.matches(r#"required="false""#).count();
+        assert_eq!(optional, 2);
+        let manifest = include_str!("../android/AndroidManifest.xml");
+        assert!(manifest.contains(r#"birlinn"{{banner}}"#) && manifest.contains("<!-- VIDEO -->"));
+    }
+
     #[test]
     fn the_auth_tab_catches_the_one_redirect_scheme() {
         let pair = |s: &str, h: &str| (s.to_owned(), h.to_owned());

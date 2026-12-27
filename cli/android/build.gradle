@@ -14,7 +14,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId providers.gradleProperty('appId').get()
-        minSdk 32
+        minSdk providers.gradleProperty('minSdk').get() as int
         targetSdk 36
         versionCode 1
         versionName providers.gradleProperty('appVersion').get()

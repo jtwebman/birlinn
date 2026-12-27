@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- PERMISSIONS -->
     <!-- QUERIES -->
-    <application android:label="{{name}}" android:icon="@drawable/birlinn"
+    <application android:label="{{name}}" android:icon="@drawable/birlinn"{{banner}}
         android:allowBackup="false" android:supportsRtl="true" android:enableOnBackInvokedCallback="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".BirlinnActivity" android:exported="true"
@@ -9,6 +9,7 @@
             android:hardwareAccelerated="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|density|fontScale|locale|layoutDirection">
             <meta-data android:name="dev.rune.lib_name" android:value="{{lib}}" />
+            <!-- VIDEO -->
             <!-- LAUNCHER -->
             <!-- SCHEMES -->
         </activity>
