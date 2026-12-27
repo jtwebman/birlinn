@@ -456,7 +456,7 @@ struct Worker {
     time: f64,
     /// The measured speed in bits per second.
     speed: f64,
-    /// Whether `speed` comes from this video.
+    /// Whether `speed` comes from a finished segment of this video.
     measured: bool,
     /// When the first segment since the start or a seek was there, and where it starts.
     began: Option<(Instant, f64)>,
@@ -603,8 +603,8 @@ impl Worker {
                     if self.measured {
                         self.switch_to(better);
                     } else {
-                        // Nothing was shown yet, so this is only a better start.
-                        self.measured = true;
+                        // Nothing was shown yet, so this is only a better start. The next one is
+                        // judged the same way: a slow connection often begins with a quick burst.
                         let (from, to) = (
                             self.variants[variant].bandwidth,
                             self.variants[better].bandwidth,

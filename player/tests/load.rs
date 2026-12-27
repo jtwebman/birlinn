@@ -531,6 +531,27 @@ fn starts_with_the_best_quality_and_keeps_it() {
 }
 
 #[test]
+fn starts_over_again_if_the_connection_gets_slower() {
+    let server = Server::start(|path, _| match path {
+        "/master.m3u8" => master(&[
+            ("240", 200_000, 426, 240),
+            ("720", 1_500_000, 1280, 720),
+            ("1080", 6_000_000, 1920, 1080),
+        ]),
+        path if path.contains("list.m3u8") => media(20),
+        path if path.starts_with("/1080/") => Reply::Slow(segment(path, 3_000_000), 600_000),
+        path if path.starts_with("/720/") => Reply::Slow(segment(path, 750_000), 200_000),
+        path => Reply::Slow(segment(path, 100_000), 200_000),
+    });
+    let start = Instant::now();
+    let loader = load(&server, "/master.m3u8");
+    assert_eq!(name(&next_segment(&loader)), "/240/0.ts");
+    let took = start.elapsed().as_secs_f64();
+    assert!(took < 3.0, "took {took}");
+    assert_eq!(server.requests("/720/0.ts"), 1);
+}
+
+#[test]
 fn starts_over_in_a_lower_quality_and_goes_up_from_there() {
     // The best one is slow only at first.
     let server = Server::start(|path, before| match path {
