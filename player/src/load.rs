@@ -696,8 +696,7 @@ impl Worker {
         let now = Situation {
             current: self.current,
             speed: self.speed,
-            // Three segments should fit in the buffer.
-            most: self.limits.max_buffer_bytes as f64 * 8.0 / longest / 3.0,
+            most: most(self.limits.max_buffer_bytes, longest),
             buffered: self.shared.lock_current()?.ready_seconds(),
             // The player takes the first segments at once, so the buffer says little at the start.
             segments_ahead: self.began.map_or(0.0, |(since, from)| {
@@ -1013,6 +1012,8 @@ const SAFE_UP: f64 = 0.5;
 const EARLY: f64 = 0.35;
 /// Above this part of the speed, the current variant is too much.
 const TOO_MUCH: f64 = 0.9;
+/// The buffer should have room for this many seconds, and for two segments.
+const MIN_ROOM: f64 = 12.0;
 /// With this many seconds in the buffer, a slow moment does no harm.
 const HEALTHY_BUFFER: f64 = 15.0;
 /// How many seconds to wait with a switch up after any switch.
@@ -1068,6 +1069,12 @@ fn choose(qualities: &[Quality], now: &Situation) -> Option<usize> {
         return higher(qualities, index, f64::min(now.speed * quick, now.most));
     }
     Some(index)
+}
+
+/// The highest bandwidth for which the buffer has room for enough video, with segments of up to
+/// `longest` seconds.
+fn most(buffer_bytes: usize, longest: f64) -> f64 {
+    buffer_bytes as f64 * 8.0 / f64::max(MIN_ROOM, 2.0 * longest)
 }
 
 /// The best variant that needs at most `limit`, if it is better than the current one.
@@ -1246,6 +1253,20 @@ mod tests {
             }),
             26.6
         );
+    }
+
+    #[test]
+    fn keeps_1080p_with_long_segments() {
+        let buffer = 16 << 20;
+        assert_eq!(most(buffer, 4.0), most(buffer, 6.0));
+        for longest in [2.0, 4.0, 6.0, 10.0] {
+            let long = Situation {
+                current: Some(2),
+                most: most(buffer, longest),
+                ..playing(60.0)
+            };
+            assert_eq!(chosen(long), 5.9);
+        }
     }
 
     #[test]
