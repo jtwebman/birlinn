@@ -23,6 +23,10 @@ birlinn build android --abi armeabi-v7a --release
 
 The providers in [native](../native/) are only tested from API 32. Below that, use one only after trying it on such a device: `web`, `biometrics` and `media` call newer Android functions without a check.
 
+## Draw on new GPUs
+
+Turn on Rune's `uber-shaders` feature. Without it, Rune leaves out pictures and icons wherever it draws with Vulkan, as on newer TVs and phones. Birlinn's app template doesn't turn it on. A desktop build or a TV without Vulkan looks right either way, so check on a device with Vulkan.
+
 ## Draw on old GPUs
 
 [gles2](../gles2/) draws with OpenGL ES 2.0 where a TV has no Vulkan. Without it, Rune paints on the CPU, which is slow on a TV.
