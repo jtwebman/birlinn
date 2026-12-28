@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from threading import Timer
 import time
 
@@ -30,16 +31,19 @@ class Desktop:
 
     def launch(self):
         self.close()
+        self.errors = tempfile.TemporaryFile()
         self.child = subprocess.Popen([str(self.exe)], cwd=self.exe.parent,
                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                      stderr=subprocess.DEVNULL)
+                                      stderr=self.errors)
         self.pid = self.child.pid
 
     def observe(self):
         deadline = time.monotonic() + 12
         while True:
             if self.child and self.child.poll() is not None:
-                raise RuntimeError("Test app exited")
+                self.errors.seek(0)
+                said = self.errors.read()[-2000:].decode("utf-8", "replace").strip()
+                raise RuntimeError(f"Test app exited with {self.child.returncode}: {said}")
             nodes = self.read()
             if nodes:
                 return sorted(nodes, key=lambda n: (n["_rect"][1], n["_rect"][0]))
