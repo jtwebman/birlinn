@@ -16,6 +16,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zlib
 
@@ -34,16 +35,21 @@ allprojects { plugins.withId('com.android.application') {
 
 
 def run(*args, timeout=900, **options):
-    try:
-        done = subprocess.run([str(a) for a in args], capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=timeout, **options)
-    except subprocess.TimeoutExpired as late:
-        said = late.stdout or b""
-        said = said if isinstance(said, str) else said.decode("utf-8", "replace")
-        raise SystemExit(f"{' '.join(map(str, args))} hung for {timeout} seconds\n{said[-3000:]}") from None
-    if done.returncode:
-        raise SystemExit(f"{' '.join(map(str, args))} failed\n{(done.stdout + done.stderr)[-6000:]}")
-    return done.stdout
+    command = " ".join(map(str, args))
+    # Files, as Gradle's daemon keeps a pipe open on Windows long after the build is done.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        def said(file):
+            file.seek(0)
+            # Android 5.1 ends lines with \r\r\n.
+            return file.read().decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+        try:
+            code = subprocess.run([str(a) for a in args], stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                  timeout=timeout, **options).returncode
+        except subprocess.TimeoutExpired:
+            raise SystemExit(f"{command} hung for {timeout} seconds\n{said(out)[-3000:]}") from None
+        if code:
+            raise SystemExit(f"{command} failed\n{(said(out) + said(err))[-6000:]}")
+        return said(out)
 
 
 def png(width, height):
