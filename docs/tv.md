@@ -21,6 +21,10 @@ rustup target add thumbv7neon-linux-androideabi
 birlinn build android --abi armeabi-v7a --release
 ```
 
+Raise `version` in `Cargo.toml` for each build you hand out, or the TV may not see it as an update.
+
+Fire TV's app list shows an app from outside the store with its square `icon`, not the banner. It keeps the first picture it saw. To see a new one, clear the cache of Appstore under Settings, Applications, Manage Installed Applications.
+
 ## Old versions
 
 `min_sdk` below 26 is only for apps with `tv = true`. Sticks with Fire OS 5 and 6 are still in use, and phones that old hardly are.

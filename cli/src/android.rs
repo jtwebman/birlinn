@@ -613,6 +613,20 @@ fn runs_on(min_sdk: u32, features: &[String]) -> Result<()> {
     }
 }
 
+/// The number Android compares to tell an update from the installed app: 1.2.3 is 1002003.
+fn version_code(version: &str) -> Result<u32> {
+    let core = version.split(['-', '+']).next().unwrap_or_default();
+    let parts: Vec<u32> = core.split('.').map_while(|n| n.parse().ok()).collect();
+    match parts[..] {
+        [major @ 0..=2099, minor @ 0..=999, patch @ 0..=999] => {
+            Ok((major * 1_000_000 + minor * 1_000 + patch).max(1))
+        }
+        _ => Err(format!(
+            "version {version}: Android needs major.minor.patch, at most 2099.999.999"
+        )),
+    }
+}
+
 fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
     let sdk = Android::find()?;
     let t = triple(abi)?;
@@ -643,6 +657,7 @@ fn assemble(p: &Project, abi: &str) -> Result<PathBuf> {
         .arg(format!("-PappId={}", p.id))
         .arg(format!("-PminSdk={}", p.min_sdk))
         .arg(format!("-PappVersion={}", p.version))
+        .arg(format!("-PappVersionCode={}", version_code(&p.version)?))
         .arg(format!(
             "-PruneSource={}",
             m.directory("rune")?.join("android/src/main/java").display()
@@ -875,6 +890,16 @@ mod tests {
             include_str!("../android/build.gradle")
                 .contains("minSdk providers.gradleProperty('minSdk')")
         );
+    }
+
+    #[test]
+    fn a_newer_version_has_a_higher_code() {
+        let codes = ["0.0.0", "0.1.1", "0.2.0", "1.0.0-beta.1", "2099.999.999"];
+        let codes = codes.map(|v| version_code(v).unwrap());
+        assert_eq!(codes, [1, 1_001, 2_000, 1_000_000, 2_099_999_999]);
+        for bad in ["1.2", "1.2.3.4", "1.1000.0", "2100.0.0", "1.x.0", ""] {
+            assert!(version_code(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

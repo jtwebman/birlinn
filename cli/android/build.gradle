@@ -16,7 +16,7 @@ android {
         applicationId providers.gradleProperty('appId').get()
         minSdk providers.gradleProperty('minSdk').get() as int
         targetSdk 36
-        versionCode 1
+        versionCode providers.gradleProperty('appVersionCode').get() as int
         versionName providers.gradleProperty('appVersion').get()
         ndk { abiFilters abi }
     }
