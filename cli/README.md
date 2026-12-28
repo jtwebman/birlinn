@@ -74,10 +74,10 @@ For desktop debugging, attach to the PID printed by `dev`. Each restart gives th
 
 Run each desktop target on its own OS. `desktop` selects the current host. `dev` watches app sources, assets, translations, platform files, build script and manifests. It restarts desktop apps, redeploys mobile apps or refreshes a browser after a successful build. Restart the command when changing the server port, app ID or destination. Desktop logs appear in the terminal.
 
-For function-body hot patching on macOS or Linux, install the [matching Rune CLI](https://github.com/anomalyco/rune/tree/6d5395fc40c7f0dcfb369b9ce2533d0a714713c8/crates/rune-cli) and its supported Dioxus CLI, then run `birlinn dev desktop --hot`. Structural edits may still restart the app. Use ordinary `dev` for Windows with stock tools.
+For function-body hot patching on macOS or Linux, install the [matching Rune CLI](https://github.com/anomalyco/rune/tree/947f29f1830b3cbe9ac3ce450c071ee974880bd3/crates/rune-cli) and its supported Dioxus CLI, then run `birlinn dev desktop --hot`. Structural edits may still restart the app. Use ordinary `dev` for Windows with stock tools.
 
 ```sh
-cargo install --git https://github.com/anomalyco/rune --rev 6d5395fc40c7f0dcfb369b9ce2533d0a714713c8 --locked rune-cli
+cargo install --git https://github.com/anomalyco/rune --rev 947f29f1830b3cbe9ac3ce450c071ee974880bd3 --locked rune-cli
 cargo install --locked --version 0.7.10 dioxus-cli
 ```
 

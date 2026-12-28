@@ -94,7 +94,7 @@ dependencies = [
 [[package]]
 name = "procwatch"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "libc",
 ]
@@ -111,12 +111,12 @@ dependencies = [
 [[package]]
 name = "rune-alloc"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-core"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "js-sys",
  "libc",
@@ -132,7 +132,7 @@ dependencies = [
 [[package]]
 name = "rune-cpu-boot"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "bytemuck",
  "procwatch",
@@ -145,7 +145,7 @@ dependencies = [
 [[package]]
 name = "rune-deflate"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-gles2"
@@ -163,7 +163,7 @@ dependencies = [
 [[package]]
 name = "rune-image"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "procwatch",
  "rune-core",
@@ -176,12 +176,12 @@ dependencies = [
 [[package]]
 name = "rune-json"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-motion"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "rune-alloc",
 ]
@@ -189,12 +189,12 @@ dependencies = [
 [[package]]
 name = "rune-objc"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-paint"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "bytemuck",
  "rune-core",
@@ -204,7 +204,7 @@ dependencies = [
 [[package]]
 name = "rune-shape"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "rune-core",
 ]
@@ -212,7 +212,7 @@ dependencies = [
 [[package]]
 name = "rune-text"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "rune-core",
  "rune-image",
@@ -225,7 +225,7 @@ dependencies = [
 [[package]]
 name = "rune-text-types"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "rune-core",
  "rune-motion",
@@ -235,17 +235,17 @@ dependencies = [
 [[package]]
 name = "rune-time"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-unicode"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rune-vector"
 version = "0.0.1"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 dependencies = [
  "rune-core",
  "rune-deflate",
@@ -256,7 +256,7 @@ dependencies = [
 [[package]]
 name = "rune-win32"
 version = "0.1.0"
-source = "git+https://github.com/jtwebman/rune?rev=923b12a2d4abac481f4178110bf0e97d7fa57f41#923b12a2d4abac481f4178110bf0e97d7fa57f41"
+source = "git+https://github.com/jtwebman/rune?rev=b0af30907122358ca9353515754b938500309654#b0af30907122358ca9353515754b938500309654"
 
 [[package]]
 name = "rustversion"

@@ -70,12 +70,12 @@ Rune runs on Android 5.1 since `0741974`. `video_layer`, both crates, some of An
 
 ```toml
 [patch."https://github.com/anomalyco/rune"]
-rune = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
-rune-core = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
-rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
-rune-image = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
-rune-paint = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
-rune-text = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "b0af30907122358ca9353515754b938500309654" }
 ```
 
 Leave out the lines for crates your app doesn't use, or Cargo warns about them.
