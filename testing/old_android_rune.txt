@@ -11,44 +11,32 @@ RuneAudioFocus.kt android.media.AudioFocusRequest.Builder()
 RuneAudioFocus.kt android.media.AudioManager#abandonAudioFocusRequest
 RuneAudioFocus.kt android.media.AudioManager#requestAudioFocus
 RuneCredentials.kt Implicit cast from KeyGenParameterSpec to AlgorithmParameterSpec requires API level 23 (current min is 22)
-RuneCredentials.kt android.security.keystore.KeyExpiredException
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder#build
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder#setBlockModes
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder#setEncryptionPaddings
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder#setKeySize
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder#setRandomizedEncryptionRequired
 RuneCredentials.kt android.security.keystore.KeyGenParameterSpec.Builder()
-RuneCredentials.kt android.security.keystore.KeyNotYetValidException
-RuneCredentials.kt android.security.keystore.KeyPermanentlyInvalidatedException
 RuneCredentials.kt android.security.keystore.KeyProperties#BLOCK_MODE_GCM
 RuneCredentials.kt android.security.keystore.KeyProperties#ENCRYPTION_PADDING_NONE
 RuneCredentials.kt android.security.keystore.KeyProperties#KEY_ALGORITHM_AES
 RuneCredentials.kt android.security.keystore.KeyProperties#PURPOSE_DECRYPT
 RuneCredentials.kt android.security.keystore.KeyProperties#PURPOSE_ENCRYPT
-RuneCredentials.kt android.security.keystore.UserNotAuthenticatedException
 RuneDisplayFeatures.kt java.util.function.Consumer<?>
-RuneHlsEngine.kt android.media.MediaPlayer#getPlaybackParams
-RuneHlsEngine.kt android.media.MediaPlayer#setPlaybackParams
-RuneHlsEngine.kt android.media.PlaybackParams#setSpeed
 RuneMediaPlayer.kt android.media.AudioFormat#CHANNEL_OUT_7POINT1_SURROUND
-RuneMediaPlayer.kt android.media.AudioTrack#setPlaybackParams
 RuneMediaPlayer.kt android.media.MediaDataSource
 RuneMediaPlayer.kt android.media.MediaDataSource()
-RuneMediaPlayer.kt android.media.MediaExtractor#setDataSource
 RuneMediaPlayer.kt android.media.MediaFormat#KEY_COLOR_RANGE
 RuneMediaPlayer.kt android.media.MediaFormat#KEY_COLOR_STANDARD
 RuneMediaPlayer.kt android.media.MediaFormat#KEY_COLOR_TRANSFER
 RuneMediaPlayer.kt android.media.MediaFormat#KEY_PCM_ENCODING
 RuneMediaPlayer.kt android.media.MediaFormat#KEY_ROTATION
-RuneMediaPlayer.kt android.media.PlaybackParams#setSpeed
-RuneMediaPlayer.kt android.media.PlaybackParams()
 RunePhotoPicker.kt android.os.ext.SdkExtensions#getExtensionVersion
 RunePhotoPicker.kt android.provider.MediaStore#getPickImagesMaxLimit
-RuneSelectionOverlay.kt android.view.ActionMode#TYPE_FLOATING
-RuneSelectionOverlay.kt android.view.ActionMode#invalidateContentRect
+RuneSelectionOverlay.kt Cast to Callback2 requires API level 23 (current min is 22)
+RuneSelectionOverlay.kt Implicit cast from Callback2 to Callback requires API level 23 (current min is 22)
 RuneSelectionOverlay.kt android.view.ActionMode.Callback2
 RuneSelectionOverlay.kt android.view.ActionMode.Callback2()
-RuneSelectionOverlay.kt android.view.View#startActionMode
 RuneShare.kt android.content.Context#RECEIVER_NOT_EXPORTED
 RuneShare.kt android.content.Context#registerReceiver
 RuneShare.kt android.content.Intent#getParcelableExtra
@@ -102,8 +90,6 @@ RuneView.kt android.view.Window#getInsetsController
 RuneView.kt android.view.WindowInsetsController#APPEARANCE_LIGHT_NAVIGATION_BARS
 RuneView.kt android.view.WindowInsetsController#APPEARANCE_LIGHT_STATUS_BARS
 RuneView.kt android.view.WindowInsetsController#setSystemBarsAppearance
-RuneView.kt android.view.autofill.AutofillManager#notifyViewEntered
-RuneView.kt android.view.autofill.AutofillManager#notifyViewExited
 RuneView.kt android.view.autofill.AutofillValue#forText
 RuneView.kt android.view.autofill.AutofillValue#getTextValue
 RuneView.kt android.view.autofill.AutofillValue#isText

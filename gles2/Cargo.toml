@@ -10,11 +10,11 @@ publish = false
 
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
-rune-cpu-boot = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
-rune-image = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false }
-rune-paint = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
-rune-core = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
-rune-text = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["lite-api"] }
+rune-cpu-boot = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8" }
+rune-image = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false }
+rune-paint = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8" }
+rune-core = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8" }
+rune-text = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["lite-api"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"
@@ -24,8 +24,8 @@ opt-level = 1
 
 # Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
 [patch."https://github.com/anomalyco/rune"]
-rune-core = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-image = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-paint = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-text = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }

@@ -13,17 +13,21 @@ tooling = ["rune/tooling", "rune/png"]
 
 [dependencies]
 birlinn = { git = "https://github.com/jtwebman/birlinn", rev = "1dde7bde773f523f2f5afd5b940186c7df0399ef" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["accessibility", "embedded-fonts", "partial-damage", "retained-paint"] }
 
 # Compile the software renderer only for the supported desktop targets.
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["cpu-boot"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["cpu-boot"] }
+
+# The GPU on Windows, for `--renderer gpu` and for windows that need it.
+[target.'cfg(target_os = "windows")'.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["dx12-backend"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["metal-backend", "aat"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["metal-backend", "aat"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["x11", "wayland-csd-title"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["x11", "wayland-csd-title"] }
 
 [profile.dev]
 debug = 0

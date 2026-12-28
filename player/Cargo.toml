@@ -20,8 +20,8 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21", default-features = false }
 libc = "0.2"
-rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["full-runtime"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "6d5395fc40c7f0dcfb369b9ce2533d0a714713c8", default-features = false, features = ["full-runtime"] }
 
 # Our changes to Rune, until it has them. An app needs the same lines: see ../docs/tv.md.
 [patch."https://github.com/anomalyco/rune"]
-rune = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }

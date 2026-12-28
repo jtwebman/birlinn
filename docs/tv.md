@@ -66,16 +66,16 @@ rune-player = { git = "https://github.com/jtwebman/birlinn", rev = "<the same as
 
 ## Our changes to Rune
 
-`min_sdk` below 26, `video_layer` and both crates need changes that Rune doesn't have yet. Until it does, add this to the app's `Cargo.toml`. `rune` itself stays at upstream `fe9b5cf`, which these changes are based on.
+Rune runs on Android 5.1 since `0741974`. `video_layer`, both crates, some of Android 5's fonts and TVs that don't declare their Vulkan driver need changes that Rune doesn't have yet. Until it does, add this to the app's `Cargo.toml`. `rune` itself stays at upstream `6d5395f`, which [these changes](https://github.com/jtwebman/rune/compare/6d5395f...923b12a) are based on.
 
 ```toml
 [patch."https://github.com/anomalyco/rune"]
-rune = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-core = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-image = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-paint = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
-rune-text = { git = "https://github.com/jtwebman/rune", rev = "bfd156fcacfce81eb71fd67fb6eaed3230847d86" }
+rune = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-core = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-cpu-boot = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-image = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-paint = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
+rune-text = { git = "https://github.com/jtwebman/rune", rev = "923b12a2d4abac481f4178110bf0e97d7fa57f41" }
 ```
 
 Leave out the lines for crates your app doesn't use, or Cargo warns about them.
