@@ -21,6 +21,8 @@ fn main() {
                   text="Count · {value}" bounds="[0,0][80,60]"/>
             </hierarchy>"#
         );
+    } else if command == "shell dumpsys window InputMethod" {
+        // No keyboard is up.
     } else {
         assert!(command.contains("dev.birlinn.clicks.dev/dev.birlinn.host.BirlinnActivity"));
         if command.starts_with("shell am start") {
