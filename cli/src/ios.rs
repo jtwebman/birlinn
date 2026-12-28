@@ -3,7 +3,11 @@ use crate::{
     project::{Options, Project},
     tools,
 };
-use std::{env, fs, path::Path, process::Command};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 pub fn sim_target() -> &'static str {
     if cfg!(target_arch = "x86_64") {
@@ -222,6 +226,16 @@ pub fn build(p: &Project, launch: bool) -> Result<()> {
         alternate_icons(&cwd.join(icons), &app)?;
     }
     if let Some(identity) = identity {
+        if p.opt.physical
+            && env::var_os("BIRLINN_IOS_ENTITLEMENTS").is_none()
+            && let Some(profile) = env::var_os("BIRLINN_IOS_PROFILE")
+        {
+            sign.arg("--entitlements").arg(profile_entitlements(
+                Path::new(&profile),
+                &folder,
+                &p.id,
+            )?);
+        }
         checked(sign.arg("--sign").arg(identity).arg(&app))?;
         checked(
             Command::new("codesign")
@@ -323,6 +337,30 @@ fn alternate_icons(icons: &Path, app: &Path) -> Result<()> {
             .arg(app.join("Info.plist")),
     )
 }
+/// Writes what the provisioning profile allows as the app's entitlements. An iPhone refuses to
+/// install an app that is signed without them.
+fn profile_entitlements(profile: &Path, folder: &Path, id: &str) -> Result<PathBuf> {
+    let plist = folder.join("profile.plist");
+    checked(
+        Command::new("security")
+            .args(["cms", "-D", "-i"])
+            .arg(profile)
+            .arg("-o")
+            .arg(&plist),
+    )?;
+    let allowed = output(
+        Command::new("plutil")
+            .args(["-extract", "Entitlements", "xml1", "-o", "-"])
+            .arg(&plist),
+    )?;
+    let file = folder.join("device.entitlements");
+    fs::write(&file, for_one_app(&allowed, id)).map_err(|e| e.to_string())?;
+    Ok(file)
+}
+/// A wildcard profile allows `TEAM.*`: the app claims its own ID.
+fn for_one_app(allowed: &str, id: &str) -> String {
+    allowed.replace(".*</string>", &format!(".{id}</string>"))
+}
 fn simulator_entitlements(id: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -365,6 +403,14 @@ mod tests {
         assert_eq!(select(parse(list).unwrap(), None).unwrap(), "i");
         assert_eq!(select(parse(list).unwrap(), Some("Pad")).unwrap(), "p");
         assert!(select(parse(list).unwrap(), Some("TV")).is_err());
+    }
+    #[test]
+    fn an_app_claims_only_its_own_id_of_a_wildcard_profile() {
+        let allowed = "<key>application-identifier</key><string>TEAM.*</string><string>TEAM.dev.other</string>";
+        assert_eq!(
+            for_one_app(allowed, "dev.app"),
+            "<key>application-identifier</key><string>TEAM.dev.app</string><string>TEAM.dev.other</string>"
+        );
     }
     #[test]
     fn url_schemes_go_in_one_url_type() {

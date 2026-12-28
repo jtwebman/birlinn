@@ -1285,12 +1285,17 @@ mod tests {
             assert!(push.contains(called), "{called}");
         }
         let review = include_str!("../android/review.kt");
-        for called in ["fun reviewAvailable(): Boolean", "fun requestReview(): Boolean"] {
+        for called in [
+            "fun reviewAvailable(): Boolean",
+            "fun requestReview(): Boolean",
+        ] {
             assert!(review.contains(called), "{called}");
         }
-        assert!(include_str!("../android/build.gradle").contains(
-            "// review: dependencies { implementation 'com.google.android.play:review:"
-        ));
+        assert!(
+            include_str!("../android/build.gradle").contains(
+                "// review: dependencies { implementation 'com.google.android.play:review:"
+            )
+        );
         assert!(include_str!("../android/AndroidManifest.xml").contains("<!-- QUERIES -->"));
     }
 }

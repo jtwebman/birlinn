@@ -117,7 +117,7 @@ birlinn dev ios --emulator "SIMULATOR_NAME"
 
 A single booted simulator is selected automatically. A name must be unique across runtime versions. The CLI uses the bundler from the exact Rune checkout resolved by Cargo.
 
-For a paired phone, install `aarch64-apple-ios`, set the development bundle ID to match your profile and set `BIRLINN_IOS_SIGN` to your signing identity and `BIRLINN_IOS_PROFILE` to the local provisioning profile path. Set `BIRLINN_IOS_ENTITLEMENTS` if required. Run `birlinn run ios --physical --device UDID`. Keep credentials, entitlements containing private information and profiles outside source control. Use Xcode for physical device diagnostics.
+For a paired phone, install `aarch64-apple-ios`, set the development bundle ID to match your profile and set `BIRLINN_IOS_SIGN` to your signing identity and `BIRLINN_IOS_PROFILE` to the local provisioning profile path. The app gets the entitlements the profile allows; set `BIRLINN_IOS_ENTITLEMENTS` to a file with others. Run `birlinn run ios --physical --device UDID`. Keep credentials, entitlements containing private information and profiles outside source control. Use Xcode for physical device diagnostics.
 
 ## Web
 
