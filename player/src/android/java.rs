@@ -9,8 +9,9 @@ use crate::{Error, Result};
 /// Runs `f` with Java on this thread, and turns an exception into an error.
 pub fn java<T>(f: impl FnOnce(&mut JNIEnv) -> jni::errors::Result<T>) -> Result<T> {
     let run = || {
+        let vm = rune::android::java_vm().ok_or(jni::errors::Error::NullPtr("JavaVM"))?;
         // SAFETY: Rune got the pointer from Android when the library was loaded.
-        let vm = unsafe { JavaVM::from_raw(rune::android::java_vm().cast()) }?;
+        let vm = unsafe { JavaVM::from_raw(vm.as_ptr().cast()) }?;
         let mut env = vm.attach_current_thread_as_daemon()?;
         let result = f(&mut env);
         if env.exception_check()? {

@@ -75,6 +75,8 @@ def create(cli, app):
     cargo = re.sub(r"(?m)^birlinn-native = .*$",
                    f'birlinn-native = {{ path = {path("native")}, features = {json.dumps(FEATURES)} }}\n'
                    f'rune-gles2 = {{ path = {path("gles2")} }}', cargo)
+    # Only to see that it builds.
+    cargo += f'\n[target.\'cfg(target_os = "android")\'.dependencies]\nrune-player = {{ path = {path("player")} }}\n'
     cargo = cargo.replace('"embedded-fonts"', '"embedded-fonts", "cpu-boot", "uber-shaders"', 1)
     patch = re.search(r"```toml\n(\[patch\..*?)```", (ROOT / "docs/tv.md").read_text("utf-8"), re.S)
     (app / "Cargo.toml").write_text(cargo + "\n" + patch[1], "utf-8")
