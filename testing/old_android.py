@@ -182,7 +182,8 @@ def exercise(serial, apk, cli, app):
     for old in out.parent.glob(f"{out.name}-*.json"):
         old.unlink()
     subprocess.run([device.adb_path, "-s", serial, "uninstall", ID], capture_output=True, timeout=120)
-    device.adb("install", apk)
+    # Android 7.1 has dropped a streamed install partway, which then hangs.
+    device.adb("install", "--no-streaming", apk)
     device.mark()
     device.start()
     said = device.checks()
