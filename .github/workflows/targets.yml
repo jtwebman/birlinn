@@ -105,7 +105,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y libxkbcommon-dev libx11-dev libwayland-dev
-          sudo apt-get install -y dbus-x11 xvfb xauth xdotool at-spi2-core python3-gi python3-pyatspi
+          sudo apt-get install -y libxkbcommon-x11-0 dbus-x11 xvfb xauth xdotool at-spi2-core python3-gi python3-pyatspi
       - name: Create a standalone project
         run: |
           rustup default stable
