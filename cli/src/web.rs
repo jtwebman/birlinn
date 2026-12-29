@@ -14,6 +14,8 @@ use std::{
     time::Duration,
 };
 
+mod font_asset;
+
 fn folder(p: &Project) -> PathBuf {
     p.target.join("birlinn/web").join(&p.id).join(p.profile())
 }
@@ -47,11 +49,10 @@ pub fn build(p: &Project) -> Result<()> {
         "Inter-Medium.ttf",
         "Inter-SemiBold.ttf",
     ] {
-        fs::copy(
-            m.directory("rune")?.join("assets").join(file),
-            out.join(file),
-        )
-        .map_err(|e| e.to_string())?;
+        let bytes = fs::read(m.directory("rune")?.join("assets").join(file))
+            .map_err(|e| format!("read {file} ({e})"))?;
+        font_asset::check(&bytes).map_err(|reason| format!("invalid {file} ({reason})"))?;
+        fs::write(out.join(file), bytes).map_err(|e| format!("write {file} ({e})"))?;
     }
     let page = match fs::read_to_string("platforms/web/index.html") {
         Ok(page) => page,

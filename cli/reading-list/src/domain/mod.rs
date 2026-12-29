@@ -89,11 +89,14 @@ impl Library {
                 self.visible.push(i);
             }
         }
-        self.revision += 1;
+        self.revision = self.revision.wrapping_add(1);
     }
 
     pub fn toggle(&mut self, i: usize) {
-        let book = &mut self.books[i];
+        // A queued row event can outlive the list it came from.
+        let Some(book) = self.books.get_mut(i) else {
+            return;
+        };
         book.read = !book.read;
         if book.read {
             self.finished += 1
@@ -103,6 +106,6 @@ impl Library {
         if self.filter != Filter::All {
             self.visible.retain(|id| *id != i);
         }
-        self.revision += 1;
+        self.revision = self.revision.wrapping_add(1);
     }
 }
