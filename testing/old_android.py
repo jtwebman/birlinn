@@ -112,7 +112,7 @@ def calls(app, stage, abi):
     script = stage / "lint.init.gradle"
     script.write_text(LINT, "utf-8")
     run(gradle(), "-I", script, "-p", stage, f"-PabiName={abi}", f"-PappId={ID}", "-PminSdk=22",
-        "-PappVersion=0.1.0", f"-PruneSource={rune / 'android/src/main/java'}", "lintDebug")
+        "-PappVersion=0.1.0", "-PappVersionCode=1", f"-PruneSource={rune / 'android/src/main/java'}", "lintDebug")
     report = (stage / "build/reports/lint-results-debug.txt").read_text("utf-8")
     found = re.findall(r"([\w.]+\.kt):(\d+): (?:Error|Warning): (.*?) \[(?:NewApi|InlinedApi)\]", report)
     own = [f"{file}:{line}: {text}" for file, line, text in found if not file.startswith("Rune")]
