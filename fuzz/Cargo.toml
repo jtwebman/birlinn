@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "birlinn-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+birlinn = { path = "..", features = ["plugins"] }
+libfuzzer-sys = "0.4"
+
+[profile.release]
+overflow-checks = true
+debug-assertions = true
+
+[[bin]]
+name = "grid_pager"
+path = "fuzz_targets/grid_pager.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "plugins"
+path = "fuzz_targets/plugins.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reading_list"
+path = "fuzz_targets/reading_list.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "font_asset"
+path = "fuzz_targets/font_asset.rs"
+test = false
+doc = false
+bench = false
