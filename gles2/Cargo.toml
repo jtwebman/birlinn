@@ -10,11 +10,11 @@ publish = false
 
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
-rune-cpu-boot = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3" }
-rune-image = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3", default-features = false }
-rune-paint = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3" }
-rune-core = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3" }
-rune-text = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3", default-features = false, features = ["lite-api"] }
+rune-cpu-boot = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91" }
+rune-image = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91", default-features = false }
+rune-paint = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91" }
+rune-core = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91" }
+rune-text = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91", default-features = false, features = ["lite-api"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"

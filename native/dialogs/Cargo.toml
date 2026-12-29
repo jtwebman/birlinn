@@ -7,4 +7,4 @@ license = "MIT"
 description = "Desktop-only Rune file dialog support"
 
 [dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "947f29f1830b3cbe9ac3ce450c071ee974880bd3", default-features = false, features = ["native-file-dialog"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "412e1d66c6bc496e63600c679e0632daaf229f91", default-features = false, features = ["native-file-dialog"] }
